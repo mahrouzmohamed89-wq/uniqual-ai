@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=26" />
 <link rel="stylesheet" href="dashboard.css?v=32" />
-<link rel="stylesheet" href="admin.css?v=2" />
+<link rel="stylesheet" href="admin.css?v=3" />
 </head>
 <body class="admin-page">
 
@@ -187,8 +187,10 @@
           <select id="accRole" aria-label="نوع الحساب"><option value="" data-i18n="allRoles">كل الأنواع</option></select>
           <select id="accStatus" aria-label="الحالة">
             <option value="" data-i18n="allStatus">كل الحالات</option>
+            <option value="pending" data-i18n="stPending">بانتظار الموافقة</option>
             <option value="active" data-i18n="stActive">نشط</option>
             <option value="blocked" data-i18n="stBlocked">محجوب</option>
+            <option value="rejected" data-i18n="stRejected">مرفوض</option>
           </select>
         </div>
         <div class="adm-table-wrap">
@@ -343,6 +345,6 @@
 <div class="adm-toast" id="admToast" role="status" hidden></div>
 
 <script src="auth-store.js?v=4"></script>
-<script src="admin.js?v=6"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>

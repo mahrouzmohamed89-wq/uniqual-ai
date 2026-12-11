@@ -646,6 +646,7 @@ const publicUser = (u) => u && ({
   profile: u.profile || {},
   plan: u.plan || 'free',
   blocked: !!u.blocked,
+  status: u.status || 'approved',
   createdAt: u.createdAt,
 });
 const normEmail = (v) => String(v || '').trim().toLowerCase();
@@ -677,6 +678,7 @@ app.post('/api/auth/register', async (req, res) => {
     hash,
     plan: 'free',
     blocked: false,
+    status: 'pending',
     createdAt: new Date().toISOString(),
   };
 
@@ -696,9 +698,9 @@ app.post('/api/auth/lookup', async (req, res) => {
   if (!col) return res.status(503).json({ error: 'db_off' });
   const email = normEmail(req.body && req.body.email);
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
-  const user = await col.findOne({ email }, { projection: { salt: 1, blocked: 1 } }).catch(() => null);
+  const user = await col.findOne({ email }, { projection: { salt: 1, blocked: 1, status: 1 } }).catch(() => null);
   if (!user) return res.status(404).json({ error: 'not_found' });
-  return res.json({ ok: true, salt: user.salt, blocked: !!user.blocked });
+  return res.json({ ok: true, salt: user.salt, blocked: !!user.blocked, status: user.status || 'approved' });
 });
 
 app.post('/api/auth/login', async (req, res) => {
@@ -728,6 +730,8 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(401).json({ error: 'bad_credentials' });
   }
   if (user.blocked) return res.status(403).json({ error: 'blocked' });
+  if ((user.status || 'approved') === 'pending') return res.status(403).json({ error: 'pending' });
+  if (user.status === 'rejected') return res.status(403).json({ error: 'rejected' });
 
   userAttempts.delete(ip);
   stats.loginOk += 1;
@@ -752,6 +756,10 @@ app.patch('/api/admin/users/:email', requireAdmin, async (req, res) => {
   const set = {};
   if (req.body && typeof req.body.blocked === 'boolean') set.blocked = req.body.blocked;
   if (req.body && ['free', 'pro', 'enterprise'].includes(req.body.plan)) set.plan = req.body.plan;
+  if (req.body && ['pending', 'approved', 'rejected'].includes(req.body.status)) {
+    set.status = req.body.status;
+    set.reviewedAt = new Date().toISOString();
+  }
   if (!Object.keys(set).length) return res.status(400).json({ error: 'bad_request' });
   const out = await col.updateOne({ email }, { $set: set }).catch(() => null);
   if (!out || !out.matchedCount) return res.status(404).json({ error: 'not_found' });
@@ -803,7 +811,7 @@ app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
   const data = dbCol('uq_userData');
   if (!data) return res.status(503).json({ error: 'db_off' });
   const [userRows, usageRows, qualityRows] = await Promise.all([
-    dbCol('uq_users').find({}, { projection: { email: 1, role: 1, blocked: 1, plan: 1 } }).limit(2000).toArray().catch(() => []),
+    dbCol('uq_users').find({}, { projection: { email: 1, role: 1, blocked: 1, plan: 1, status: 1 } }).limit(2000).toArray().catch(() => []),
     data.find({ kind: 'usage' }, { projection: { email: 1, value: 1 } }).limit(2000).toArray().catch(() => []),
     data.find({ kind: 'quality' }, { projection: { email: 1, value: 1 } }).limit(2000).toArray().catch(() => []),
   ]);
@@ -832,6 +840,8 @@ app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
     ok: true,
     users: userRows.length,
     blocked: userRows.filter((u) => u.blocked).length,
+    pending: userRows.filter((u) => u.status === 'pending').length,
+    rejected: userRows.filter((u) => u.status === 'rejected').length,
     roles: userRows.reduce((acc, u) => { const k = u.role || '—'; acc[k] = (acc[k] || 0) + 1; return acc; }, {}),
     plans: userRows.reduce((acc, u) => { const k = u.plan || 'free'; acc[k] = (acc[k] || 0) + 1; return acc; }, {}),
     messages,

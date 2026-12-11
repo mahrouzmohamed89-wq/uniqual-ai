@@ -176,6 +176,8 @@
             <span data-i18n="qualityAutoNote">لا حاجة لإدخال يدوي: أرفق ملفًا (PDF أو DOCX أو CSV) في محادثة المساعد، فيقرأه ويضيف المؤشرات والتقييمات والمخاطر والإجراءات هنا وحده.</span>
           </div>
           <a class="btn btn-primary btn-sm" href="index.html#chat" data-i18n="qualityAutoBtn">أرفق ملفًا في المحادثة</a>
+          <button class="btn btn-ghost btn-sm" id="uploadBtn" type="button" data-i18n="uploadTitle">رفع تقرير PDF</button>
+          <input id="uploadFile" type="file" accept=".pdf,.txt,.csv,.md,.json" hidden />
           <button class="btn btn-ghost btn-sm" id="manualToggle" type="button" aria-pressed="false" data-i18n="manualToggle">إدخال يدوي</button>
         </div>
 
@@ -409,6 +411,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="auth-store.js?v=22"></script>
-<script src="dashboard.js?v=35"></script>
+<script src="iso-auto.js?v=1"></script>
+<script src="dashboard.js?v=36"></script>
 </body>
 </html>

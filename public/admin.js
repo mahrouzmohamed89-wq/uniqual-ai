@@ -40,7 +40,10 @@
       accountsKicker: 'ACCOUNTS', accountsTitle: 'إدارة الحسابات',
       accountsSub: 'بحث، حجب، حذف، تعيين خطة، وتصفير بيانات حساب — كل إجراء يُسجَّل.',
       searchPh: 'ابحث بالاسم أو البريد…', allRoles: 'كل الأنواع', allStatus: 'كل الحالات',
-      stActive: 'نشط', stBlocked: 'محجوب',
+      stActive: 'نشط', stBlocked: 'محجوب', stPending: 'بانتظار الموافقة', stRejected: 'مرفوض',
+      approve: 'موافقة', reject: 'رفض', kPending: 'بانتظار الموافقة',
+      cfmApproveT: 'الموافقة على الحساب؟', cfmApproveB: 'سيستطيع {name} تسجيل الدخول بعد الموافقة.',
+      cfmRejectT: 'رفض الحساب؟', cfmRejectB: 'لن يستطيع {name} تسجيل الدخول. يمكنك الموافقة عليه لاحقًا.',
       thAccount: 'الحساب', thRole: 'النوع', thJoined: 'الانضمام', thActivity: 'آخر نشاط', thUsage: 'الرسائل / الملفات',
       thPlan: 'الخطة', thStatus: 'الحالة', thActions: 'إجراءات', noAccounts: 'لا حسابات مطابقة.',
       qualityKicker: 'ISO 21001 · QUALITY', qualityTitle: 'الجودة عبر الحسابات',
@@ -87,6 +90,7 @@
       badBackup: 'ملف النسخة غير صالح.', importOk: 'تمت استعادة النسخة.', noBackupData: 'لا توجد بيانات للتصدير.',
       eventAccount: 'الحساب', adminAction: 'إجراء إداري',
       actBlock: 'حجب حساب', actUnblock: 'رفع حجب', actPlan: 'تغيير خطة', actDelete: 'حذف حساب', actReset: 'تصفير بيانات حساب',
+      actApprove: 'الموافقة على حساب', actReject: 'رفض حساب',
       actImport: 'استعادة نسخة', actWipeUsage: 'تصفير الاستخدام', actWipeQuality: 'حذف سجلات الجودة', actWipeAll: 'حذف كل البيانات',
       actClear: 'مسح سجل الإدارة', actLogin: 'دخول الإدارة', actLogout: 'خروج الإدارة',
       selected: 'المحدد', backupName: 'uniqual-admin-backup', logsName: 'uniqual-audit-log',
@@ -113,7 +117,10 @@
       accountsKicker: 'ACCOUNTS', accountsTitle: 'Account management',
       accountsSub: 'Search, block, delete, assign a plan and reset an account — every action is logged.',
       searchPh: 'Search by name or email…', allRoles: 'All types', allStatus: 'All statuses',
-      stActive: 'Active', stBlocked: 'Blocked',
+      stActive: 'Active', stBlocked: 'Blocked', stPending: 'Awaiting approval', stRejected: 'Rejected',
+      approve: 'Approve', reject: 'Reject', kPending: 'Awaiting approval',
+      cfmApproveT: 'Approve this account?', cfmApproveB: '{name} will be able to sign in after approval.',
+      cfmRejectT: 'Reject this account?', cfmRejectB: '{name} will not be able to sign in. You can approve later.',
       thAccount: 'Account', thRole: 'Type', thJoined: 'Joined', thActivity: 'Last activity', thUsage: 'Messages / files',
       thPlan: 'Plan', thStatus: 'Status', thActions: 'Actions', noAccounts: 'No matching accounts.',
       qualityKicker: 'ISO 21001 · QUALITY', qualityTitle: 'Quality across accounts',
@@ -160,6 +167,7 @@
       badBackup: 'Invalid backup file.', importOk: 'Backup restored.', noBackupData: 'Nothing to export.',
       eventAccount: 'Account', adminAction: 'Admin action',
       actBlock: 'Account blocked', actUnblock: 'Account unblocked', actPlan: 'Plan changed', actDelete: 'Account deleted', actReset: 'Account data reset',
+      actApprove: 'Account approved', actReject: 'Account rejected',
       actImport: 'Backup restored', actWipeUsage: 'Usage reset', actWipeQuality: 'Quality wiped', actWipeAll: 'All data deleted',
       actClear: 'Admin log cleared', actLogin: 'Admin sign-in', actLogout: 'Admin sign-out',
       selected: 'Selected', backupName: 'uniqual-admin-backup', logsName: 'uniqual-audit-log',
@@ -186,7 +194,10 @@
       accountsKicker: 'COMPTES', accountsTitle: 'Gestion des comptes',
       accountsSub: 'Rechercher, bloquer, supprimer, changer de formule — chaque action est enregistrée.',
       searchPh: 'Rechercher par nom ou e-mail…', allRoles: 'Tous les types', allStatus: 'Tous les états',
-      stActive: 'Actif', stBlocked: 'Bloqué',
+      stActive: 'Actif', stBlocked: 'Bloqué', stPending: 'En attente d’approbation', stRejected: 'Refusé',
+      approve: 'Approuver', reject: 'Refuser', kPending: 'En attente d’approbation',
+      cfmApproveT: 'Approuver ce compte ?', cfmApproveB: '{name} pourra se connecter après approbation.',
+      cfmRejectT: 'Refuser ce compte ?', cfmRejectB: '{name} ne pourra pas se connecter. Vous pouvez approuver plus tard.',
       thAccount: 'Compte', thRole: 'Type', thJoined: 'Inscription', thActivity: 'Dernière activité', thUsage: 'Messages / fichiers',
       thPlan: 'Formule', thStatus: 'État', thActions: 'Actions', noAccounts: 'Aucun compte.',
       qualityKicker: 'ISO 21001 · QUALITÉ', qualityTitle: 'Qualité par compte',
@@ -590,8 +601,10 @@
       }, { messages: 0, files: 0 });
     const accountCount = dbStats ? dbStats.users : users.length;
     const blockedCount = dbStats ? dbStats.blocked : users.filter((u) => u.blocked).length;
+    const pendingCount = dbStats ? (dbStats.pending || 0) : users.filter((u) => (u.status || 'approved') === 'pending').length;
     buildKpis($('#overviewKpis'), [
       { label: t('kAccounts'), value: String(accountCount), note: `${blockedCount} ${t('stBlocked')}` },
+      { label: t('kPending'), value: String(pendingCount), note: t('approve'), tone: pendingCount ? 'warn' : undefined },
       { label: t('kToday'), value: String(activeToday()), note: t('kToday') },
       { label: t('kMessages'), value: String(totals.messages), note: t('kMessages') },
       { label: t('kFiles'), value: String(totals.files), note: t('kFiles') },
@@ -698,8 +711,11 @@
       const hay = `${u.name || ''} ${u.email || ''}`.toLowerCase();
       if (search && !hay.includes(search)) return false;
       if (roleFilter && u.role !== roleFilter) return false;
-      if (statusFilter === 'active' && u.blocked) return false;
+      const status = u.status || 'approved';
+      if (statusFilter === 'active' && (u.blocked || status !== 'approved')) return false;
       if (statusFilter === 'blocked' && !u.blocked) return false;
+      if (statusFilter === 'pending' && status !== 'pending') return false;
+      if (statusFilter === 'rejected' && status !== 'rejected') return false;
       return true;
     }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
@@ -761,14 +777,47 @@
       tdPlan.appendChild(plan);
 
       const tdStatus = document.createElement('td');
+      const accStatus = u.status || 'approved';
       const badge = document.createElement('span');
-      badge.className = 'adm-badge ' + (u.blocked ? 'blocked' : 'active');
-      badge.textContent = u.blocked ? t('stBlocked') : t('stActive');
+      badge.className = 'adm-badge ' + (u.blocked ? 'blocked' : accStatus === 'pending' ? 'pending' : accStatus === 'rejected' ? 'rejected' : 'active');
+      badge.textContent = u.blocked ? t('stBlocked') : accStatus === 'pending' ? t('stPending') : accStatus === 'rejected' ? t('stRejected') : t('stActive');
       tdStatus.appendChild(badge);
 
       const tdAct = document.createElement('td');
       const acts = document.createElement('div');
       acts.className = 'row-actions';
+
+      const setStatus = async (next) => {
+        const ok = await ask(
+          t(next === 'approved' ? 'cfmApproveT' : 'cfmRejectT'),
+          t(next === 'approved' ? 'cfmApproveB' : 'cfmRejectB').replace('{name}', u.name || u.email)
+        );
+        if (!ok) return;
+        const idx = users.findIndex((x) => x.email === u.email);
+        if (idx < 0) return;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ status: next }),
+        });
+        if (!res) return toast(t('loginNet'));
+        users[idx].status = next;
+        saveUsers();
+        logAdmin(next === 'approved' ? 'approve' : 'reject', u.email, '');
+        renderAccounts();
+        renderOverview();
+        toast(t('saved'));
+      };
+
+      const approveBtn = document.createElement('button');
+      approveBtn.type = 'button';
+      approveBtn.className = 'mini-btn';
+      approveBtn.textContent = t('approve');
+      approveBtn.addEventListener('click', () => setStatus('approved'));
+
+      const rejectBtn = document.createElement('button');
+      rejectBtn.type = 'button';
+      rejectBtn.className = 'mini-btn danger';
+      rejectBtn.textContent = t('reject');
+      rejectBtn.addEventListener('click', () => setStatus('rejected'));
 
       const blockBtn = document.createElement('button');
       blockBtn.type = 'button';
@@ -837,6 +886,8 @@
         toast(t('done'));
       });
 
+      if (accStatus !== 'approved') acts.append(approveBtn);
+      if (accStatus !== 'rejected') acts.append(rejectBtn);
       acts.append(blockBtn, resetBtn, delBtn);
       tdAct.appendChild(acts);
 

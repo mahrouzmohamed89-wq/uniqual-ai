@@ -36,6 +36,7 @@
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   const saveQuality = () => {
+    if (window.UQISO) window.UQISO.sync(Q);
     qualityAll[session.email] = Q;
     try { localStorage.setItem(QUALITY_KEY, JSON.stringify(qualityAll)); } catch (e) {}
     if (UQ && UQ.pushData) UQ.pushData('quality', session.email, Q);
@@ -76,6 +77,16 @@
       coverageText: 'نسبة التغطية', noSat: 'لم تسجّل أي تقييم بعد.', noKpi: 'لم تضف مؤشرات بعد.',
       isoTitle: 'توصيات ISO 19011', isoKicker: 'AUDIT GUIDANCE · ISO 19011', isoApply: 'نسبة التطبيق',
       isoNoAdvice: 'لا توصيات بعد. أرفق ملفًا في المحادثة ليحلّله المساعد ويقترح التحسينات.',
+      isoC1: 'برنامج التدقيق', isoC2: 'تنفيذ التدقيق', isoC3: 'كفاءة المدققين', isoC4: 'الأدلة الموضوعية',
+      isoC5: 'النتائج والاستنتاجات', isoC6: 'تقرير التدقيق', isoC7: 'متابعة الإجراءات',
+      rqProgramme: '5.4 برنامج التدقيق', rqObjectives: '5.2 أهداف ونطاق التدقيق', rqCompetence: '7 كفاءة فريق التدقيق',
+      rqEvidence: '6.4 الأدلة الموضوعية', rqFindings: '6.5 النتائج وعدم المطابقة', rqReport: '6.6 تقرير التدقيق',
+      rqFollowup: '6.7 متابعة الإجراءات', rqRisk: '6.1 المخاطر والفرص', rqSatisfaction: '8.2 رضا المستفيدين', rqKpi: '9.1 مؤشرات الأداء',
+      isoAutoTitle: 'متطلبات ISO 19011 تُنشأ وتُقيَّم تلقائيًا',
+      isoAutoNote: 'القائمة تُبنى وحدها من معايير ISO 19011، وعلامة الدليل ونسبة التطبيق تتحدّث بعد كل إضافة أو تقرير مرفوع.',
+      autoTag: 'تلقائي', isoNoAdvice2: 'التوصيات الذكية تظهر بعد رفع تقرير أو الضغط على «قارن بالمعايير». النسبة أعلاه محسوبة من بياناتك.',
+      uploadTitle: 'رفع تقرير PDF', uploadHint: 'PDF أو TXT أو CSV — يُقرأ ويُملأ وحده', uploadReading: 'جارٍ قراءة التقرير…',
+      uploadOk: 'تمت إضافة نتائج التقرير إلى اللوحة.', uploadFail: 'تعذّرت قراءة هذا التقرير.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
       qaGauge: 'تطبيق ISO 19011', qaRadar: 'المعايير السبعة', qaBars: 'المؤشرات مقابل الهدف',
       qaMatrix: 'مصفوفة المخاطر', qaNoData: 'أرفق ملفًا في المحادثة ليبدأ التحليل.', qaEmpty: 'لا بيانات',
@@ -146,6 +157,16 @@
       coverageText: 'Coverage', noSat: 'No ratings recorded yet.', noKpi: 'No indicators yet.',
       isoTitle: 'ISO 19011 recommendations', isoKicker: 'AUDIT GUIDANCE · ISO 19011', isoApply: 'Application level',
       isoNoAdvice: 'No recommendations yet. Attach a file in the chat and the assistant reads it and suggests improvements.',
+      isoC1: 'Audit programme', isoC2: 'Audit execution', isoC3: 'Auditor competence', isoC4: 'Objective evidence',
+      isoC5: 'Findings and conclusions', isoC6: 'Audit report', isoC7: 'Action follow-up',
+      rqProgramme: '5.4 Audit programme', rqObjectives: '5.2 Audit objectives and scope', rqCompetence: '7 Auditor competence',
+      rqEvidence: '6.4 Objective evidence', rqFindings: '6.5 Findings and nonconformity', rqReport: '6.6 Audit report',
+      rqFollowup: '6.7 Action follow-up', rqRisk: '6.1 Risks and opportunities', rqSatisfaction: '8.2 Beneficiary satisfaction', rqKpi: '9.1 Performance indicators',
+      isoAutoTitle: 'ISO 19011 requirements are created and scored automatically',
+      isoAutoNote: 'The checklist builds itself from ISO 19011 and the evidence marks and application level update after each entry or uploaded report.',
+      autoTag: 'automatic', isoNoAdvice2: 'Smart recommendations appear after you upload a report or press “Compare with the criteria”. The level above comes from your data.',
+      uploadTitle: 'Upload a PDF report', uploadHint: 'PDF, TXT or CSV — read and filled automatically', uploadReading: 'Reading the report…',
+      uploadOk: 'The report results were added to the board.', uploadFail: 'Could not read that report.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
       qaGauge: 'ISO 19011 application', qaRadar: 'The seven criteria', qaBars: 'Indicators vs target',
       qaMatrix: 'Risk matrix', qaNoData: 'Attach a file in the chat to start the analysis.', qaEmpty: 'No data',
@@ -216,6 +237,16 @@
       coverageText: 'Couverture', noSat: 'Aucune évaluation.', noKpi: 'Aucun indicateur.',
       isoTitle: 'Recommandations ISO 19011', isoKicker: 'AUDIT · ISO 19011', isoApply: 'Niveau d’application',
       isoNoAdvice: 'Aucune recommandation. Joignez un fichier pour que l’assistant l’analyse.',
+      isoC1: 'Programme d’audit', isoC2: 'Réalisation de l’audit', isoC3: 'Compétence des auditeurs', isoC4: 'Preuves objectives',
+      isoC5: 'Constats et conclusions', isoC6: 'Rapport d’audit', isoC7: 'Suivi des actions',
+      rqProgramme: '5.4 Programme d’audit', rqObjectives: '5.2 Objectifs et périmètre', rqCompetence: '7 Compétence des auditeurs',
+      rqEvidence: '6.4 Preuves objectives', rqFindings: '6.5 Constats et non-conformités', rqReport: '6.6 Rapport d’audit',
+      rqFollowup: '6.7 Suivi des actions', rqRisk: '6.1 Risques et opportunités', rqSatisfaction: '8.2 Satisfaction', rqKpi: '9.1 Indicateurs',
+      isoAutoTitle: 'Les exigences ISO 19011 sont créées et notées automatiquement',
+      isoAutoNote: 'La liste se construit seule depuis ISO 19011 ; les preuves et le niveau d’application se mettent à jour après chaque saisie ou rapport.',
+      autoTag: 'automatique', isoNoAdvice2: 'Les recommandations arrivent après un rapport ou « Comparer aux critères ». Le niveau ci-dessus vient de vos données.',
+      uploadTitle: 'Importer un rapport PDF', uploadHint: 'PDF, TXT ou CSV — lu et rempli automatiquement', uploadReading: 'Lecture du rapport…',
+      uploadOk: 'Les résultats du rapport sont ajoutés au tableau.', uploadFail: 'Impossible de lire ce rapport.',
       isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
       lvlStrong: 'Appliqué', lvlPartial: 'Partiel', lvlMissing: 'Absent',
       prioHigh: 'Élevée', prioMedium: 'Moyenne', prioLow: 'Faible', priority: 'Priorité',
@@ -601,7 +632,8 @@
       check.dataset.id = item.id;
       check.setAttribute('aria-pressed', String(!!item.evidence));
       check.setAttribute('aria-label', t(item.evidence ? 'evidence' : 'noEvidence'));
-      main.append(check, mkEl('span', 'qc-title', item.name));
+      main.append(check, mkEl('span', 'qc-title', item.key ? t(item.key) : item.name));
+      if (item.auto) { const autoTag = mkEl('span', 'qc-src', t('autoTag')); main.appendChild(autoTag); }
       const reqTag = aiTag(item);
       if (reqTag) main.appendChild(reqTag);
       li.append(main, delBtn('reqs', item.id));
@@ -609,39 +641,43 @@
     });
   };
 
+  const autoEval = () => (window.UQISO ? window.UQISO.evaluate(Q) : { application: 0, criteria: [] });
+  const lvlKey = (level) => (level === 'strong' ? 'lvlStrong' : level === 'partial' ? 'lvlPartial' : 'lvlMissing');
+
   const renderAdvice = () => {
     const box = $('#isoBody');
     if (!box) return;
     box.textContent = '';
-    const adv = Q.advice;
-    if (!adv || !Array.isArray(adv.recommendations) || !adv.recommendations.length) {
-      box.appendChild(mkEl('p', 'qc-empty', t('isoNoAdvice')));
-      return;
-    }
-    const pct = Math.max(0, Math.min(100, Math.round(Number(adv.application) || 0)));
+    const ev = autoEval();
+    const pct = Math.max(0, Math.min(100, Math.round(Number(ev.application) || 0)));
     const line = mkEl('div', 'coverage-line');
-    line.append(mkEl('span', '', t('isoApply')), mkEl('strong', '', pct + '%'));
+    line.append(mkEl('span', '', `${t('isoApply')} · ${t('autoTag')}`), mkEl('strong', '', pct + '%'));
     const bar = mkEl('div', 'pp-bar');
     const fill = mkEl('i', '');
     fill.style.width = pct + '%';
     bar.appendChild(fill);
     box.append(line, bar);
 
-    if (Array.isArray(adv.criteria) && adv.criteria.length) {
-      box.appendChild(mkEl('span', 'mono qc-sub', t('isoCriteria')));
-      const ul = mkEl('ul', 'qc-list');
-      adv.criteria.forEach((c) => {
-        const li = mkEl('li', 'qc-item qc-block');
-        const head = mkEl('div', 'qc-item-head');
-        head.append(mkEl('span', 'qc-title', c.name), mkEl('span', 'qc-risk r-' + (c.level === 'strong' ? 'low' : c.level === 'partial' ? 'mid' : 'high'), t(c.level === 'strong' ? 'lvlStrong' : c.level === 'partial' ? 'lvlPartial' : 'lvlMissing')));
-        li.appendChild(head);
-        if (c.note) li.appendChild(mkEl('span', 'qc-note', c.note));
-        ul.appendChild(li);
-      });
-      box.appendChild(ul);
-    }
+    box.appendChild(mkEl('span', 'mono qc-sub', t('isoCriteria')));
+    const ul = mkEl('ul', 'qc-list');
+    (ev.criteria || []).forEach((c) => {
+      const li = mkEl('li', 'qc-item qc-block');
+      const head = mkEl('div', 'qc-item-head');
+      head.append(
+        mkEl('span', 'qc-title', t(c.key)),
+        mkEl('span', 'qc-risk r-' + (c.level === 'strong' ? 'low' : c.level === 'partial' ? 'mid' : 'high'), `${t(lvlKey(c.level))} · ${c.score}%`)
+      );
+      li.appendChild(head);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
 
+    const adv = Q.advice && Array.isArray(Q.advice.recommendations) ? Q.advice : null;
     box.appendChild(mkEl('span', 'mono qc-sub', t('isoRecs')));
+    if (!adv || !adv.recommendations.length) {
+      box.appendChild(mkEl('p', 'qc-empty', t('isoNoAdvice2')));
+      return;
+    }
     const recs = mkEl('ul', 'qc-list');
     sortByPriority(adv.recommendations).forEach((r, i) => {
       const li = mkEl('li', 'qc-item qc-block rec-' + (r.priority || 'medium'));
@@ -679,7 +715,7 @@
     const box = $('#qaGauge');
     if (!box) return;
     box.textContent = '';
-    const pct = Math.max(0, Math.min(100, Math.round(Number((Q.compare && Q.compare.application) ?? (Q.advice && Q.advice.application)) || 0)));
+    const pct = Math.max(0, Math.min(100, Math.round(Number(autoEval().application) || 0)));
     const r = 52;
     const c = 2 * Math.PI * r;
     const svg = svgEl('svg', { viewBox: '0 0 140 140', role: 'img', 'aria-label': pct + '%' });
@@ -698,15 +734,18 @@
   };
 
   const criteriaScores = () => {
-    const list = (Q.compare && Array.isArray(Q.compare.criteria) && Q.compare.criteria.length)
+    const ai = (Q.compare && Array.isArray(Q.compare.criteria) && Q.compare.criteria.length)
       ? Q.compare.criteria
-      : (Q.advice && Array.isArray(Q.advice.criteria) ? Q.advice.criteria : []);
-    return list.filter((c) => c && c.name).slice(0, 7).map((c) => ({
-      name: c.name,
-      score: Number.isFinite(Number(c.score)) && Q.compare && Q.compare.criteria
-        ? Math.max(0, Math.min(100, Number(c.score)))
-        : (levelScore[c.level] || 0),
-    }));
+      : (Q.advice && Array.isArray(Q.advice.criteria) && Q.advice.criteria.length ? Q.advice.criteria : null);
+    if (ai) {
+      return ai.filter((c) => c && c.name).slice(0, 7).map((c) => ({
+        name: c.name,
+        score: Q.compare && Number.isFinite(Number(c.score))
+          ? Math.max(0, Math.min(100, Number(c.score)))
+          : (levelScore[c.level] || 0),
+      }));
+    }
+    return (autoEval().criteria || []).map((c) => ({ name: t(c.key), score: c.score }));
   };
 
   const drawRadar = () => {
@@ -923,6 +962,7 @@
   };
 
   const renderAll = () => {
+    if (window.UQISO && window.UQISO.sync(Q)) saveQuality();
     renderStatic();
     renderIdentity();
     renderKpis();
@@ -1035,7 +1075,9 @@
     saveQuality();
     if (logLabel) logQuality(logLabel, type || 'quality');
     renderQuality();
+    renderAdvice();
     renderChart();
+    renderAnalytics();
     renderActivity();
   };
 
@@ -1142,6 +1184,121 @@
       manualToggle.setAttribute('aria-pressed', String(on));
       $$('.qc-form').forEach((f) => { f.hidden = !on; });
       manualToggle.textContent = on ? t('manualToggle') + ' ✕' : t('manualToggle');
+    });
+  }
+
+  /* ---------------- upload a report (PDF, TXT, CSV) ---------------- */
+  const mergeExtract = (data, fileName) => {
+    if (!data) return 0;
+    const src = String(fileName || '').slice(0, 90);
+    const keyOf = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    let n = 0;
+
+    if (data.satisfaction && data.satisfaction.rating) {
+      Q.sat.unshift({
+        id: newId(),
+        rating: Math.min(5, Math.max(1, Math.round(Number(data.satisfaction.rating)) || 3)),
+        audience: ['students', 'faculty', 'staff', 'beneficiaries'].includes(data.satisfaction.audience) ? data.satisfaction.audience : 'students',
+        note: String(data.satisfaction.note || '').slice(0, 90), src, ts: Date.now(),
+      });
+      n += 1;
+    }
+    (Array.isArray(data.kpis) ? data.kpis : []).forEach((k) => {
+      const name = String(k && k.name || '').trim().slice(0, 60);
+      const value = Number(k && k.value);
+      if (!name || !Number.isFinite(value)) return;
+      const target = Number(k && k.target);
+      const found = Q.kpis.find((x) => keyOf(x.name) === keyOf(name));
+      if (found) { found.value = value; if (target > 0) found.target = target; found.src = src; }
+      else Q.kpis.push({ id: newId(), name, value, target: target > 0 ? target : 100, src });
+      n += 1;
+    });
+    (Array.isArray(data.actions) ? data.actions : []).forEach((a) => {
+      const title = String(a && a.title || '').trim().slice(0, 80);
+      if (!title) return;
+      const status = ['open', 'progress', 'closed'].includes(a && a.status) ? a.status : 'open';
+      const found = Q.actions.find((x) => keyOf(x.title) === keyOf(title));
+      if (found) { found.status = status; found.src = src; }
+      else Q.actions.push({ id: newId(), title, status, src });
+      n += 1;
+    });
+    (Array.isArray(data.risks) ? data.risks : []).forEach((r) => {
+      const title = String(r && r.title || '').trim().slice(0, 80);
+      if (!title) return;
+      const prob = Number(r && r.probability) || 1;
+      const impact = Number(r && r.impact) || 1;
+      const found = Q.risks.find((x) => keyOf(x.title) === keyOf(title));
+      if (found) { found.prob = prob; found.impact = impact; found.src = src; }
+      else Q.risks.push({ id: newId(), title, prob, impact, src });
+      n += 1;
+    });
+    (Array.isArray(data.requirements) ? data.requirements : []).forEach((r) => {
+      const name = String(r && r.name || '').trim().slice(0, 90);
+      if (!name) return;
+      const found = Q.reqs.find((x) => !x.key && keyOf(x.name) === keyOf(name));
+      if (found) { if (r.evidence) found.evidence = true; found.src = src; }
+      else Q.reqs.push({ id: newId(), name, evidence: !!r.evidence, src });
+      n += 1;
+    });
+    if (data.advice && ((Array.isArray(data.advice.recommendations) && data.advice.recommendations.length) || (Array.isArray(data.advice.criteria) && data.advice.criteria.length))) {
+      Q.advice = {
+        application: Math.max(0, Math.min(100, Math.round(Number(data.advice.application) || 0))),
+        criteria: (Array.isArray(data.advice.criteria) ? data.advice.criteria : []).map((c) => ({
+          name: String(c && c.name || '').slice(0, 60),
+          level: ['strong', 'partial', 'missing'].includes(c && c.level) ? c.level : 'missing',
+          note: String(c && c.note || '').slice(0, 120),
+        })).filter((c) => c.name),
+        recommendations: (Array.isArray(data.advice.recommendations) ? data.advice.recommendations : []).map((r) => ({
+          title: String(r && r.title || '').slice(0, 90),
+          why: String(r && r.why || '').slice(0, 140),
+          priority: ['high', 'medium', 'low'].includes(r && r.priority) ? r.priority : 'medium',
+          criterion: String(r && r.criterion || '').slice(0, 60),
+        })).filter((r) => r.title),
+        src, ts: Date.now(),
+      };
+      n += Q.advice.recommendations.length || 1;
+    }
+
+    Q.sat = Q.sat.slice(0, 20);
+    Q.kpis = Q.kpis.slice(0, 20);
+    Q.actions = Q.actions.slice(0, 20);
+    Q.risks = Q.risks.slice(0, 20);
+    Q.reqs = Q.reqs.slice(0, 60);
+    return n;
+  };
+
+  const uploadBtn = $('#uploadBtn');
+  const uploadFile = $('#uploadFile');
+  if (uploadBtn && uploadFile) {
+    uploadBtn.addEventListener('click', () => uploadFile.click());
+    uploadFile.addEventListener('change', async () => {
+      const file = uploadFile.files && uploadFile.files[0];
+      uploadFile.value = '';
+      if (!file) return;
+      if (file.size > 12 * 1024 * 1024) return showToast(t('uploadFail'));
+      const label = uploadBtn.textContent;
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = t('uploadReading');
+      try {
+        const text = await window.UQISO.read(file);
+        if (!text) throw new Error('empty');
+        const res = await fetch('/api/ai-extract', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, name: file.name, lang }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json || !json.data) throw new Error('bad');
+        const n = mergeExtract(json.data, file.name);
+        if (!n) throw new Error('empty');
+        commit(`${t('uploadTitle')}: ${file.name}`, 'quality');
+        showToast(t('uploadOk'));
+      } catch (e) {
+        showToast(t('uploadFail'));
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = label;
+      }
     });
   }
 

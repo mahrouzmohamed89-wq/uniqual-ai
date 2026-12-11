@@ -49,6 +49,8 @@
       errExists: 'هذا البريد مسجّل مسبقًا في هذا المتصفح.',
       errCreds: 'البريد أو كلمة المرور غير صحيحة.',
       errBlocked: 'هذا الحساب محجوب من الإدارة. تواصل مع ضمان الجودة.',
+      errPending: 'حسابك بانتظار موافقة الإدارة. حاول بعد أن تُقبل الطلب.',
+      errRejected: 'رُفض طلب إنشاء حسابك. تواصل مع ضمان الجودة.',
       errGeneric: 'تعذّر حفظ الحساب في هذا المتصفح (التخزين المحلي معطّل؟).',
       errField: 'أدخل {field}.',
       signedInAs: 'أنت مسجّل الدخول باسم',
@@ -100,6 +102,8 @@
       errExists: 'This email is already registered in this browser.',
       errCreds: 'Email or password is incorrect.',
       errBlocked: 'This account has been blocked by the administration.',
+      errPending: 'Your account is waiting for administration approval. Try again once it is approved.',
+      errRejected: 'Your sign-up request was rejected. Contact the quality office.',
       errGeneric: 'Could not save the account (local storage unavailable).',
       errField: 'Enter {field}.',
       signedInAs: 'Signed in as',
@@ -151,6 +155,8 @@
       errExists: 'Cet e-mail est déjà enregistré.',
       errCreds: 'E-mail ou mot de passe incorrect.',
       errBlocked: 'Ce compte est bloqué par l’administration.',
+      errPending: 'Votre compte attend l’approbation de l’administration. Réessayez après validation.',
+      errRejected: 'Votre demande de compte a été refusée. Contactez le service qualité.',
       errGeneric: 'Impossible d’enregistrer le compte (stockage local indisponible).',
       errField: 'Entrez {field}.',
       signedInAs: 'Connecté en tant que',
@@ -424,10 +430,14 @@
     const remote = await UQ.dbLookup(email);
     if (remote && remote.ok && remote.salt) {
       if (remote.blocked) { submitBtn.disabled = false; return setError('errBlocked'); }
+      if (remote.status === 'pending') { submitBtn.disabled = false; return setError('errPending'); }
+      if (remote.status === 'rejected') { submitBtn.disabled = false; return setError('errRejected'); }
       const hash = await UQ.hashPassword(password, remote.salt);
       const login = await UQ.dbLogin(email, hash);
       submitBtn.disabled = false;
       if (login && login.error === 'blocked') return setError('errBlocked');
+      if (login && login.error === 'pending') return setError('errPending');
+      if (login && login.error === 'rejected') return setError('errRejected');
       if (!login || !login.ok || !login.user) return setError('errCreds');
 
       const cache = users.filter((u) => u.email !== email);
