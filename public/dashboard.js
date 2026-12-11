@@ -18,13 +18,13 @@
   const readLS = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const writeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-  let lang = readLS(LANG_KEY) === 'en' ? 'en' : 'ar';
+  const storedLang = readLS(LANG_KEY);
+  let lang = ['ar', 'en', 'fr'].includes(storedLang) ? storedLang : 'ar';
   document.documentElement.dataset.theme = readLS(THEME_KEY) === 'light' ? 'light' : 'dark';
 
-  const L = (ar, en) => ({ ar, en });
+  const L = (ar, en, fr) => ({ ar, en, fr });
   const t = (k) => (CHROME[lang] && CHROME[lang][k]) || k;
-  const tr = (o) => (o ? o[lang] || o.ar : '');
-
+  const tr = (o) => (o ? o[lang] || o.en || o.ar : '');
   const usageAll = (() => { try { return JSON.parse(readLS(USAGE_KEY) || '{}'); } catch (e) { return {}; } })();
   const u = usageAll[session.email] || { messages: 0, replies: 0, files: 0, chars: 0, days: {}, events: [] };
 
@@ -52,7 +52,7 @@
   const currentPlanId = ['free', 'pro', 'enterprise'].includes(userRecord.plan) ? userRecord.plan : 'free';
   const planLabel = (id) => t(id === 'pro' ? 'planPro' : id === 'enterprise' ? 'planInst' : 'planFree');
   const roleMeta = UQ.roleByKey(session.role);
-  const roleName = () => (roleMeta ? (lang === 'en' ? roleMeta.en : roleMeta.ar) : (session.role || t('signedRole')));
+  const roleName = () => (roleMeta ? (lang === 'ar' ? roleMeta.ar : roleMeta.en) : (session.role || t('signedRole')));
   const orgLine = () => UQ.profileSummary(session.profile).join(' · ');
 
   /* ---------------- chrome strings ---------------- */
@@ -76,6 +76,16 @@
       coverageText: 'نسبة التغطية', noSat: 'لم تسجّل أي تقييم بعد.', noKpi: 'لم تضف مؤشرات بعد.',
       isoTitle: 'توصيات ISO 19011', isoKicker: 'AUDIT GUIDANCE · ISO 19011', isoApply: 'نسبة التطبيق',
       isoNoAdvice: 'لا توصيات بعد. أرفق ملفًا في المحادثة ليحلّله المساعد ويقترح التحسينات.',
+      qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
+      qaGauge: 'تطبيق ISO 19011', qaRadar: 'المعايير السبعة', qaBars: 'المؤشرات مقابل الهدف',
+      qaMatrix: 'مصفوفة المخاطر', qaNoData: 'أرفق ملفًا في المحادثة ليبدأ التحليل.', qaEmpty: 'لا بيانات',
+      cmpKicker: 'AI GAP ANALYSIS · ISO 19011', cmpTitle: 'مقارنة النتائج بالمعايير المطلوبة',
+      cmpNoData: 'اضغط «قارن بالمعايير» ليقارن الذكاء الاصطناعي نتائجك بما يطلبه ISO 19011.',
+      cmpRun: 'جارٍ المقارنة مع المعايير…', cmpError: 'تعذّرت المقارنة. حاول مرة أخرى.',
+      cmpRequired: 'المطلوب', cmpCurrent: 'النتيجة الحالية', cmpGap: 'الفجوة', cmpScore: 'الدرجة',
+      cmpPriorities: 'أولويات التحسين', cmpImpact: 'الأثر', cmpAt: 'آخر مقارنة',
+      cmpNotEnough: 'سجّل بيانات أو ارفع ملفًا قبل المقارنة.',
+      cmpSummary: 'الخلاصة', cmpCriteria: 'مقارنة كل معيار',
       isoCriteria: 'تقييم معايير التدقيق', isoRecs: 'توصيات للتحسين',
       lvlStrong: 'مطبّق', lvlPartial: 'جزئي', lvlMissing: 'غائب',
       prioHigh: 'عالية', prioMedium: 'متوسطة', prioLow: 'منخفضة', priority: 'الأولوية',
@@ -136,6 +146,16 @@
       coverageText: 'Coverage', noSat: 'No ratings recorded yet.', noKpi: 'No indicators yet.',
       isoTitle: 'ISO 19011 recommendations', isoKicker: 'AUDIT GUIDANCE · ISO 19011', isoApply: 'Application level',
       isoNoAdvice: 'No recommendations yet. Attach a file in the chat and the assistant reads it and suggests improvements.',
+      qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
+      qaGauge: 'ISO 19011 application', qaRadar: 'The seven criteria', qaBars: 'Indicators vs target',
+      qaMatrix: 'Risk matrix', qaNoData: 'Attach a file in the chat to start the analysis.', qaEmpty: 'No data',
+      cmpKicker: 'AI GAP ANALYSIS · ISO 19011', cmpTitle: 'Results vs the required criteria',
+      cmpNoData: 'Press “Compare with the criteria” and the AI compares your results with what ISO 19011 requires.',
+      cmpRun: 'Comparing with the criteria…', cmpError: 'Comparison failed. Try again.',
+      cmpRequired: 'Required', cmpCurrent: 'Current result', cmpGap: 'Gap', cmpScore: 'Score',
+      cmpPriorities: 'Improvement priorities', cmpImpact: 'Impact', cmpAt: 'Last comparison',
+      cmpNotEnough: 'Record data or upload a file before comparing.',
+      cmpSummary: 'Summary', cmpCriteria: 'Criterion by criterion',
       isoCriteria: 'Audit criteria assessment', isoRecs: 'Recommendations for improvement',
       lvlStrong: 'Applied', lvlPartial: 'Partial', lvlMissing: 'Missing',
       prioHigh: 'High', prioMedium: 'Medium', prioLow: 'Low', priority: 'Priority',
@@ -177,15 +197,86 @@
       promptQuality: 'I have {f} files and {m} messages in a university quality platform. Give me 4 practical steps to improve the evidence I upload.',
       promptPlan7: 'Suggest a one-week plan of 5 tasks to improve my use of the assistant and my evidence, based on {m} messages and {f} files.',
     },
+    fr: {
+      signedRole: 'Rôle actuel', navOverview: 'Vue d’ensemble', navAccount: 'Compte', navSubscription: 'Abonnement',
+      navAi: 'Analyse IA', logout: 'Déconnexion', crumb: 'UNIQUAL · ESPACE', site: 'Site',
+      navQuality: 'Qualité', qualityKicker: 'ISO 21001 · CŒUR QUALITÉ', qualityTitle: 'Gestion de la qualité',
+      qualitySub: 'Enregistrez vos indicateurs, la satisfaction, les risques et les actions — tout est sauvegardé dans votre compte.',
+      qualityAutoTitle: 'Rempli automatiquement par l’IA',
+      qualityAutoNote: 'Aucune saisie manuelle : joignez un fichier (PDF, DOCX ou CSV) dans la conversation, l’assistant le lit et ajoute ici les indicateurs, notes, risques et actions.',
+      qualityAutoBtn: 'Joindre un fichier', manualToggle: 'Saisie manuelle', aiFilled: 'Depuis l’IA',
+      exportReport: 'Exporter le rapport', qcSurvey: 'ANALYSE ENQUÊTE', satisfactionTitle: 'Satisfaction des bénéficiaires',
+      satStudents: 'Étudiants', satFaculty: 'Enseignants', satStaff: 'Personnel', satBenef: 'Bénéficiaires', satNotePh: 'Note courte (facultatif)',
+      add: 'Ajouter', qcKpi: 'INDICATEUR', indicatorsTitle: 'Indicateurs de performance',
+      kpiNamePh: 'Nom de l’indicateur', kpiValuePh: 'Valeur', kpiTargetPh: 'Cible',
+      qcCapa: 'ACTIONS CORRECTIVES', actionsTitle: 'Non-conformités et actions', actionPh: 'Décrivez la non-conformité ou l’action',
+      stOpen: 'Ouverte', stProgress: 'En cours', stClosed: 'Close', qcRisk: 'GESTION DES RISQUES', risksTitle: 'Risques et opportunités',
+      riskPh: 'Description du risque', low: 'Faible', mid: 'Moyen', high: 'Élevé', qcEvidence: 'PREUVES',
+      coverageTitle2: 'Couverture des exigences et preuves', reqPh: 'Exigence ou article (ex. 8.2)',
+      coverageText: 'Couverture', noSat: 'Aucune évaluation.', noKpi: 'Aucun indicateur.',
+      isoTitle: 'Recommandations ISO 19011', isoKicker: 'AUDIT · ISO 19011', isoApply: 'Niveau d’application',
+      isoNoAdvice: 'Aucune recommandation. Joignez un fichier pour que l’assistant l’analyse.',
+      isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
+      lvlStrong: 'Appliqué', lvlPartial: 'Partiel', lvlMissing: 'Absent',
+      prioHigh: 'Élevée', prioMedium: 'Moyenne', prioLow: 'Faible', priority: 'Priorité',
+      noAction: 'Aucun cas ouvert.', noRisk: 'Aucun risque.', noReq: 'Ajoutez des exigences.',
+      satAvg: 'Note moyenne', satCount: 'évaluations', satNone: '—', evidence: 'Preuve', noEvidence: 'Preuve manquante',
+      kOpenActions: 'Actions ouvertes', kRisk: 'Risque maximal', kCoverage: 'Couverture des preuves', kSat: 'Satisfaction',
+      deleteBtn: 'Supprimer', qualityEvent: 'Enregistrement qualité', exportEmpty: 'Rien à exporter.',
+      exportFile: 'rapport-uniqual', reportTitle: 'Rapport de compte UniQual AI',
+      needRating: 'Choisissez d’abord une note de 1 à 5.', needTitle: 'Entrez une courte description.', needValue: 'Entrez une valeur et une cible.',
+      saved: 'Enregistré',
+      heroSub: 'Chaque chiffre vient de votre usage réel de ce compte.',
+      planLabel: 'Formule actuelle', messagesLabel: 'Vos messages',
+      weekKicker: '7 DERNIERS JOURS', activityTitle: 'Votre semaine', recentKicker: 'HISTORIQUE', recentTitle: 'Activité récente',
+      accountKicker: 'COMPTE', accountTitle: 'Informations du compte', localOnly: 'Local',
+      accountNote: 'Le mot de passe est stocké en SHA-256 avec un sel ; les données restent dans ce navigateur.',
+      subKicker: 'ABONNEMENT', subTitle: 'Abonnement et usage',
+      payLockedTitle: 'Paiement indisponible', payLockedSub: 'Les formules sont montrées à titre d’aperçu.',
+      freeUsage: 'Usage de la formule gratuite',
+      aiKicker: 'UNIQUAL AI · DIRECT', aiTitle: 'Analyse IA de votre usage', aiSub: 'Basée sur vos chiffres réels.',
+      aiOnline: 'En ligne', aiOffline: 'Hors ligne', chipSummary: 'Lire mon usage', chipQuality: 'Améliorer mes preuves', chipPlan: 'Plan d’une semaine',
+      aiLabel: 'Demandez sur votre compte', aiPh: 'Question sur votre usage…', aiSend: 'Demander',
+      footNote: 'Statistiques locales · seuls les messages partent du navigateur',
+      greeting: 'Bonjour, {name}', roleFallback: 'Membre',
+      kMsg: 'Messages envoyés', kReplies: 'Réponses', kFiles: 'Fichiers lus', kDays: 'Jours actifs',
+      dayOne: 'événements',
+      noActivity: 'Aucune activité. Lancez une conversation depuis l’accueil.',
+      accName: 'Nom complet', accEmail: 'E-mail', accRole: 'Type de compte', accOrg: 'Institution / faculté',
+      accCreated: 'Créé le', accSession: 'Session', accStorage: 'Stockage', accSecurity: 'Protection',
+      activeNow: 'Active', browserLocal: 'localStorage · ce navigateur', hashed: 'SHA-256 + sel',
+      planFree: 'Gratuit', planPro: 'Pro', planInst: 'Institution', perMonth: '/ mois', custom: 'Sur devis',
+      currentPlan: 'Formule actuelle', choosePlan: 'S’abonner', locked: 'Paiement fermé',
+      featFree1: '40 messages par mois', featFree2: '3 fichiers par mois', featFree3: 'Moteur local + IA',
+      featPro1: '500 messages par mois', featPro2: '25 fichiers jusqu’à 12 Mo', featPro3: 'Analyse PDF et DOCX', featPro4: 'Contexte plus long',
+      featInst1: 'Messages illimités', featInst2: 'Équipes et rôles', featInst3: 'Rapports d’usage', featInst4: 'Support prioritaire',
+      payModalTitle: 'Paiement fermé', payModalSub: 'Le paiement ouvrira dans une prochaine version.',
+      payModalBtn: 'Compris', mostPopular: 'Le plus choisi',
+      eventFile: 'Fichier', eventMsg: 'Message', eventReply: 'Réponse', agoNow: 'maintenant', agoMin: 'il y a {n} min', agoHour: 'il y a {n} h', agoDay: 'il y a {n} j',
+      aiThinking: 'Lecture de vos chiffres…', aiError: 'IA injoignable. Réessayez.',
+      promptSummary: 'Analyse mon usage UniQual AI en 3 points : messages {m}, réponses {r}, fichiers {f}, jours actifs {d}.',
+      promptQuality: 'J’ai {f} fichiers et {m} messages. Donne 4 étapes pour améliorer mes preuves.',
+      promptPlan7: 'Propose un plan d’une semaine de 5 tâches, avec {m} messages et {f} fichiers.',
+      qaKicker: 'ANALYSE QUALITÉ', qaTitle: 'Tableau d’analyse qualité', qaCompare: 'Comparer aux critères',
+      qaGauge: 'Application ISO 19011', qaRadar: 'Les sept critères', qaBars: 'Indicateurs vs cible',
+      qaMatrix: 'Matrice des risques', qaNoData: 'Joignez un fichier pour lancer l’analyse.', qaEmpty: 'Aucune donnée',
+      cmpKicker: 'ANALYSE D’ÉCARTS · ISO 19011', cmpTitle: 'Résultats vs critères exigés',
+      cmpNoData: 'Appuyez sur « Comparer aux critères » : l’IA compare vos résultats à ce qu’exige ISO 19011.',
+      cmpRun: 'Comparaison avec les critères…', cmpError: 'Échec de la comparaison. Réessayez.',
+      cmpRequired: 'Exigé', cmpCurrent: 'Résultat actuel', cmpGap: 'Écart', cmpScore: 'Score',
+      cmpPriorities: 'Priorités d’amélioration', cmpImpact: 'Impact', cmpAt: 'Dernière comparaison',
+      cmpNotEnough: 'Enregistrez des données avant de comparer.',
+      cmpSummary: 'Synthèse', cmpCriteria: 'Critère par critère',
+    },
   };
 
   const PLANS = [
-    { id: 'free', name: L('مجاني', 'Free'), price: L('0 دج', '0 DZD'), period: 'month', featured: false,
-      features: [L('40 رسالة شهريًا', '40 messages per month'), L('حتى 3 ملفات شهريًا', 'Up to 3 files per month'), L('محرك الجواب المحلي والذكي', 'Local + smart answer engine')] },
-    { id: 'pro', name: L('احترافي', 'Pro'), price: L('1,200 دج', '1,200 DZD'), period: 'month', featured: true,
-      features: [L('500 رسالة شهريًا', '500 messages per month'), L('25 ملفًا حتى 12MB', '25 files up to 12MB'), L('تحليل PDF و DOCX', 'PDF & DOCX analysis'), L('سياق أطول للمحادثة', 'Longer chat context')] },
-    { id: 'institution', name: L('مؤسسي', 'Institution'), price: L('حسب الطلب', 'On request'), period: 'custom', featured: false,
-      features: [L('رسائل غير محدودة', 'Unlimited messages'), L('فرق وأدوار متعددة', 'Multiple teams and roles'), L('تقارير استخدام', 'Usage reports'), L('دعم ذو أولوية', 'Priority support')] },
+    { id: 'free', name: L('مجاني', 'Free', 'Gratuit'), price: L('0 دج', '0 DZD', '0 DZD'), period: 'month', featured: false,
+      features: [L('40 رسالة شهريًا', '40 messages per month', '40 messages par mois'), L('حتى 3 ملفات شهريًا', 'Up to 3 files per month', '3 fichiers par mois'), L('محرك الجواب المحلي والذكي', 'Local + smart answer engine', 'Moteur local + IA')] },
+    { id: 'pro', name: L('احترافي', 'Pro', 'Pro'), price: L('1,200 دج', '1,200 DZD', '1 200 DZD'), period: 'month', featured: true,
+      features: [L('500 رسالة شهريًا', '500 messages per month', '500 messages par mois'), L('25 ملفًا حتى 12MB', '25 files up to 12MB', '25 fichiers jusqu’à 12 Mo'), L('تحليل PDF و DOCX', 'PDF & DOCX analysis', 'Analyse PDF et DOCX'), L('سياق أطول للمحادثة', 'Longer chat context', 'Contexte plus long')] },
+    { id: 'institution', name: L('مؤسسي', 'Institution', 'Institution'), price: L('حسب الطلب', 'On request', 'Sur devis'), period: 'custom', featured: false,
+      features: [L('رسائل غير محدودة', 'Unlimited messages', 'Messages illimités'), L('فرق وأدوار متعددة', 'Multiple teams and roles', 'Équipes et rôles'), L('تقارير استخدام', 'Usage reports', 'Rapports d’usage'), L('دعم ذو أولوية', 'Priority support', 'Support prioritaire')] },
   ];
 
   /* ---------------- helpers ---------------- */
@@ -196,7 +287,7 @@
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      out.push({ key: dayKey(d), label: (lang === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'])[d.getDay()], n: (u.days && u.days[dayKey(d)]) || 0 });
+      out.push({ key: dayKey(d), label: (lang === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : lang === 'fr' ? ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'] : ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'])[d.getDay()], n: (u.days && u.days[dayKey(d)]) || 0 });
     }
     return out;
   };
@@ -321,7 +412,7 @@
       [t('accEmail'), session.email || '—'],
       [t('accRole'), roleName()],
       [t('accOrg'), orgLine() || '—'],
-      [t('accCreated'), userRecord.createdAt ? new Date(userRecord.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : 'en-GB') : '—'],
+      [t('accCreated'), userRecord.createdAt ? new Date(userRecord.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB') : '—'],
       [t('accSession'), t('activeNow')],
       [t('accStorage'), t('browserLocal')],
       [t('accSecurity'), t('hashed')],
@@ -552,10 +643,11 @@
 
     box.appendChild(mkEl('span', 'mono qc-sub', t('isoRecs')));
     const recs = mkEl('ul', 'qc-list');
-    adv.recommendations.forEach((r) => {
-      const li = mkEl('li', 'qc-item qc-block');
+    sortByPriority(adv.recommendations).forEach((r, i) => {
+      const li = mkEl('li', 'qc-item qc-block rec-' + (r.priority || 'medium'));
       const head = mkEl('div', 'qc-item-head');
       head.append(
+        mkEl('span', 'rec-rank', String(i + 1)),
         mkEl('span', 'qc-title', r.title),
         mkEl('span', 'qc-meta', `${t('priority')}: ${t(r.priority === 'high' ? 'prioHigh' : r.priority === 'low' ? 'prioLow' : 'prioMedium')}`)
       );
@@ -569,14 +661,263 @@
     box.appendChild(recs);
   };
 
+  /* ---------------- charts: gauge, radar, KPI bars, risk matrix ---------------- */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs) => {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach((k) => node.setAttribute(k, attrs[k]));
+    return node;
+  };
+  const emptyChart = (box) => {
+    box.textContent = '';
+    box.appendChild(mkEl('p', 'qc-empty', t(Q.advice || Q.compare ? 'qaEmpty' : 'qaNoData')));
+  };
+  const levelScore = { strong: 100, partial: 60, missing: 0 };
+  const scoreColor = (v) => (v >= 70 ? '#2ee6c5' : v >= 40 ? '#f0b429' : '#f26d6d');
+
+  const drawGauge = () => {
+    const box = $('#qaGauge');
+    if (!box) return;
+    box.textContent = '';
+    const pct = Math.max(0, Math.min(100, Math.round(Number((Q.compare && Q.compare.application) ?? (Q.advice && Q.advice.application)) || 0)));
+    const r = 52;
+    const c = 2 * Math.PI * r;
+    const svg = svgEl('svg', { viewBox: '0 0 140 140', role: 'img', 'aria-label': pct + '%' });
+    svg.appendChild(svgEl('circle', { cx: 70, cy: 70, r, fill: 'none', stroke: 'rgba(148,163,184,0.22)', 'stroke-width': 12 }));
+    svg.appendChild(svgEl('circle', {
+      cx: 70, cy: 70, r, fill: 'none', stroke: scoreColor(pct), 'stroke-width': 12,
+      'stroke-linecap': 'round', 'stroke-dasharray': `${(pct / 100) * c} ${c}`,
+      transform: 'rotate(-90 70 70)',
+    }));
+    const label = svgEl('text', { x: 70, y: 72, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: 'currentColor' });
+    label.textContent = pct + '%';
+    const sub = svgEl('text', { x: 70, y: 94, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor', opacity: 0.6 });
+    sub.textContent = 'ISO 19011';
+    svg.append(label, sub);
+    box.appendChild(svg);
+  };
+
+  const criteriaScores = () => {
+    const list = (Q.compare && Array.isArray(Q.compare.criteria) && Q.compare.criteria.length)
+      ? Q.compare.criteria
+      : (Q.advice && Array.isArray(Q.advice.criteria) ? Q.advice.criteria : []);
+    return list.filter((c) => c && c.name).slice(0, 7).map((c) => ({
+      name: c.name,
+      score: Number.isFinite(Number(c.score)) && Q.compare && Q.compare.criteria
+        ? Math.max(0, Math.min(100, Number(c.score)))
+        : (levelScore[c.level] || 0),
+    }));
+  };
+
+  const drawRadar = () => {
+    const box = $('#qaRadar');
+    if (!box) return;
+    box.textContent = '';
+    const items = criteriaScores();
+    if (items.length < 3) return emptyChart(box);
+    const size = 220;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = 76;
+    const n = items.length;
+    const pt = (i, ratio) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return [cx + Math.cos(a) * radius * ratio, cy + Math.sin(a) * radius * ratio];
+    };
+    const svg = svgEl('svg', { viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': t('qaRadar') });
+    [0.25, 0.5, 0.75, 1].forEach((ratio) => {
+      const pts = Array.from({ length: n }, (_, i) => pt(i, ratio).join(',')).join(' ');
+      svg.appendChild(svgEl('polygon', { points: pts, fill: 'none', stroke: 'rgba(148,163,184,0.22)', 'stroke-width': 1 }));
+    });
+    const points = items.map((it, i) => pt(i, Math.max(0.05, it.score / 100)).join(',')).join(' ');
+    svg.appendChild(svgEl('polygon', { points, fill: 'rgba(46,230,197,0.18)', stroke: '#2ee6c5', 'stroke-width': 2 }));
+    items.forEach((it, i) => {
+      const [x, y] = pt(i, Math.max(0.05, it.score / 100));
+      svg.appendChild(svgEl('circle', { cx: x, cy: y, r: 3, fill: scoreColor(it.score) }));
+      const [lx, ly] = pt(i, 1.28);
+      const label = svgEl('text', { x: lx, y: ly, 'font-size': 8.5, fill: 'currentColor', opacity: 0.75, 'text-anchor': 'middle' });
+      label.textContent = it.name.length > 16 ? it.name.slice(0, 15) + '…' : it.name;
+      svg.appendChild(label);
+    });
+    box.appendChild(svg);
+  };
+
+  const drawKpiBars = () => {
+    const box = $('#qaBars');
+    if (!box) return;
+    box.textContent = '';
+    if (!Q.kpis.length) return emptyChart(box);
+    Q.kpis.slice(0, 6).forEach((k) => {
+      const pct = k.target > 0 ? Math.max(0, Math.min(100, Math.round((k.value / k.target) * 100))) : 0;
+      const row = mkEl('div', 'qa-bar-row');
+      const head = mkEl('div', 'qa-bar-head');
+      head.append(mkEl('span', 'qa-bar-name', k.name), mkEl('span', 'qa-bar-val', `${k.value} / ${k.target}`));
+      const track = mkEl('div', 'qa-bar-track');
+      const fill = mkEl('i', '');
+      fill.style.width = pct + '%';
+      fill.style.background = scoreColor(pct);
+      track.appendChild(fill);
+      row.append(head, track);
+      box.appendChild(row);
+    });
+  };
+
+  const drawRiskMatrix = () => {
+    const box = $('#qaMatrix');
+    if (!box) return;
+    box.textContent = '';
+    if (!Q.risks.length) return emptyChart(box);
+    const grid = mkEl('div', 'qa-mx');
+    for (let impact = 5; impact >= 1; impact -= 2) {
+      for (let prob = 1; prob <= 5; prob += 2) {
+        const cell = mkEl('div', 'qa-mx-cell');
+        const score = prob * impact;
+        cell.style.setProperty('--tone', score >= 15 ? '#f26d6d' : score >= 7 ? '#f0b429' : '#2ee6c5');
+        cell.style.opacity = score >= 15 ? '0.28' : score >= 7 ? '0.18' : '0.1';
+        const hits = Q.risks.filter((r) => Number(r.prob) === prob && Number(r.impact) === impact);
+        hits.slice(0, 3).forEach((r) => {
+          const dot = mkEl('span', 'qa-mx-dot', '');
+          dot.title = `${r.title} · ${score}/25`;
+          cell.appendChild(dot);
+        });
+        if (hits.length > 3) cell.appendChild(mkEl('span', 'qa-mx-more', '+' + (hits.length - 3)));
+        grid.appendChild(cell);
+      }
+    }
+    const axes = mkEl('div', 'qa-mx-axes');
+    axes.innerHTML = `<span>${t('riskPh')}</span><span>P → I</span>`;
+    box.append(grid, axes);
+  };
+
+  const renderAnalytics = () => {
+    drawGauge();
+    drawRadar();
+    drawKpiBars();
+    drawRiskMatrix();
+  };
+
+  /* ---------------- AI comparison: results vs required criteria ---------------- */
+  const prLevel = (level) => t(level === 'strong' ? 'lvlStrong' : level === 'partial' ? 'lvlPartial' : 'lvlMissing');
+  const priorityRank = { high: 0, medium: 1, low: 2 };
+  const sortByPriority = (list) => (Array.isArray(list) ? list.slice() : []).sort((a, b) => (priorityRank[a && a.priority] ?? 1) - (priorityRank[b && b.priority] ?? 1));
+
+  const cmpBusy = { value: false };
+  const renderCompare = () => {
+    const box = $('#cmpBody');
+    if (!box) return;
+    box.textContent = '';
+    const cmp = Q.compare;
+    if (!cmp || !Array.isArray(cmp.criteria) || !cmp.criteria.length) {
+      box.appendChild(mkEl('p', 'qc-empty', t('cmpNoData')));
+      return;
+    }
+    const line = mkEl('div', 'coverage-line');
+    line.append(mkEl('span', '', t('isoApply')), mkEl('strong', '', Math.round(Number(cmp.application) || 0) + '%'));
+    const bar = mkEl('div', 'pp-bar');
+    const fill = mkEl('i', '');
+    fill.style.width = Math.max(0, Math.min(100, Number(cmp.application) || 0)) + '%';
+    bar.appendChild(fill);
+    box.append(line, bar);
+    if (cmp.summary) box.appendChild(mkEl('p', 'cmp-summary', cmp.summary));
+
+    box.appendChild(mkEl('span', 'mono qc-sub', t('cmpCriteria')));
+    const wrap = mkEl('div', 'cmp-table-wrap');
+    const table = mkEl('table', 'cmp-table');
+    const thead = mkEl('thead');
+    const hr = mkEl('tr');
+    [t('cmpCriteria'), t('cmpRequired'), t('cmpCurrent'), t('cmpGap'), t('cmpScore')].forEach((h) => hr.appendChild(mkEl('th', '', h)));
+    thead.appendChild(hr);
+    const tbody = mkEl('tbody');
+    cmp.criteria.forEach((c) => {
+      const row = mkEl('tr');
+      const name = mkEl('td');
+      name.append(mkEl('strong', 'qc-title', c.name), mkEl('span', 'qc-risk r-' + (c.level === 'strong' ? 'low' : c.level === 'partial' ? 'mid' : 'high'), prLevel(c.level)));
+      row.appendChild(name);
+      row.appendChild(mkEl('td', '', c.required || '—'));
+      row.appendChild(mkEl('td', '', c.current || '—'));
+      row.appendChild(mkEl('td', '', c.gap || '—'));
+      const sc = mkEl('td');
+      const bar2 = mkEl('div', 'cmp-score-bar');
+      const f2 = mkEl('i', '');
+      f2.style.width = Math.max(0, Math.min(100, Number(c.score) || 0)) + '%';
+      f2.style.background = scoreColor(Number(c.score) || 0);
+      bar2.appendChild(f2);
+      sc.append(mkEl('span', 'mono', (Number(c.score) || 0) + '%'), bar2);
+      row.appendChild(sc);
+      tbody.appendChild(row);
+    });
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+
+    if (Array.isArray(cmp.priorities) && cmp.priorities.length) {
+      box.appendChild(mkEl('span', 'mono qc-sub', t('cmpPriorities')));
+      const ul = mkEl('ul', 'cmp-prios');
+      sortByPriority(cmp.priorities).forEach((p, i) => {
+        const li = mkEl('li', 'cmp-prio p-' + (p.priority || 'medium'));
+        const head = mkEl('div', 'cmp-prio-head');
+        head.append(
+          mkEl('span', 'cmp-rank', String(i + 1)),
+          mkEl('span', 'qc-title', p.title),
+          mkEl('span', 'qc-risk ' + (p.priority === 'high' ? 'r-high' : p.priority === 'low' ? 'r-low' : 'r-mid'), t(p.priority === 'high' ? 'prioHigh' : p.priority === 'low' ? 'prioLow' : 'prioMedium'))
+        );
+        li.appendChild(head);
+        if (p.criterion) li.appendChild(mkEl('span', 'qc-meta', p.criterion));
+        if (p.why) li.appendChild(mkEl('span', 'qc-note', p.why));
+        if (p.impact) li.appendChild(mkEl('span', 'qc-meta', `${t('cmpImpact')}: ${p.impact}`));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (cmp.generatedAt) {
+      const when = new Date(cmp.generatedAt);
+      box.appendChild(mkEl('p', 'cmp-at', `${t('cmpAt')}: ${when.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB')}`));
+    }
+  };
+
+  const askCompare = async () => {
+    if (cmpBusy.value) return;
+    const hasData = ['sat', 'kpis', 'actions', 'risks', 'reqs'].some((k) => Array.isArray(Q[k]) && Q[k].length);
+    if (!hasData) return showToast(t('cmpNotEnough'));
+    cmpBusy.value = true;
+    const btn = $('#compareBtn');
+    if (btn) { btn.disabled = true; btn.textContent = t('cmpRun'); }
+    const box = $('#cmpBody');
+    if (box) { box.textContent = ''; box.appendChild(mkEl('p', 'qc-empty', t('cmpRun'))); }
+    try {
+      const res = await fetch('/api/ai-compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lang,
+          quality: {
+            sat: Q.sat, kpis: Q.kpis, actions: Q.actions, risks: Q.risks, reqs: Q.reqs,
+            advice: Q.advice ? { criteria: Q.advice.criteria } : null,
+          },
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json || !json.data) throw new Error('bad');
+      Q.compare = json.data;
+      saveQuality();
+      renderCompare();
+      renderAnalytics();
+    } catch (e) {
+      if (box) { box.textContent = ''; box.appendChild(mkEl('p', 'qc-empty', t('cmpError'))); }
+    } finally {
+      cmpBusy.value = false;
+      if (btn) { btn.disabled = false; btn.textContent = t('qaCompare'); }
+    }
+  };
+
   const renderStatic = () => {
     $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    $('#langCode').textContent = lang === 'ar' ? 'EN' : 'ع';
-    $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
-    document.title = lang === 'ar' ? 'لوحة التحكم — UniQual AI' : 'Dashboard — UniQual AI';
+    $('#langCode').textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
+    $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : lang === 'en' ? 'Passer au français' : 'التبديل إلى العربية');
+    document.title = lang === 'ar' ? 'لوحة التحكم — UniQual AI' : lang === 'fr' ? 'Tableau de bord — UniQual AI' : 'Dashboard — UniQual AI';
     const status = $('#aiStatus');
     status.querySelector('span').textContent = t(status.classList.contains('off') ? 'aiOffline' : 'aiOnline');
   };
@@ -591,6 +932,8 @@
     renderPlans();
     renderQuality();
     renderAdvice();
+    renderAnalytics();
+    renderCompare();
   };
 
   /* ---------------- AI ---------------- */
@@ -768,6 +1111,9 @@
     renderQuality();
   });
 
+  const compareBtn = $('#compareBtn');
+  if (compareBtn) compareBtn.addEventListener('click', askCompare);
+
   $('#exportBtn').addEventListener('click', () => {
     const report = {
       app: 'UniQual AI',
@@ -807,8 +1153,11 @@
       Q[k] = Array.isArray(fresh[k]) ? fresh[k] : [];
     });
     Q.advice = fresh.advice && Array.isArray(fresh.advice.recommendations) && fresh.advice.recommendations.length ? fresh.advice : null;
+    Q.compare = fresh.compare && Array.isArray(fresh.compare.criteria) && fresh.compare.criteria.length ? fresh.compare : null;
     renderQuality();
     renderAdvice();
+    renderAnalytics();
+    renderCompare();
     renderActivity();
   };
   window.addEventListener('storage', (e) => {
@@ -838,7 +1187,7 @@
   });
 
   $('#langBtn').addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : 'ar';
+    lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
     writeLS(LANG_KEY, lang);
     renderAll();
   });

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=26" />
-<link rel="stylesheet" href="dashboard.css?v=34" />
+<link rel="stylesheet" href="dashboard.css?v=35" />
 </head>
 <body class="dash-page">
 
@@ -181,6 +181,36 @@
 
         <div class="qual-kpis" id="qualKpis"></div>
 
+        <div class="qa-board">
+          <div class="qa-head">
+            <div>
+              <span class="mono dc-kicker" data-i18n="qaKicker">QUALITY ANALYTICS</span>
+              <h4 data-i18n="qaTitle">لوحة تحليل الجودة</h4>
+            </div>
+            <div class="qa-actions">
+              <button class="btn btn-primary btn-sm" id="compareBtn" type="button" data-i18n="qaCompare">قارن بالمعايير</button>
+            </div>
+          </div>
+          <div class="qa-grid">
+            <div class="qa-cell">
+              <span class="mono qa-label" data-i18n="qaGauge">تطبيق ISO 19011</span>
+              <div id="qaGauge" class="qa-gauge"></div>
+            </div>
+            <div class="qa-cell">
+              <span class="mono qa-label" data-i18n="qaRadar">المعايير السبعة</span>
+              <div id="qaRadar" class="qa-radar"></div>
+            </div>
+            <div class="qa-cell">
+              <span class="mono qa-label" data-i18n="qaBars">المؤشرات مقابل الهدف</span>
+              <div id="qaBars" class="qa-bars"></div>
+            </div>
+            <div class="qa-cell">
+              <span class="mono qa-label" data-i18n="qaMatrix">مصفوفة المخاطر</span>
+              <div id="qaMatrix" class="qa-matrix"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="qual-grid">
           <article class="qual-card">
             <div class="qc-head">
@@ -294,6 +324,14 @@
             </div>
             <div id="isoBody"></div>
           </article>
+
+          <article class="qual-card qual-wide" id="compareCard">
+            <div class="qc-head">
+              <span class="mono" data-i18n="cmpKicker">AI GAP ANALYSIS · ISO 19011</span>
+              <h4 data-i18n="cmpTitle">مقارنة النتائج بالمعايير المطلوبة</h4>
+            </div>
+            <div id="cmpBody"></div>
+          </article>
         </div>
       </section>
 
@@ -371,6 +409,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="auth-store.js?v=22"></script>
-<script src="dashboard.js?v=34"></script>
+<script src="dashboard.js?v=35"></script>
 </body>
 </html>

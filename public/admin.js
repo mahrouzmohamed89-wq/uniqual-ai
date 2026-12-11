@@ -165,9 +165,87 @@
       selected: 'Selected', backupName: 'uniqual-admin-backup', logsName: 'uniqual-audit-log',
       noteNone: 'No notes', ratings: 'rating', acks: 'records',
     },
+    fr: {
+      title: 'Console d’administration — UniQual AI',
+      gateKicker: 'DIRECTION · ACCÈS SÉCURISÉ',
+      gateTitle: 'Connexion direction',
+      gateSub: 'Espace protégé pour gérer le site, les comptes et les dossiers qualité. Le serveur vérifie les identifiants.',
+      username: 'Identifiant', usernamePh: 'admin',
+      password: 'Mot de passe', passwordPh: '••••••••',
+      showPass: 'Afficher le mot de passe', hidePass: 'Masquer le mot de passe',
+      gateSubmit: 'Connexion sécurisée', gateNote: 'SESSION HTTP-ONLY · LIMITÉE', backSite: 'Retour au site',
+      gateLegal: 'Console réservée à la direction. Chaque action est enregistrée.',
+      roleLabel: 'DIRECTION', roleName: 'Direction',
+      navOverview: 'Vue d’ensemble', navAccounts: 'Comptes', navQuality: 'Qualité', navLogs: 'Journal', navBackup: 'Sauvegarde',
+      logout: 'Déconnexion', serverChecking: 'Vérification du serveur…', crumb: 'UNIQUAL · CONTRÔLE', envLabel: 'ENV', site: 'Site',
+      heroKicker: 'CENTRE DE CONTRÔLE', heroTitle: 'Gestion complète de la plateforme',
+      heroSub: 'Comptes, usage, qualité et journal de chaque action — au même endroit. Les comptes et les dossiers qualité viennent de la base de données.',
+      refresh: 'Actualiser',
+      serverKicker: 'SERVEUR', serverTitle: 'État du serveur', rolesKicker: 'RÉPARTITION', rolesTitle: 'Comptes par type',
+      recentKicker: 'HISTORIQUE', recentTitle: 'Activité récente', viewAll: 'Tout voir',
+      accountsKicker: 'COMPTES', accountsTitle: 'Gestion des comptes',
+      accountsSub: 'Rechercher, bloquer, supprimer, changer de formule — chaque action est enregistrée.',
+      searchPh: 'Rechercher par nom ou e-mail…', allRoles: 'Tous les types', allStatus: 'Tous les états',
+      stActive: 'Actif', stBlocked: 'Bloqué',
+      thAccount: 'Compte', thRole: 'Type', thJoined: 'Inscription', thActivity: 'Dernière activité', thUsage: 'Messages / fichiers',
+      thPlan: 'Formule', thStatus: 'État', thActions: 'Actions', noAccounts: 'Aucun compte.',
+      qualityKicker: 'ISO 21001 · QUALITÉ', qualityTitle: 'Qualité par compte',
+      qualitySub: 'Satisfaction, couverture des preuves, actions ouvertes et risques, lus dans la base de données.',
+      thSat: 'Satisfaction', thCoverage: 'Preuves', thOpenActions: 'Actions ouvertes', thRisks: 'Risques', thLastNote: 'Dernière note',
+      noQuality: 'Aucun dossier qualité.',
+      logsKicker: 'PISTE D’AUDIT', logsTitle: 'Journal d’activité',
+      logsSub: 'Chaque événement et chaque action administrative, dans l’ordre du temps.',
+      exportLogs: 'Exporter le journal', clearAdminLog: 'Effacer le journal admin',
+      logSearchPh: 'Rechercher dans le journal…', allAccounts: 'Tous les comptes', allTypes: 'Tous les types',
+      typeAdmin: 'Action admin', typeMessage: 'Message', typeReply: 'Réponse', typeFile: 'Fichier', typeQuality: 'Dossier qualité', typeLogin: 'Connexion',
+      noLogs: 'Aucun événement.',
+      backupKicker: 'DONNÉES & SÉCURITÉ', backupTitle: 'Sauvegarde et sécurité',
+      backupSub: 'Exportez une copie, restaurez-la ou nettoyez les données.',
+      exportTitle: 'Exporter une copie', exportSub: 'Comptes, usage, dossiers qualité et journal dans un seul fichier JSON.', downloadBackup: 'Télécharger',
+      importTitle: 'Restaurer', importSub: 'Choisissez un fichier de sauvegarde. La restauration remplace les données après confirmation.', chooseFile: 'Choisir un fichier…',
+      dangerKicker: 'ZONE SENSIBLE', dangerTitle: 'Opérations sensibles',
+      wipeUsageLabel: 'Remettre à zéro l’usage', wipeQualityLabel: 'Supprimer tous les dossiers qualité', wipeAllLabel: 'Supprimer tous les comptes et données', wipe: 'Zéro',
+      sessionTitle: 'Session et sécurité', factUser: 'Compte admin', factSource: 'Vérification', factSourceVal: 'Côté serveur (ADMIN_USER / ADMIN_PASS)',
+      factCookie: 'Session', factCookieVal: 'Cookie HttpOnly · 8 heures · SameSite=Strict', factLimit: 'Protection', factLimitVal: '5 essais / 15 min par adresse',
+      factChange: 'Changer le mot de passe', factChangeVal: 'Modifiez ADMIN_PASS dans .env puis redémarrez',
+      footNote: 'Chaque action est enregistrée dans la piste d’audit.',
+      confirmKicker: 'CONFIRMER', cancel: 'Annuler', confirm: 'Confirmer',
+      loginBad: 'Identifiant ou mot de passe incorrect.', loginLocked: 'Trop d’essais. Réessayez dans {m} min.',
+      loginNoCfg: 'ADMIN_PASS n’est pas configuré.', loginNet: 'Serveur injoignable.', loginOk: 'Bienvenue, session admin ouverte.',
+      errUser: 'Entrez l’identifiant.', errPass: 'Entrez le mot de passe.',
+      kAccounts: 'Comptes', kToday: 'Actifs aujourd’hui', kMessages: 'Messages', kFiles: 'Fichiers lus',
+      kSat: 'Satisfaction moyenne', kCoverage: 'Couverture des preuves', kOpen: 'Actions ouvertes', kRisks: 'Risques',
+      online: 'En ligne', offline: 'Hors ligne', uptime: 'Durée de service', aiState: 'Assistant IA',
+      provider: 'Fournisseur', model: 'Modèle', chatReq: 'Requêtes', chatOk: 'Réussies', chatErr: 'Échouées', rateLimit: 'Limitées',
+      logins: 'Connexions admin', loginFails: 'Échecs', node: 'Node', memory: 'Mémoire', sessions: 'Sessions admin actives',
+      on: 'Actif', off: 'Inactif', noData: '—', never: 'Aucune activité',
+      planFree: 'Gratuit', planPro: 'Pro', planEnterprise: 'Institution',
+      block: 'Bloquer', unblock: 'Débloquer', reset: 'Zéro', del: 'Supprimer',
+      cfmBlockT: 'Bloquer ce compte ?', cfmBlockB: '{name} ne pourra plus se connecter.',
+      cfmUnblockT: 'Débloquer ?', cfmUnblockB: '{name} pourra se connecter de nouveau.',
+      cfmDelT: 'Supprimer ce compte ?', cfmDelB: 'Le compte de {name}, son usage et ses dossiers qualité seront supprimés.',
+      cfmResetT: 'Remettre à zéro ce compte ?', cfmResetB: 'Seules les données de {name} seront supprimées.',
+      cfmExportT: 'Effacer le journal admin ?', cfmExportB: 'Seules les actions admin sont supprimées.',
+      cfmUsageT: 'Remettre à zéro l’usage ?', cfmUsageB: 'L’usage de tous les comptes sera supprimé de la base.',
+      cfmQualityT: 'Supprimer tous les dossiers qualité ?', cfmQualityB: 'Indicateurs, satisfaction, risques et actions seront supprimés de la base.',
+      cfmAllT: 'Supprimer tous les comptes ?', cfmAllB: 'Tous les comptes et toutes les données seront supprimés de la base. Action irréversible.',
+      done: 'Action terminée.', saved: 'Enregistré.', exported: 'Fichier exporté.',
+      badBackup: 'Fichier de sauvegarde invalide.', importOk: 'Sauvegarde restaurée.', noBackupData: 'Rien à exporter.',
+      eventAccount: 'Compte', adminAction: 'Action admin',
+      actBlock: 'Compte bloqué', actUnblock: 'Compte débloqué', actPlan: 'Formule changée', actDelete: 'Compte supprimé', actReset: 'Données remises à zéro',
+      actImport: 'Sauvegarde restaurée', actWipeUsage: 'Usage remis à zéro', actWipeQuality: 'Dossiers qualité supprimés', actWipeAll: 'Toutes les données supprimées',
+      actClear: 'Journal admin effacé', actLogin: 'Connexion admin', actLogout: 'Déconnexion admin',
+      selected: 'Sélection', backupName: 'sauvegarde-uniqual', logsName: 'journal-uniqual',
+      noteNone: 'Aucune note', ratings: 'notes', acks: 'dossiers',
+    },
   };
 
-  let lang = (() => { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
+  let lang = (() => {
+    try {
+      const v = localStorage.getItem(LANG_KEY);
+      return ['ar', 'en', 'fr'].includes(v) ? v : 'ar';
+    } catch (e) { return 'ar'; }
+  })();
   let theme = (() => { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } })();
   const t = (k) => (T[lang] && T[lang][k]) || T.ar[k] || k;
 
@@ -189,6 +267,22 @@
   const adminName = { value: 'admin' };
   let serverInfo = null;
   let serverOnline = false;
+  let dbStats = null;
+  let dbUsage = {};
+
+  /* every admin change goes to MongoDB, the local copy is only a cache */
+  const adminApi = async (path, opts) => {
+    try {
+      const res = await fetch(path, Object.assign({
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      }, opts || {}));
+      if (res.status === 401) { showGate(); return null; }
+      const data = await res.json().catch(() => null);
+      return res.ok ? data : null;
+    } catch (e) {
+      return null;
+    }
+  };
 
   /* ---------------- utilities ---------------- */
   const fmtDate = (iso) => {
@@ -220,12 +314,13 @@
   const planName = (id) => t(id === 'pro' ? 'planPro' : id === 'enterprise' ? 'planEnterprise' : 'planFree');
   const userUsage = (email) => {
     const u = usage[email];
-    if (!u || typeof u !== 'object') return { messages: 0, files: 0, events: [], days: {} };
+    const remote = dbUsage[email] || {};
+    const base = (u && typeof u === 'object') ? u : {};
     return {
-      messages: Number(u.messages) || 0,
-      files: Number(u.files) || 0,
-      events: Array.isArray(u.events) ? u.events : [],
-      days: u.days && typeof u.days === 'object' ? u.days : {},
+      messages: Math.max(Number(base.messages) || 0, Number(remote.messages) || 0),
+      files: Math.max(Number(base.files) || 0, Number(remote.files) || 0),
+      events: Array.isArray(base.events) ? base.events : [],
+      days: base.days && typeof base.days === 'object' ? base.days : {},
     };
   };
   const userQuality = (email) => {
@@ -299,7 +394,7 @@
       gateEye.textContent = revealed ? t('hidePass') : t('showPass');
       gateEye.setAttribute('aria-label', t(revealed ? 'hidePass' : 'showPass'));
     }
-    $('#langCode').textContent = lang === 'ar' ? 'EN' : 'AR';
+    $('#langCode').textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
     renderAll();
   };
   const applyTheme = () => {
@@ -317,7 +412,7 @@
   const gateEye = $('#gateEye');
 
   const showGate = () => { gate.hidden = false; app.hidden = true; };
-  const showApp = () => { gate.hidden = true; app.hidden = false; renderAll(); loadServer(); };
+  const showApp = () => { gate.hidden = true; app.hidden = false; renderAll(); loadServer(); loadDbData(); };
 
   const setGateError = (msg) => {
     if (!msg) { gateError.hidden = true; gateError.textContent = ''; return; }
@@ -483,23 +578,27 @@
   };
 
   const renderOverview = () => {
-    const sat = satAll();
-    const cov = coverageAll();
-    const totals = users.reduce((acc, u) => {
-      const us = userUsage(u.email);
-      acc.messages += us.messages;
-      acc.files += us.files;
-      return acc;
-    }, { messages: 0, files: 0 });
+    const sat = dbStats ? { avg: dbStats.satisfaction.avg, n: dbStats.satisfaction.count } : satAll();
+    const cov = dbStats ? dbStats.coverage : coverageAll();
+    const totals = dbStats
+      ? { messages: dbStats.messages, files: dbStats.files }
+      : users.reduce((acc, u) => {
+        const us = userUsage(u.email);
+        acc.messages += us.messages;
+        acc.files += us.files;
+        return acc;
+      }, { messages: 0, files: 0 });
+    const accountCount = dbStats ? dbStats.users : users.length;
+    const blockedCount = dbStats ? dbStats.blocked : users.filter((u) => u.blocked).length;
     buildKpis($('#overviewKpis'), [
-      { label: t('kAccounts'), value: String(users.length), note: `${users.filter((u) => u.blocked).length} ${t('stBlocked')}` },
+      { label: t('kAccounts'), value: String(accountCount), note: `${blockedCount} ${t('stBlocked')}` },
       { label: t('kToday'), value: String(activeToday()), note: t('kToday') },
       { label: t('kMessages'), value: String(totals.messages), note: t('kMessages') },
       { label: t('kFiles'), value: String(totals.files), note: t('kFiles') },
       { label: t('kSat'), value: sat.n ? sat.avg.toFixed(1) + ' / 5' : t('noData'), note: `${sat.n} ${t('ratings')}`, tone: 'accent' },
       { label: t('kCoverage'), value: cov.pct + '%', note: `${cov.covered}/${cov.total}`, tone: 'accent' },
-      { label: t('kOpen'), value: String(actionsOpenAll()), note: t('kOpen'), tone: 'warn' },
-      { label: t('kRisks'), value: String(risksAll()), note: t('kRisks'), tone: 'warn' },
+      { label: t('kOpen'), value: String(dbStats ? dbStats.openActions : actionsOpenAll()), note: t('kOpen'), tone: 'warn' },
+      { label: t('kRisks'), value: String(dbStats ? dbStats.risks : risksAll()), note: t('kRisks'), tone: 'warn' },
     ]);
 
     const roles = {};
@@ -645,11 +744,16 @@
         if ((u.plan || 'free') === id) o.selected = true;
         plan.appendChild(o);
       });
-      plan.addEventListener('change', () => {
+      plan.addEventListener('change', async () => {
+        const previous = u.plan || 'free';
         const idx = users.findIndex((x) => x.email === u.email);
         if (idx < 0) return;
         users[idx].plan = plan.value;
         saveUsers();
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ plan: plan.value }),
+        });
+        if (!res) { users[idx].plan = previous; saveUsers(); plan.value = previous; toast(t('loginNet')); return; }
         logAdmin('plan', u.email, planName(plan.value));
         toast(t('saved'));
         renderOverview();
@@ -678,9 +782,14 @@
         if (!ok) return;
         const idx = users.findIndex((x) => x.email === u.email);
         if (idx < 0) return;
-        users[idx].blocked = !users[idx].blocked;
+        const nextBlocked = !users[idx].blocked;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ blocked: nextBlocked }),
+        });
+        if (!res) return toast(t('loginNet'));
+        users[idx].blocked = nextBlocked;
         saveUsers();
-        logAdmin(users[idx].blocked ? 'block' : 'unblock', u.email, '');
+        logAdmin(nextBlocked ? 'block' : 'unblock', u.email, '');
         renderAccounts();
         renderOverview();
         toast(t('saved'));
@@ -693,6 +802,8 @@
       resetBtn.addEventListener('click', async () => {
         const ok = await ask(t('cfmResetT'), t('cfmResetB').replace('{name}', u.name || u.email));
         if (!ok) return;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}/data`, { method: 'DELETE' });
+        if (!res) return toast(t('loginNet'));
         delete usage[u.email];
         delete quality[u.email];
         writeJSON(USAGE_KEY, usage);
@@ -709,6 +820,8 @@
       delBtn.addEventListener('click', async () => {
         const ok = await ask(t('cfmDelT'), t('cfmDelB').replace('{name}', u.name || u.email));
         if (!ok) return;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, { method: 'DELETE' });
+        if (!res) return toast(t('loginNet'));
         users = users.filter((x) => x.email !== u.email);
         delete usage[u.email];
         delete quality[u.email];
@@ -904,6 +1017,8 @@
       }[kind];
       const ok = await ask(t(map[0]), t(map[1]));
       if (!ok) return;
+      const res = await adminApi('/api/admin/wipe', { method: 'POST', body: JSON.stringify({ kind }) });
+      if (!res) return toast(t('loginNet'));
       if (kind === 'usage' || kind === 'all') {
         usage = {};
         writeJSON(USAGE_KEY, usage);
@@ -988,7 +1103,7 @@
     el.addEventListener('change', renderLogs);
   });
 
-  $('#refreshBtn').addEventListener('click', () => { reloadLocal(); loadServer(); toast(t('done')); });
+  $('#refreshBtn').addEventListener('click', () => { reloadLocal(); loadServer(); loadDbData(); toast(t('done')); });
 
   const reloadLocal = () => {
     users = UQ.getUsers();
@@ -1013,13 +1128,44 @@
   };
   syncDbUsers();
 
+  /* quality records and counts come from MongoDB */
+  const loadDbData = async () => {
+    const list = await adminApi('/api/admin/users');
+    if (list && list.ok && Array.isArray(list.users)) {
+      users = list.users.slice();
+      saveUsers();
+    }
+    const stats = await adminApi('/api/admin/stats');
+    if (stats && stats.ok) {
+      dbStats = stats;
+      dbUsage = stats.usageByEmail && typeof stats.usageByEmail === 'object' ? stats.usageByEmail : {};
+    }
+    const rows = await adminApi('/api/admin/quality');
+    if (rows && rows.ok && Array.isArray(rows.records)) {
+      rows.records.forEach((rec) => {
+        if (!rec || !rec.email) return;
+        const v = rec.value || {};
+        quality[rec.email] = {
+          sat: Array.isArray(v.sat) ? v.sat : [],
+          kpis: Array.isArray(v.kpis) ? v.kpis : [],
+          actions: Array.isArray(v.actions) ? v.actions : [],
+          risks: Array.isArray(v.risks) ? v.risks : [],
+          reqs: Array.isArray(v.reqs) ? v.reqs : [],
+          advice: v.advice || null,
+        };
+      });
+      writeJSON(QUALITY_KEY, quality);
+    }
+    renderAll();
+  };
+
   /* theme + language */
   $('#themeBtn').addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';
     applyTheme();
   });
   $('#langBtn').addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : 'ar';
+    lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     applyI18n();
   });

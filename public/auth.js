@@ -112,6 +112,57 @@
       eyeShow: 'Show password',
       eyeHide: 'Hide password',
     },
+    fr: {
+      pageTitleLogin: 'Connexion — UniQual AI',
+      pageTitleSignup: 'Créer un compte — UniQual AI',
+      back: 'Retour au site',
+      theme: 'Changer de thème',
+      kicker: 'COMPTE',
+      badge: 'SÉCURISÉ',
+      asideKicker: 'ISO 21001:2025',
+      artTitle: 'Une qualité prouvable.',
+      artSub: 'Un espace qui relie exigence, preuve et décision pour chaque rôle.',
+      art1: 'Un tableau pour chaque exigence et sa preuve',
+      art2: 'Rôles et droits clairs',
+      art3: 'Les données restent chez vous',
+      tabLogin: 'Connexion',
+      tabSignup: 'Créer un compte',
+      titleLogin: 'Bon retour',
+      subLogin: 'Entrez vos informations pour continuer.',
+      titleSignup: 'Créez votre compte',
+      subSignup: 'Une minute : le compte est enregistré dans la base et dans ce navigateur.',
+      name: 'Nom complet',
+      namePh: 'ex. Amira Benali',
+      role: 'Type de compte',
+      rolePh: 'Choisir un type…',
+      roleHint: 'Choisissez un type pour voir les champs utiles.',
+      extraTitle: 'Informations',
+      email: 'E-mail',
+      password: 'Mot de passe',
+      confirm: 'Confirmer le mot de passe',
+      submitLogin: 'Se connecter',
+      submitSignup: 'Créer le compte',
+      note: 'Le compte est enregistré dans la base de données et gardé en copie dans ce navigateur.',
+      errName: 'Entrez un nom de 2 caractères au moins.',
+      errRole: 'Choisissez un type de compte.',
+      errEmail: 'Entrez un e-mail valide.',
+      errPass: 'Le mot de passe doit faire 8 caractères au moins.',
+      errConfirm: 'Les mots de passe ne correspondent pas.',
+      errExists: 'Cet e-mail est déjà enregistré.',
+      errCreds: 'E-mail ou mot de passe incorrect.',
+      errBlocked: 'Ce compte est bloqué par l’administration.',
+      errGeneric: 'Impossible d’enregistrer le compte (stockage local indisponible).',
+      errField: 'Entrez {field}.',
+      signedInAs: 'Connecté en tant que',
+      continue: 'Continuer vers le site',
+      logout: 'Déconnexion',
+      switchPromptLogin: 'Pas encore de compte ?',
+      switchPromptSignup: 'Déjà un compte ?',
+      switchLogin: 'Connexion',
+      switchSignup: 'Créer un compte',
+      eyeShow: 'Afficher le mot de passe',
+      eyeHide: 'Masquer le mot de passe',
+    },
   };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -120,8 +171,9 @@
   const readLS = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const writeLS = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
 
-  let lang = readLS(LANG_KEY) === 'en' ? 'en' : 'ar';
-  const t = (key) => T[lang][key] || key;
+  const LANG_SEQ = ['ar', 'en', 'fr'];
+  let lang = LANG_SEQ.includes(readLS(LANG_KEY)) ? readLS(LANG_KEY) : 'ar';
+  const t = (key) => (T[lang] && T[lang][key]) || T.ar[key] || key;
 
   /* ---- theme ---- */
   const storedTheme = readLS(THEME_KEY);
@@ -138,15 +190,15 @@
   const applyI18n = () => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    langCode.textContent = lang === 'ar' ? 'EN' : 'ع';
-    $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
+    langCode.textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
+    $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : lang === 'en' ? 'Passer au français' : 'التبديل إلى العربية');
 
     $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     $('#asideRoles').textContent = lang === 'ar'
       ? `${UQ.ROLES.length} أدوار · 10 وحدات`
-      : `${UQ.ROLES.length} ROLES · 10 MODULES`;
+      : lang === 'fr' ? `${UQ.ROLES.length} RÔLES · 10 MODULES` : `${UQ.ROLES.length} ROLES · 10 MODULES`;
     document.title = t(mode === 'signup' ? 'pageTitleSignup' : 'pageTitleLogin');
   };
 
@@ -412,7 +464,7 @@
 
   /* ---- language toggle ---- */
   $('#langBtn').addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : 'ar';
+    lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
     writeLS(LANG_KEY, lang);
     applyI18n();
     renderRoleOptions();

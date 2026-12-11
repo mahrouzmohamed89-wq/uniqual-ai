@@ -305,7 +305,7 @@ app.post('/api/chat', async (req, res) => {
 /* ---- file intelligence: turn an uploaded file into dashboard records ---- */
 const EXTRACT_PROMPT = (lang) => `أنت محرك استخراج بيانات جودة جامعية (ISO 21001:2025) ومستشار تدقيق حسب ISO 19011.
 اقرأ نص الملف وأعد JSON صالحًا فقط، بلا شرح وبلا أسوار أكواد.
-${lang === 'en' ? '- اكتب كل النصوص الحرة في advice (note, why, title) بالإنجليزية.' : '- اكتب كل النصوص الحرة في advice (note, why, title) بالعربية.'}
+${lang === 'fr' ? '- اكتب كل النصوص الحرة في advice (note, why, title) بالفرنسية.' : lang === 'en' ? '- اكتب كل النصوص الحرة في advice (note, why, title) بالإنجليزية.' : '- اكتب كل النصوص الحرة في advice (note, why, title) بالعربية.'}
 
 الشكل المطلوب:
 {
@@ -448,7 +448,8 @@ app.post('/api/ai-extract', async (req, res) => {
 
   const text = String((req.body && req.body.text) || '').slice(0, 12000).trim();
   const fileName = clipText(req.body && req.body.name, 120);
-  const lang = req.body && req.body.lang === 'en' ? 'en' : 'ar';
+  const langRaw = req.body && req.body.lang;
+  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'ar';
   if (text.length < 20) return res.status(400).json({ error: 'bad_request', message: 'text is required.' });
 
   const controller = new AbortController();
@@ -491,6 +492,144 @@ app.post('/api/ai-extract', async (req, res) => {
     const aborted = err && err.name === 'AbortError';
     console.error('[extract]', aborted ? 'timeout' : (err && err.message));
     res.status(502).json({ error: aborted ? 'ai_timeout' : 'ai_error' });
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+/* ---- AI comparison: current results vs the required audit criteria ---- */
+const ISO_CRITERIA = [
+  'برنامج التدقيق', 'تنفيذ التدقيق', 'كفاءة المدققين', 'الأدلة الموضوعية',
+  'النتائج والاستنتاجات', 'تقرير التدقيق', 'متابعة الإجراءات',
+];
+
+const COMPARE_PROMPT = (lang) => `أنت مدقق جودة جامعي خبير في ISO 19011:2026 وISO 21001:2025.
+تستلم نتائج مؤسسة (رضا المستفيدين، المؤشرات، الإجراءات، المخاطر، المتطلبات والأدلة) وتقارنها بما يطلبه كل معيار تدقيق.
+أعد JSON صالحًا فقط، بلا شرح وبلا أسوار أكواد.
+${lang === 'fr' ? '- اكتب كل النصوص الحرة بالفرنسية.' : lang === 'en' ? '- Write every free text in English.' : '- اكتب كل النصوص الحرة بالعربية.'}
+
+الشكل:
+{
+  "application": 0,
+  "summary": "جملتان: أكبر فجوة وأثرها",
+  "criteria": [
+    { "name": "<من القائمة>", "required": "ما يطلبه المعيار", "current": "ما ورد فعلًا في النتائج", "level": "strong|partial|missing", "gap": "الفجوة المتبقية", "score": 0 }
+  ],
+  "priorities": [
+    { "title": "إجراء محدد", "why": "لماذا الآن", "priority": "high|medium|low", "criterion": "<من القائمة>", "impact": "ما يتحسن وكم" }
+  ]
+}
+
+القواعد:
+- استخدم هذه المعايير السبعة دائمًا وبهذا الاسم نفسه: ${ISO_CRITERIA.map((c) => `"${c}"`).join('، ')}.
+- قارن بالأرقام المقدمة: إذا كانت التغطية 50٪ فهي فجوة 50 نقطة؛ وإذا كانت الإجراءات المفتوحة 3 فهي فجوة متابعة.
+- application: من 0 إلى 100 = مدى تطبيق معايير ISO 19011 على النتائج الحالية.
+- score لكل معيار من 0 إلى 100، و level يطابق score (80+ = strong، 40-79 = partial، أقل = missing).
+- priorities: من 3 إلى 6 إجراءات مرتبة من الأعلى أثرًا، وكل إجراء يخص فجوة حقيقية.
+- لا تخترع بيانات غير موجودة في النتائج؛ إذا غاب نوع من البيانات فاذكره كفجوة.
+- أعد JSON فقط.`;
+
+const cleanCompare = (raw) => {
+  if (!raw || typeof raw !== 'object') return null;
+  const criteria = (Array.isArray(raw.criteria) ? raw.criteria : []).map((c) => {
+    const name = clipText(c && c.name, 40);
+    if (!name) return null;
+    const score = Math.max(0, Math.min(100, Math.round(clampNum(c && c.score) || 0)));
+    const level = ADVICE_LEVELS.includes(c && c.level) ? c.level : score >= 80 ? 'strong' : score >= 40 ? 'partial' : 'missing';
+    return {
+      name,
+      required: clipText(c && c.required, 180),
+      current: clipText(c && c.current, 180),
+      gap: clipText(c && c.gap, 160),
+      level,
+      score,
+    };
+  }).filter(Boolean).slice(0, 9);
+  const priorities = (Array.isArray(raw.priorities) ? raw.priorities : []).map((p) => {
+    const title = clipText(p && p.title, 100);
+    if (!title) return null;
+    return {
+      title,
+      why: clipText(p && p.why, 160),
+      priority: ADVICE_PRIORITY.includes(p && p.priority) ? p.priority : 'medium',
+      criterion: clipText(p && p.criterion, 40),
+      impact: clipText(p && p.impact, 120),
+    };
+  }).filter(Boolean).slice(0, 6);
+  if (!criteria.length) return null;
+  const avg = Math.round(criteria.reduce((n, c) => n + c.score, 0) / criteria.length);
+  const application = clampNum(raw.application);
+  return {
+    application: application === null ? avg : Math.max(0, Math.min(100, Math.round(application))),
+    summary: clipText(raw.summary, 320),
+    criteria,
+    priorities,
+    generatedAt: new Date().toISOString(),
+  };
+};
+
+app.post('/api/ai-compare', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!AI_KEY) return res.status(503).json({ error: 'ai_not_configured' });
+  if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
+
+  const q = (req.body && req.body.quality) || {};
+  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'ar';
+
+  const sat = Array.isArray(q.sat) ? q.sat : [];
+  const kpis = Array.isArray(q.kpis) ? q.kpis : [];
+  const actions = Array.isArray(q.actions) ? q.actions : [];
+  const risks = Array.isArray(q.risks) ? q.risks : [];
+  const reqs = Array.isArray(q.reqs) ? q.reqs : [];
+  if (!sat.length && !kpis.length && !actions.length && !risks.length && !reqs.length) {
+    return res.status(400).json({ error: 'no_data' });
+  }
+
+  const covered = reqs.filter((r) => r && r.evidence).length;
+  const coverage = reqs.length ? Math.round((covered / reqs.length) * 100) : 0;
+  const open = actions.filter((a) => a && a.status !== 'closed').length;
+  const avgSat = sat.length ? (sat.reduce((n, s) => n + (Number(s.rating) || 0), 0) / sat.length).toFixed(1) : '—';
+  const criteriaPrev = q.advice && Array.isArray(q.advice.criteria) ? q.advice.criteria : [];
+
+  const facts = [
+    `Satisfaction: ${avgSat} / 5 (${sat.length})`,
+    `KPIs: ${kpis.map((k) => `${k.name}=${k.value}/${k.target}`).join('; ') || '—'}`,
+    `Actions: ${actions.length} total, ${open} open`,
+    `Risks: ${risks.map((r) => `${r.title} (P${r.prob}×I${r.impact})`).join('; ') || '—'}`,
+    `Requirements: ${reqs.length}, with evidence: ${covered} (coverage ${coverage}%)`,
+    `Previous ISO 19011 assessment: ${criteriaPrev.map((c) => `${c.name}=${c.level}`).join(', ') || '—'}`,
+  ].join('\n');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try {
+    const upstream = await fetch(AI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${AI_KEY}` },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        temperature: 0.2,
+        max_tokens: 3000,
+        messages: [
+          { role: 'system', content: COMPARE_PROMPT(lang) },
+          { role: 'user', content: facts },
+        ],
+      }),
+      signal: controller.signal,
+    });
+    const payload = await upstream.json().catch(() => null);
+    if (!upstream.ok) return res.status(502).json({ error: 'ai_error' });
+    const raw = payload && payload.choices && payload.choices[0] && payload.choices[0].message
+      ? payload.choices[0].message.content
+      : '';
+    const parsed = looseJson(raw);
+    const clean = cleanCompare(parsed);
+    if (!clean) return res.status(502).json({ error: 'ai_format' });
+    return res.json({ ok: true, data: clean, model: payload.model || AI_MODEL });
+  } catch (err) {
+    const aborted = err && err.name === 'AbortError';
+    console.error('[compare]', aborted ? 'timeout' : (err && err.message));
+    return res.status(502).json({ error: aborted ? 'ai_timeout' : 'ai_error' });
   } finally {
     clearTimeout(timer);
   }
@@ -601,6 +740,127 @@ app.get('/api/admin/users', requireAdmin, async (_req, res) => {
   if (!col) return res.status(503).json({ error: 'db_off' });
   const users = await col.find({}, { projection: { salt: 0, hash: 0 } }).sort({ createdAt: -1 }).limit(500).toArray().catch(() => []);
   res.json({ ok: true, users });
+});
+
+/* ---- admin: change an account (block, plan), delete it, or wipe data ---- */
+app.patch('/api/admin/users/:email', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const col = dbCol('uq_users');
+  if (!col) return res.status(503).json({ error: 'db_off' });
+  const email = normEmail(req.params.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
+  const set = {};
+  if (req.body && typeof req.body.blocked === 'boolean') set.blocked = req.body.blocked;
+  if (req.body && ['free', 'pro', 'enterprise'].includes(req.body.plan)) set.plan = req.body.plan;
+  if (!Object.keys(set).length) return res.status(400).json({ error: 'bad_request' });
+  const out = await col.updateOne({ email }, { $set: set }).catch(() => null);
+  if (!out || !out.matchedCount) return res.status(404).json({ error: 'not_found' });
+  const user = await col.findOne({ email }, { projection: { salt: 0, hash: 0 } }).catch(() => null);
+  return res.json({ ok: true, user: publicUser(user) });
+});
+
+app.delete('/api/admin/users/:email', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const col = dbCol('uq_users');
+  const data = dbCol('uq_userData');
+  if (!col) return res.status(503).json({ error: 'db_off' });
+  const email = normEmail(req.params.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
+  const out = await col.deleteOne({ email }).catch(() => null);
+  if (data) await data.deleteMany({ email }).catch(() => null);
+  return res.json({ ok: true, deleted: out ? out.deletedCount : 0 });
+});
+
+app.delete('/api/admin/users/:email/data', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const data = dbCol('uq_userData');
+  if (!data) return res.status(503).json({ error: 'db_off' });
+  const email = normEmail(req.params.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
+  const out = await data.deleteMany({ email }).catch(() => null);
+  return res.json({ ok: true, deleted: out ? out.deletedCount : 0 });
+});
+
+/* ---- admin: every quality record, straight from MongoDB ---- */
+app.get('/api/admin/quality', requireAdmin, async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const data = dbCol('uq_userData');
+  const users = dbCol('uq_users');
+  if (!data) return res.status(503).json({ error: 'db_off' });
+  const rows = await data.find({ kind: 'quality' }).sort({ updatedAt: -1 }).limit(500).toArray().catch(() => []);
+  const list = users ? await users.find({}, { projection: { email: 1, name: 1 } }).limit(1000).toArray().catch(() => []) : [];
+  const names = {};
+  list.forEach((u) => { names[u.email] = u.name || ''; });
+  res.json({
+    ok: true,
+    records: rows.map((r) => ({ email: r.email, name: names[r.email] || '', value: r.value || {}, updatedAt: r.updatedAt || null })),
+  });
+});
+
+/* ---- admin: usage totals + quality aggregates for the overview ---- */
+app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const data = dbCol('uq_userData');
+  if (!data) return res.status(503).json({ error: 'db_off' });
+  const [userRows, usageRows, qualityRows] = await Promise.all([
+    dbCol('uq_users').find({}, { projection: { email: 1, role: 1, blocked: 1, plan: 1 } }).limit(2000).toArray().catch(() => []),
+    data.find({ kind: 'usage' }, { projection: { email: 1, value: 1 } }).limit(2000).toArray().catch(() => []),
+    data.find({ kind: 'quality' }, { projection: { email: 1, value: 1 } }).limit(2000).toArray().catch(() => []),
+  ]);
+
+  let messages = 0; let files = 0;
+  const usageByEmail = {};
+  usageRows.forEach((r) => {
+    const v = r.value || {};
+    const m = Number(v.messages) || 0;
+    const f = Number(v.files) || 0;
+    messages += m;
+    files += f;
+    usageByEmail[r.email] = { messages: m, files: f, updatedAt: r.updatedAt || null };
+  });
+
+  let satSum = 0; let satCount = 0; let reqTotal = 0; let reqCovered = 0; let openActions = 0; let risks = 0;
+  qualityRows.forEach((r) => {
+    const v = r.value || {};
+    (Array.isArray(v.sat) ? v.sat : []).forEach((s) => { satSum += Number(s && s.rating) || 0; satCount += 1; });
+    (Array.isArray(v.reqs) ? v.reqs : []).forEach((q) => { reqTotal += 1; if (q && q.evidence) reqCovered += 1; });
+    (Array.isArray(v.actions) ? v.actions : []).forEach((a) => { if (a && a.status !== 'closed') openActions += 1; });
+    risks += (Array.isArray(v.risks) ? v.risks : []).length;
+  });
+
+  res.json({
+    ok: true,
+    users: userRows.length,
+    blocked: userRows.filter((u) => u.blocked).length,
+    roles: userRows.reduce((acc, u) => { const k = u.role || '—'; acc[k] = (acc[k] || 0) + 1; return acc; }, {}),
+    plans: userRows.reduce((acc, u) => { const k = u.plan || 'free'; acc[k] = (acc[k] || 0) + 1; return acc; }, {}),
+    messages,
+    files,
+    usageByEmail,
+    qualityRecords: qualityRows.length,
+    satisfaction: satCount ? { avg: satSum / satCount, count: satCount } : { avg: 0, count: 0 },
+    coverage: { total: reqTotal, covered: reqCovered, pct: reqTotal ? Math.round((reqCovered / reqTotal) * 100) : 0 },
+    openActions,
+    risks,
+    ai: { enabled: !!AI_KEY, provider: AI_PROVIDER, model: AI_MODEL },
+  });
+});
+
+app.post('/api/admin/wipe', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const kind = req.body && req.body.kind;
+  if (!['usage', 'quality', 'all'].includes(kind)) return res.status(400).json({ error: 'bad_kind' });
+  const data = dbCol('uq_userData');
+  if (!data) return res.status(503).json({ error: 'db_off' });
+  let deleted = 0;
+  if (kind === 'usage') deleted = (await data.deleteMany({ kind: 'usage' }).catch(() => ({}))).deletedCount || 0;
+  if (kind === 'quality') deleted = (await data.deleteMany({ kind: 'quality' }).catch(() => ({}))).deletedCount || 0;
+  if (kind === 'all') {
+    deleted = (await data.deleteMany({}).catch(() => ({}))).deletedCount || 0;
+    const u = await dbCol('uq_users').deleteMany({}).catch(() => ({}));
+    deleted += u.deletedCount || 0;
+  }
+  return res.json({ ok: true, deleted });
 });
 
 /* ---- per-user data (quality records, usage) ---- */

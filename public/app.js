@@ -152,6 +152,115 @@
     'palette.ph': 'Search a section or command…', 'palette.nav': 'navigate', 'palette.open': 'open',
   };
 
+  /* French: keys that are not listed fall back to English */
+  const FR = {
+    'a11y.skip': 'Aller au contenu',
+    'nav.idea': 'L’idée', 'nav.engine': 'Moteur', 'nav.modules': 'Modules',
+    'nav.standards': 'Normes', 'nav.roles': 'Rôles', 'nav.roadmap': 'Feuille de route',
+    'nav.cta': 'Demander une démo',
+
+    'hero.badge': 'Basé sur ISO 21001:2025 · inspiré d’ISO 19011',
+    'hero.title1': 'La qualité universitaire,',
+    'hero.title2': 'des documents <em class="serif">aux décisions.</em>',
+    'hero.sub': 'Un moteur d’IA explicable qui relie chaque exigence qualité à sa preuve, son indicateur et son responsable — il montre les écarts et donne au comité qualité une décision auditable ligne par ligne.',
+    'hero.cta1': 'Commencer l’accréditation', 'hero.cta2': 'Découvrir la plateforme',
+    'hero.t1': 'Chaque résultat a une source', 'hero.t2': 'Isolation complète des données', 'hero.t3': 'L’humain décide toujours',
+
+    'chat.name': 'Assistant UniQual', 'chat.online': 'en ligne · moteur de preuves',
+    'chat.mode': 'Moteur intelligent',
+    'chat.empty': 'Posez une question sur la norme, les preuves, les audits ou les actions correctives.',
+    'chat.s1': 'Exigences ISO 21001', 'chat.s2': 'Détecter un manque de preuve', 'chat.s3': 'Ouvrir une action corrective',
+    'chat.label': 'Écrivez votre message', 'chat.ph': 'Posez votre question…',
+    'chat.mode1': 'Moteur intelligent', 'chat.mode2': 'Voix', 'chat.mode3': 'Documents',
+    'chat.gateTitle': 'Connectez-vous pour discuter',
+    'chat.gateSub': 'L’assistant est réservé aux comptes inscrits — le compte est gratuit.',
+    'chat.mMessages': 'Vos messages', 'chat.mFiles': 'Fichiers lus', 'chat.mWeek': 'Cette semaine',
+
+    'stats.1': 'modules intégrés', 'stats.2': 'rôles avec droits limités',
+    'stats.3': 'tables dans le modèle', 'stats.4': 'décisions explicables',
+
+    'idea.kicker': 'Pourquoi UniQual AI',
+    'idea.title': 'La qualité n’est pas un dossier de fichiers avant une visite.',
+    'idea.lede': 'Dans la plupart des institutions, la politique est dans un dossier, les indicateurs dans un tableur, les preuves dans les e-mails et les actions dans la mémoire d’une personne. Résultat : des semaines de préparation et des décisions sans preuve.',
+    'idea.cap': 'D’une archive de documents à un cerveau qualité institutionnel.',
+    'idea.c1t': 'Des preuves sans contexte', 'idea.c1d': 'Beaucoup de documents, mais personne ne sait quelle exigence ils prouvent ni s’ils sont encore valides.',
+    'idea.c2t': 'Des écarts découverts trop tard', 'idea.c2d': 'La non-conformité apparaît le jour de l’audit, faute de lien entre l’indicateur, la preuve et le suivi.',
+    'idea.c3t': 'Des décisions sans preuve', 'idea.c3d': 'Les plans d’amélioration s’écrivent puis s’oublient, sans trace de mise en œuvre.',
+
+    'engine.kicker': 'L’innovation',
+    'engine.title': 'Intelligence preuve → décision',
+    'engine.lede': 'Le moteur ne répond pas seulement : il montre comment il y arrive. Quatre capacités transforment des preuves éparses en jugement documenté.',
+    'engine.graphTag': 'GRAPHE DE PREUVES · DIRECT', 'engine.hint': 'Survolez un nœud pour voir ses liens',
+    'engine.legend1': 'Exigence', 'engine.legend2': 'Preuve', 'engine.legend3': 'Indicateur', 'engine.legend4': 'Écart',
+    'engine.cap1t': 'Réseau preuve ↔ norme', 'engine.cap1d': 'Un graphe qui relie chaque exigence aux indicateurs, documents, personnes et processus.',
+    'engine.cap2t': 'Lecture multi-formats', 'engine.cap2d': 'Lit les PDF, tableaux et comptes rendus, extrait les éléments et les rattache à leur page.',
+    'engine.cap3t': 'Détection de contradictions', 'engine.cap3d': 'Un rapport annonce une action close alors que le suivi ne montre aucun contrôle d’efficacité.',
+    'engine.cap4t': 'IA explicable', 'engine.cap4d': 'Chaque résultat montre les preuves présentes, les preuves manquantes et le niveau de confiance.',
+
+    'modules.kicker': 'La plateforme',
+    'modules.title': 'Dix modules. Une boucle qualité complète.',
+    'modules.lede': 'Chaque module alimente le suivant : une exigence a besoin d’une preuve, la preuve est mesurée, l’indicateur révèle un risque, le risque ouvre une action suivie jusqu’à la clôture.',
+    'modules.core': 'MOTEUR',
+    'modules.evidence': 'Analyser les preuves, les relier aux exigences et montrer les manques.',
+    'modules.doc': 'Documents, versions, approbations et historique.',
+    'modules.map': 'Carte des processus, exigences et responsables.',
+    'modules.kpi': 'Suivre les indicateurs, cibles et sources.',
+    'modules.survey': 'Analyse des enquêtes étudiants et personnel.',
+    'modules.audit': 'Planifier les audits, mener les séances, noter les constats.',
+    'modules.risk': 'Risques, opportunités et lien aux objectifs.',
+    'modules.ca': 'Suivre les non-conformités jusqu’à l’efficacité vérifiée.',
+    'modules.review': 'Revue de direction appuyée sur des données réelles.',
+    'modules.assistant': 'Un assistant fondé sur les sources, en arabe, anglais et français.',
+
+    'std.kicker': 'Fondation normative',
+    'std.title': 'Bâti sur la norme — pas sur une interprétation.',
+    'std.mother': 'Norme mère', 'std.audit': 'Guide d’audit', 'std.law': 'Cadre légal',
+    'std.iso1': 'Systèmes de management des organismes d’éducation — 2ᵉ édition, juillet 2025.',
+    'std.iso2': 'Lignes directrices pour l’audit des systèmes de management — 4ᵉ édition, mai 2026.',
+    'std.iso3': 'Protection des données personnelles en Algérie.',
+    'std.tagAxes': '7 axes', 'std.tagModules': '10 modules',
+    'std.tag1': 'Programmes d’audit', 'std.tag2': 'Constats', 'std.tag3': 'Suivi',
+    'std.tag4': 'Politique d’accès', 'std.tag5': 'Chiffrement', 'std.tag6': 'Journaux d’audit',
+    'std.s1t': 'Isolation multi-locataires', 'std.s1d': 'organization_id sur toutes les tables, contrôlé côté service.',
+    'std.s2t': 'Droits par structure', 'std.s2d': 'Portées université, faculté et département, avec un journal par action sensible.',
+    'std.s3t': 'Confidentialité dès la conception', 'std.s3d': 'Aucun document sensible ne sort sans base légale et contractuelle.',
+
+    'roles.kicker': 'Qui l’utilise', 'roles.title': 'Chaque rôle son écran. Chaque droit sa limite.',
+    'roles.live': 'Données de démo', 'roles.chart': 'TENDANCE DE CONFORMITÉ',
+
+    'road.kicker': 'Le chemin', 'road.title': 'D’un concept documenté… à une plateforme qui marche.',
+    'road.p1': 'Phase 1', 'road.t1': 'Spécification', 'road.d1': 'Écrans, rôles, modèle de données et critères d’évaluation IA.',
+    'road.s1': 'En partie fait',
+    'road.p2': 'Phase 2', 'road.t2': 'Prototype ciblé', 'road.d2': 'Preuves intelligentes + gestion d’audit sur les données d’une faculté.',
+    'road.s2': 'Prochaine étape',
+    'road.p3': 'Phase 3', 'road.t3': 'Pilote terrain', 'road.d3': 'Mesurer la précision et les fausses alertes, puis étendre.',
+    'road.s3': 'Prévu',
+
+    'cta.kicker': 'Commencez', 'cta.title': 'Rendez la qualité de votre université prouvable.',
+    'cta.sub': 'Une démo sur vos données, avec un premier rapport d’écarts ISO 21001:2025.',
+    'cta.f1': 'Université / institution', 'cta.ph1': 'Université de …',
+    'cta.f2': 'E-mail institutionnel', 'cta.send': 'Demander la démo',
+    'cta.note': '✓ Demande enregistrée — interface de démonstration.',
+
+    'footer.desc': 'Une plateforme d’IA explicable pour la qualité dans l’enseignement supérieur.',
+    'footer.status': 'Tous les systèmes fonctionnent', 'footer.platform': 'Plateforme',
+    'footer.project': 'Projet', 'footer.contact': 'Contact', 'footer.request': 'Demander une démo',
+    'footer.copy': 'un concept de startup universitaire.', 'footer.theme': 'Thème', 'footer.lang': 'العربية',
+
+    'auth.login': 'Connexion', 'auth.signup': 'Créer un compte', 'auth.kicker': 'COMPTE',
+    'auth.artTitle': 'Une qualité prouvable.', 'auth.artSub': 'Un espace qui relie exigence, preuve et décision.',
+    'auth.art1': 'Un tableau pour chaque exigence et sa preuve', 'auth.art2': 'Rôles et droits clairs', 'auth.art3': 'Les données restent chez vous',
+    'auth.titleLogin': 'Bon retour', 'auth.subLogin': 'Entrez vos informations pour continuer.',
+    'auth.name': 'Nom complet', 'auth.namePh': 'ex. Amira Benali', 'auth.email': 'E-mail',
+    'auth.password': 'Mot de passe', 'auth.confirm': 'Confirmer le mot de passe',
+    'auth.submitLogin': 'Se connecter',
+    'auth.role': 'Type de compte', 'auth.roleChoose': 'Choisir un type…',
+    'auth.roleHint': 'Chaque type de compte ouvre un espace et des droits différents.',
+    'auth.localNote': 'Ce compte est enregistré dans la base et gardé en copie dans votre navigateur.',
+    'auth.logout': 'Déconnexion', 'auth.dashboard': 'Tableau de bord',
+    'palette.ph': 'Chercher une section ou une commande…', 'palette.nav': 'naviguer', 'palette.open': 'ouvrir',
+  };
+
   const LANG_KEY = 'uq-lang';
   const langBtn = $('#langBtn');
   const footerLang = $('#footerLang');
@@ -170,27 +279,36 @@
     });
   };
 
-  let lang = (() => { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
+  const LANG_SEQ = ['ar', 'en', 'fr'];
+  let lang = (() => {
+    try {
+      const v = localStorage.getItem(LANG_KEY);
+      return LANG_SEQ.includes(v) ? v : 'ar';
+    } catch (e) { return 'ar'; }
+  })();
 
-  const t = (key) => (lang === 'en' ? (EN[key] ?? AR_TEXT.get(key) ?? key) : (AR_TEXT.get(key) ?? key));
+  const dict = () => (lang === 'fr' ? FR : EN);
+  const t = (key) => (lang === 'ar'
+    ? (AR_TEXT.get(key) ?? key)
+    : (dict()[key] ?? AR_TEXT.get(key) ?? key));
 
   const applyLang = (next, animate) => {
-    lang = next === 'en' ? 'en' : 'ar';
+    lang = LANG_SEQ.includes(next) ? next : 'ar';
     const set = () => {
       root.lang = lang;
       root.dir = lang === 'ar' ? 'rtl' : 'ltr';
       $$('[data-i18n]').forEach((el) => {
         const k = el.dataset.i18n;
-        el.innerHTML = lang === 'en' ? (EN[k] ?? AR_TEXT.get(k) ?? el.innerHTML) : (AR_TEXT.get(k) ?? el.innerHTML);
+        el.innerHTML = lang === 'ar' ? (AR_TEXT.get(k) ?? el.innerHTML) : (dict()[k] ?? AR_TEXT.get(k) ?? el.innerHTML);
       });
       $$('[data-i18n-ph]').forEach((el) => {
         const k = el.dataset.i18nPh;
-        el.setAttribute('placeholder', lang === 'en' ? (EN[k] ?? AR_ATTR.get(k) ?? '') : (AR_ATTR.get(k) ?? ''));
+        el.setAttribute('placeholder', lang === 'ar' ? (AR_ATTR.get(k) ?? '') : (dict()[k] ?? AR_ATTR.get(k) ?? ''));
       });
-      if (langCode) langCode.textContent = lang === 'ar' ? 'EN' : 'ع';
+      if (langCode) langCode.textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
       if (footerLang) {
         const span = footerLang.querySelector('[data-i18n]') || footerLang;
-        span.textContent = lang === 'ar' ? 'English' : 'العربية';
+        span.textContent = lang === 'ar' ? 'English' : lang === 'en' ? 'Français' : 'العربية';
       }
       renderRoles();
       renderGraph();
@@ -206,7 +324,7 @@
 
   collectArabic();
 
-  const toggleLang = () => applyLang(lang === 'ar' ? 'en' : 'ar', true);
+  const toggleLang = () => applyLang(lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar', true);
   langBtn.addEventListener('click', toggleLang);
   if (footerLang) footerLang.addEventListener('click', toggleLang);
 
@@ -459,8 +577,8 @@
     if (chatInput) {
       chatInput.disabled = !logged;
       chatInput.placeholder = logged
-        ? (lang === 'en' ? 'Ask anything…' : 'اكتب سؤالك…')
-        : (lang === 'en' ? 'Sign in to start the conversation…' : 'سجّل الدخول لبدء المحادثة…');
+        ? (lang === 'ar' ? 'اكتب سؤالك…' : lang === 'fr' ? 'Posez votre question…' : 'Ask anything…')
+        : (lang === 'ar' ? 'سجّل الدخول لبدء المحادثة…' : lang === 'fr' ? 'Connectez-vous pour discuter…' : 'Sign in to start the conversation…');
     }
     [chatAttach, chatMic].forEach((b) => { if (b) b.disabled = !logged; });
     $$('.sugg').forEach((b) => { b.disabled = !logged; });
@@ -553,17 +671,17 @@
     if (!isLogged()) return goAuth();
     if (!file) return;
     if (file.size > 12 * 1024 * 1024) {
-      showToast(lang === 'en' ? 'File is larger than 12 MB.' : 'حجم الملف يتجاوز 12 ميغابايت.');
+      showToast(lang === 'ar' ? 'حجم الملف يتجاوز 12 ميغابايت.' : lang === 'fr' ? 'Fichier de plus de 12 Mo.' : 'File is larger than 12 MB.');
       return;
     }
     if (attachName) attachName.textContent = file.name;
-    if (attachMeta) attachMeta.textContent = lang === 'en' ? 'reading…' : 'جارٍ القراءة…';
+    if (attachMeta) attachMeta.textContent = lang === 'ar' ? 'جارٍ القراءة…' : lang === 'fr' ? 'lecture…' : 'reading…';
     if (attachChip) attachChip.hidden = false;
     try {
       const text = stripFileText(await readFileText(file));
       if (!text) throw new Error('empty');
       attachedFile = { name: file.name, text: text.slice(0, MAX_FILE_CHARS), chars: text.length };
-      if (attachMeta) attachMeta.textContent = text.length + (lang === 'en' ? ' chars' : ' حرفًا');
+      if (attachMeta) attachMeta.textContent = text.length + (lang === 'ar' ? ' حرفًا' : lang === 'fr' ? ' caractères' : ' chars');
       trackUsage('file', file.name, { chars: text.length });
       renderChatMetrics();
     } catch (err) {
@@ -573,8 +691,8 @@
       chatFile.value = '';
       const unsupported = err.message === 'unsupported';
       showToast(unsupported
-        ? (lang === 'en' ? 'Unsupported format — use PDF, DOCX, TXT, MD, CSV or JSON.' : 'صيغة غير مدعومة — استخدم PDF أو DOCX أو TXT أو MD أو CSV أو JSON.')
-        : (lang === 'en' ? 'Could not read that file.' : 'تعذّر قراءة هذا الملف.'));
+        ? (lang === 'ar' ? 'صيغة غير مدعومة — استخدم PDF أو DOCX أو TXT أو MD أو CSV أو JSON.' : lang === 'fr' ? 'Format non pris en charge — PDF, DOCX, TXT, MD, CSV ou JSON.' : 'Unsupported format — use PDF, DOCX, TXT, MD, CSV or JSON.')
+        : (lang === 'ar' ? 'تعذّر قراءة هذا الملف.' : lang === 'fr' ? 'Lecture du fichier impossible.' : 'Could not read that file.'));
     }
   };
 
@@ -921,7 +1039,7 @@
     const n = normalize(q);
     const hit = KB.find((item) => item.keys.some((k) => n.includes(normalize(k))));
     const data = hit || fallback;
-    return { text: lang === 'en' ? data.en : data.ar, src: data.src };
+    return { text: lang === 'ar' ? data.ar : data.en, src: data.src };
   };
 
   const scrollThread = () => { chatThread.scrollTop = chatThread.scrollHeight; };
@@ -1018,7 +1136,7 @@
       if (!value && !file) return;
       if (busy) return;
 
-      const question = value || (lang === 'en' ? 'Summarise this file for me.' : 'لخّص لي هذا الملف من فضلك.');
+      const question = value || (lang === 'ar' ? 'لخّص لي هذا الملف من فضلك.' : lang === 'fr' ? 'Résume ce fichier pour moi.' : 'Summarise this file for me.');
 
       busy = true;
       setChatting(true);
@@ -1080,7 +1198,7 @@
         note.appendChild(inner);
         chatThread.appendChild(note);
         scrollThread();
-        if (records || recs) showToast(lang === 'en' ? 'Dashboard updated' : 'تم تحديث لوحة الجودة');
+        if (records || recs) showToast(lang === 'ar' ? 'تم تحديث لوحة الجودة' : lang === 'fr' ? 'Tableau qualité mis à jour' : 'Dashboard updated');
         addAdvice(result.advice);
       }
 
@@ -1117,7 +1235,7 @@
       const on = chatMic.classList.toggle('listening');
       chatMic.setAttribute('aria-pressed', String(on));
       const base = chatInput.getAttribute('placeholder');
-      chatInput.placeholder = on ? (lang === 'en' ? 'Listening…' : 'أتحدث الآن…') : base;
+      chatInput.placeholder = on ? (lang === 'ar' ? 'أتحدث الآن…' : lang === 'fr' ? 'J’écoute…' : 'Listening…') : base;
       if (on) setTimeout(() => {
         chatMic.classList.remove('listening');
         chatMic.setAttribute('aria-pressed', 'false');
@@ -1206,8 +1324,8 @@
       g.setAttribute('class', 'g-node');
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
-      const name = lang === 'en' ? n.en : n.ar;
-      g.setAttribute('aria-label', name + ' — ' + (lang === 'en' ? n.ten : n.tar));
+      const name = lang === 'ar' ? n.ar : n.en;
+      g.setAttribute('aria-label', name + ' — ' + (lang === 'ar' ? n.tar : n.ten));
 
       const halo = document.createElementNS(NS, 'circle');
       halo.setAttribute('cx', n.x); halo.setAttribute('cy', n.y); halo.setAttribute('r', n.r + 7);

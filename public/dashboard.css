@@ -627,3 +627,65 @@
   .qual-kpis { grid-template-columns: 1fr 1fr; }
   .qual-card { padding: 12px; }
 }
+
+/* ---------- quality analytics board (charts) ---------- */
+.qa-board {
+  margin: 14px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 16px);
+  padding: 16px;
+  background: color-mix(in oklch, var(--surface, #0b0f14) 88%, transparent);
+}
+.qa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.qa-head h4 { margin: 2px 0 0; font-size: 1rem; }
+.qa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.qa-cell {
+  display: flex; flex-direction: column; gap: 8px; min-height: 210px;
+  border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+  background: color-mix(in oklch, var(--surface-2, #111827) 70%, transparent);
+}
+.qa-label { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--muted); }
+.qa-gauge svg { width: 100%; max-width: 170px; margin: auto; color: var(--text-soft); }
+.qa-radar svg { width: 100%; max-width: 230px; margin: auto; color: var(--text-soft); }
+.qa-gauge, .qa-radar { align-items: center; justify-content: space-between; }
+.qa-bars { gap: 10px; }
+.qa-bar-row { display: flex; flex-direction: column; gap: 4px; }
+.qa-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.68rem; }
+.qa-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa-bar-val { font-family: var(--font-mono); color: var(--muted); }
+.qa-bar-track { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+.qa-bar-track i { display: block; height: 100%; border-radius: 999px; }
+.qa-mx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+.qa-mx-cell {
+  position: relative; aspect-ratio: 1 / 1; border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: var(--tone, #2ee6c5);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px;
+}
+.qa-mx-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: 0.95; box-shadow: 0 0 6px rgba(0,0,0,0.45); }
+.qa-mx-more { font-size: 0.55rem; opacity: 0.8; }
+.qa-mx-axes { display: flex; justify-content: space-between; font-size: 0.56rem; color: var(--muted); margin-top: 4px; }
+
+/* ---------- AI comparison ---------- */
+.cmp-summary { font-size: 0.76rem; color: var(--text-soft); margin: 8px 0; }
+.cmp-table-wrap { overflow-x: auto; margin: 6px 0 10px; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 0.68rem; }
+.cmp-table th { text-align: start; font-size: 0.6rem; letter-spacing: 0.06em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.cmp-table td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp-table td:first-child { min-width: 150px; }
+.cmp-score-bar { height: 5px; width: 64px; border-radius: 999px; background: rgba(148,163,184,0.2); margin-top: 4px; overflow: hidden; }
+.cmp-score-bar i { display: block; height: 100%; border-radius: 999px; }
+.cmp-prios { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.cmp-prio { border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); border-radius: 12px; padding: 10px; display: grid; gap: 4px; }
+.cmp-prio.p-high { border-inline-start-color: oklch(0.7 0.18 25); }
+.cmp-prio.p-low { border-inline-start-color: var(--teal); }
+.cmp-prio-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cmp-rank { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-family: var(--font-mono); background: rgba(148,163,184,0.16); }
+.cmp-at { font-size: 0.6rem; color: var(--muted); margin: 8px 0 0; }
+.rec-rank { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(148,163,184,0.16); flex: 0 0 auto; }
+.rec-high { border-inline-start: 2px solid oklch(0.7 0.18 25); }
+.rec-medium { border-inline-start: 2px solid var(--gold); }
+.rec-low { border-inline-start: 2px solid var(--teal); }
+
+@media (max-width: 1100px) { .qa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .qa-grid { grid-template-columns: minmax(0, 1fr); } .qa-cell { min-height: 0; } }
