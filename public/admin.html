@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>الإدارة العليا — UniQual AI</title>
+<meta name="description" content="لوحة الإدارة العليا لمنصة UniQual AI: الحسابات، الجودة، السجلات، النسخ الاحتياطي وحالة الخادم." />
+<meta name="color-scheme" content="dark light" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2305060A'/%3E%3Cpath d='M20 22v14a12 12 0 0 0 24 0V22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='20' r='4' fill='%232ee6c5'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=26" />
+<link rel="stylesheet" href="dashboard.css?v=32" />
+<link rel="stylesheet" href="admin.css?v=2" />
+</head>
+<body class="admin-page">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="dash-aurora" aria-hidden="true"><span></span><span></span></div>
+
+<!-- ============ LOGIN GATE ============ -->
+<section class="admin-gate" id="adminGate" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M8 9v8.5a8 8 0 0 0 16 0V9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="7.5" r="2.6" fill="var(--teal)"/></svg>
+      </span>
+      <span class="brand-name">UniQual<span class="brand-ai">AI</span></span>
+    </div>
+    <span class="mono gate-kicker" data-i18n="gateKicker">SENIOR MANAGEMENT · SECURE ACCESS</span>
+    <h1 id="gateTitle" data-i18n="gateTitle">دخول الإدارة العليا</h1>
+    <p class="gate-sub" data-i18n="gateSub">مساحة محمية لإدارة الموقع والحسابات وسجلات الجودة. الدخول بيوزر وباسورد يتحقق منه الخادم.</p>
+
+    <form id="loginForm" autocomplete="off" novalidate>
+      <label class="gate-field">
+        <span data-i18n="username">اسم المستخدم</span>
+        <input id="adminUser" name="username" type="text" autocomplete="username" required data-i18n-ph="usernamePh" placeholder="admin" />
+      </label>
+      <label class="gate-field">
+        <span data-i18n="password">كلمة المرور</span>
+        <div class="gate-pass">
+          <input id="adminPass" name="password" type="password" autocomplete="current-password" required data-i18n-ph="passwordPh" placeholder="••••••••" />
+          <button class="gate-eye" id="gateEye" type="button" aria-label="إظهار كلمة المرور" data-i18n-aria="showPass">عرض</button>
+        </div>
+      </label>
+      <p class="gate-error" id="gateError" role="alert" hidden></p>
+      <button class="btn btn-primary gate-submit" id="gateSubmit" type="submit" data-i18n="gateSubmit">دخول آمن</button>
+    </form>
+
+    <div class="gate-foot">
+      <span class="mono" data-i18n="gateNote">HTTP-ONLY SESSION · RATE LIMITED</span>
+      <a href="index.html" data-i18n="backSite">رجوع للموقع</a>
+    </div>
+  </div>
+  <p class="gate-legal" data-i18n="gateLegal">هذه اللوحة للإدارة العليا فقط. كل عملية تُسجَّل في سجل التدقيق.</p>
+</section>
+
+<!-- ============ ADMIN APP ============ -->
+<div class="adm-shell" id="adminApp" hidden>
+  <aside class="adm-side" id="admSide" aria-label="أقسام الإدارة">
+    <div class="adm-side-head">
+      <a class="brand" href="index.html" aria-label="UniQual AI">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M8 9v8.5a8 8 0 0 0 16 0V9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="7.5" r="2.6" fill="var(--teal)"/></svg>
+        </span>
+        <span class="brand-name">UniQual<span class="brand-ai">AI</span></span>
+      </a>
+      <button class="adm-side-close" id="sideClose" type="button" aria-label="إغلاق القائمة">×</button>
+    </div>
+
+    <div class="adm-role">
+      <span class="mono" data-i18n="roleLabel">SENIOR MANAGEMENT</span>
+      <strong data-i18n="roleName">الإدارة العليا</strong>
+      <span class="adm-role-user" id="sideAdmin">—</span>
+    </div>
+
+    <nav class="adm-nav">
+      <a class="adm-nav-item" href="#overview" data-nav="overview" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-i18n="navOverview">نظرة عامة</span>
+      </a>
+      <a class="adm-nav-item" href="#accounts" data-nav="accounts">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M3 19.5c.6-3.2 2.9-5 6-5s5.4 1.8 6 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.8c1.7.6 2.7 2 3 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span data-i18n="navAccounts">الحسابات</span>
+        <span class="adm-count" id="navAccCount">0</span>
+      </a>
+      <a class="adm-nav-item" href="#quality" data-nav="quality">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17l4.5-5 3.5 3L20 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="navQuality">الجودة</span>
+      </a>
+      <a class="adm-nav-item" href="#logs" data-nav="logs">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span data-i18n="navLogs">سجل النشاط</span>
+      </a>
+      <a class="adm-nav-item" href="#backup" data-nav="backup">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.7"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span data-i18n="navBackup">النسخ والأمان</span>
+      </a>
+    </nav>
+
+    <div class="adm-side-foot">
+      <div class="adm-live"><span class="adm-live-dot" id="sideDot"></span><span id="sideServer" data-i18n="serverChecking">جارٍ فحص الخادم…</span></div>
+      <button class="adm-logout" id="admLogout" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 12H4m4-4l-4 4 4 4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="logout">تسجيل الخروج</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="adm-scrim" id="admScrim" hidden></div>
+
+  <main class="adm-main">
+    <header class="adm-top">
+      <button class="dash-menu" id="admMenu" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="admSide">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="adm-title">
+        <span class="mono" data-i18n="crumb">UNIQUAL · CONTROL CENTER</span>
+        <h1 id="pageTitle" data-i18n="navOverview">نظرة عامة</h1>
+      </div>
+      <div class="adm-actions">
+        <span class="adm-env"><span class="mono" data-i18n="envLabel">ENV</span> LOCAL</span>
+        <a class="btn btn-ghost btn-sm adm-site" href="index.html">
+          <span data-i18n="site">الموقع</span>
+        </a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي والنهاري">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="lang-btn" id="langBtn" type="button" aria-label="تغيير اللغة"><span class="lang-code" id="langCode">EN</span></button>
+      </div>
+    </header>
+
+    <div class="adm-body">
+      <!-- OVERVIEW -->
+      <section class="adm-section" id="overview">
+        <div class="adm-hero">
+          <div>
+            <span class="mono adm-eyebrow" data-i18n="heroKicker">CONTROL CENTER</span>
+            <h2 data-i18n="heroTitle">إدارة شاملة للمنصة</h2>
+            <p data-i18n="heroSub">الحسابات، الاستخدام، الجودة، وسجل كل عملية — في مكان واحد. البيانات المعروضة محفوظة في هذا المتصفح، وحالة الخادم من الخادم مباشرة.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button" data-i18n="refresh">تحديث</button>
+        </div>
+
+        <div class="adm-kpis" id="overviewKpis"></div>
+
+        <div class="adm-grid-2">
+          <article class="adm-card">
+            <div class="adm-card-head">
+              <div><span class="mono" data-i18n="serverKicker">SERVER</span><h3 data-i18n="serverTitle">حالة الخادم</h3></div>
+              <span class="adm-pill" id="serverPill">—</span>
+            </div>
+            <div class="adm-server" id="serverCard"></div>
+          </article>
+
+          <article class="adm-card">
+            <div class="adm-card-head">
+              <div><span class="mono" data-i18n="rolesKicker">DISTRIBUTION</span><h3 data-i18n="rolesTitle">الحسابات حسب النوع</h3></div>
+            </div>
+            <ul class="adm-roles" id="rolesList"></ul>
+          </article>
+        </div>
+
+        <article class="adm-card">
+          <div class="adm-card-head">
+            <div><span class="mono" data-i18n="recentKicker">TIMELINE</span><h3 data-i18n="recentTitle">أحدث النشاط على المنصة</h3></div>
+            <a class="adm-link" href="#logs" data-i18n="viewAll">عرض الكل</a>
+          </div>
+          <ul class="adm-timeline" id="recentTimeline"></ul>
+        </article>
+      </section>
+
+      <!-- ACCOUNTS -->
+      <section class="adm-section" id="accounts" hidden>
+        <div class="adm-sec-head">
+          <div>
+            <span class="mono adm-eyebrow" data-i18n="accountsKicker">ACCOUNTS</span>
+            <h2 data-i18n="accountsTitle">إدارة الحسابات</h2>
+            <p data-i18n="accountsSub">بحث، حجب، حذف، تعيين خطة، وتصفير بيانات حساب — كل إجراء يُسجَّل.</p>
+          </div>
+        </div>
+        <div class="adm-toolbar">
+          <input id="accSearch" type="search" data-i18n-ph="searchPh" placeholder="ابحث بالاسم أو البريد…" />
+          <select id="accRole" aria-label="نوع الحساب"><option value="" data-i18n="allRoles">كل الأنواع</option></select>
+          <select id="accStatus" aria-label="الحالة">
+            <option value="" data-i18n="allStatus">كل الحالات</option>
+            <option value="active" data-i18n="stActive">نشط</option>
+            <option value="blocked" data-i18n="stBlocked">محجوب</option>
+          </select>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table" id="accountsTable">
+            <thead>
+              <tr>
+                <th data-i18n="thAccount">الحساب</th>
+                <th data-i18n="thRole">النوع</th>
+                <th data-i18n="thJoined">الانضمام</th>
+                <th data-i18n="thActivity">آخر نشاط</th>
+                <th data-i18n="thUsage">الرسائل / الملفات</th>
+                <th data-i18n="thPlan">الخطة</th>
+                <th data-i18n="thStatus">الحالة</th>
+                <th data-i18n="thActions">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="accountsBody"></tbody>
+          </table>
+        </div>
+        <p class="adm-empty" id="accountsEmpty" hidden data-i18n="noAccounts">لا حسابات مطابقة.</p>
+      </section>
+
+      <!-- QUALITY -->
+      <section class="adm-section" id="quality" hidden>
+        <div class="adm-sec-head">
+          <div>
+            <span class="mono adm-eyebrow" data-i18n="qualityKicker">ISO 21001 · QUALITY</span>
+            <h2 data-i18n="qualityTitle">الجودة عبر الحسابات</h2>
+            <p data-i18n="qualitySub">ملخص رضا المستفيدين، تغطية الأدلة، الإجراءات المفتوحة والمخاطر لكل حساب.</p>
+          </div>
+        </div>
+        <div class="adm-kpis" id="qualityKpis"></div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th data-i18n="thAccount">الحساب</th>
+                <th data-i18n="thSat">الرضا</th>
+                <th data-i18n="thCoverage">تغطية الأدلة</th>
+                <th data-i18n="thOpenActions">إجراءات مفتوحة</th>
+                <th data-i18n="thRisks">المخاطر</th>
+                <th data-i18n="thLastNote">آخر ملاحظة</th>
+              </tr>
+            </thead>
+            <tbody id="qualityBody"></tbody>
+          </table>
+        </div>
+        <p class="adm-empty" id="qualityEmpty" hidden data-i18n="noQuality">لا سجلات جودة بعد.</p>
+      </section>
+
+      <!-- LOGS -->
+      <section class="adm-section" id="logs" hidden>
+        <div class="adm-sec-head">
+          <div>
+            <span class="mono adm-eyebrow" data-i18n="logsKicker">AUDIT TRAIL</span>
+            <h2 data-i18n="logsTitle">سجل النشاط والتدقيق</h2>
+            <p data-i18n="logsSub">كل حدث في المنصة وكل إجراء إداري، مرتبًا زمنيًا وقابلًا للتصدير.</p>
+          </div>
+          <div class="adm-sec-actions">
+            <button class="btn btn-ghost btn-sm" id="exportLogs" type="button" data-i18n="exportLogs">تصدير السجل</button>
+            <button class="btn btn-danger btn-sm" id="clearAdminLog" type="button" data-i18n="clearAdminLog">مسح سجل الإدارة</button>
+          </div>
+        </div>
+        <div class="adm-toolbar">
+          <input id="logSearch" type="search" data-i18n-ph="logSearchPh" placeholder="ابحث في السجل…" />
+          <select id="logAccount" aria-label="الحساب"><option value="" data-i18n="allAccounts">كل الحسابات</option></select>
+          <select id="logType" aria-label="نوع الحدث">
+            <option value="" data-i18n="allTypes">كل الأنواع</option>
+            <option value="admin" data-i18n="typeAdmin">إجراء إداري</option>
+            <option value="message" data-i18n="typeMessage">رسالة شات</option>
+            <option value="reply" data-i18n="typeReply">رد المساعد</option>
+            <option value="file" data-i18n="typeFile">ملف</option>
+            <option value="quality" data-i18n="typeQuality">سجل جودة</option>
+            <option value="login" data-i18n="typeLogin">دخول</option>
+          </select>
+        </div>
+        <ul class="adm-log" id="logsList"></ul>
+        <p class="adm-empty" id="logsEmpty" hidden data-i18n="noLogs">لا أحداث مطابقة.</p>
+      </section>
+
+      <!-- BACKUP -->
+      <section class="adm-section" id="backup" hidden>
+        <div class="adm-sec-head">
+          <div>
+            <span class="mono adm-eyebrow" data-i18n="backupKicker">DATA & SECURITY</span>
+            <h2 data-i18n="backupTitle">النسخ الاحتياطي والأمان</h2>
+            <p data-i18n="backupSub">صدّر نسخة كاملة، استعدها، أو نظّف البيانات — مع سجل لكل عملية.</p>
+          </div>
+        </div>
+
+        <div class="adm-grid-2">
+          <article class="adm-card">
+            <h3 data-i18n="exportTitle">تصدير نسخة كاملة</h3>
+            <p data-i18n="exportSub">الحسابات، الاستخدام، سجلات الجودة وسجل الإدارة في ملف JSON واحد.</p>
+            <button class="btn btn-primary btn-sm" id="exportAll" type="button" data-i18n="downloadBackup">تنزيل النسخة</button>
+          </article>
+
+          <article class="adm-card">
+            <h3 data-i18n="importTitle">استعادة نسخة</h3>
+            <p data-i18n="importSub">اختر ملف نسخة احتياطية. الاستعادة تستبدل البيانات الحالية بعد تأكيد.</p>
+            <label class="adm-file">
+              <input id="importFile" type="file" accept="application/json,.json" />
+              <span data-i18n="chooseFile">اختيار ملف…</span>
+            </label>
+          </article>
+        </div>
+
+        <article class="adm-card adm-danger">
+          <div class="adm-card-head">
+            <div><span class="mono" data-i18n="dangerKicker">DANGER ZONE</span><h3 data-i18n="dangerTitle">عمليات حساسة</h3></div>
+          </div>
+          <div class="adm-danger-rows">
+            <div><span data-i18n="wipeUsageLabel">تصفير إحصاءات الاستخدام</span><button class="btn btn-ghost btn-sm" data-wipe="usage" type="button" data-i18n="wipe">تصفير</button></div>
+            <div><span data-i18n="wipeQualityLabel">حذف كل سجلات الجودة</span><button class="btn btn-ghost btn-sm" data-wipe="quality" type="button" data-i18n="wipe">تصفير</button></div>
+            <div><span data-i18n="wipeAllLabel">حذف كل الحسابات والبيانات نهائيًا</span><button class="btn btn-danger btn-sm" data-wipe="all" type="button" data-i18n="wipe">تصفير</button></div>
+          </div>
+        </article>
+
+        <article class="adm-card">
+          <h3 data-i18n="sessionTitle">الجلسة والأمان</h3>
+          <ul class="adm-facts">
+            <li><span data-i18n="factUser">مستخدم الإدارة</span><strong id="factUser">—</strong></li>
+            <li><span data-i18n="factSource">التحقق</span><strong data-i18n="factSourceVal">من الخادم (ADMIN_USER / ADMIN_PASS)</strong></li>
+            <li><span data-i18n="factCookie">الجلسة</span><strong data-i18n="factCookieVal">كوكي HttpOnly · 8 ساعات · SameSite=Strict</strong></li>
+            <li><span data-i18n="factLimit">الحماية</span><strong data-i18n="factLimitVal">5 محاولات دخول / 15 دقيقة لكل عنوان</strong></li>
+            <li><span data-i18n="factChange">تغيير كلمة المرور</span><strong data-i18n="factChangeVal">عدّل ADMIN_PASS في ملف .env وأعد تشغيل الخادم</strong></li>
+          </ul>
+        </article>
+      </section>
+
+      <footer class="adm-foot">
+        <span class="mono">UNIQUAL AI · ADMIN CONSOLE</span>
+        <span data-i18n="footNote">كل الإجراءات تُسجَّل محليًا في سجل التدقيق.</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<div class="adm-modal" id="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="cfmTitle" hidden>
+  <div class="adm-modal-backdrop" id="cfmBackdrop"></div>
+  <div class="adm-modal-card">
+    <span class="mono adm-eyebrow" data-i18n="confirmKicker">CONFIRM ACTION</span>
+    <h3 id="cfmTitle">تأكيد</h3>
+    <p id="cfmBody"></p>
+    <div class="adm-dialog-actions">
+      <button class="btn btn-ghost btn-sm" type="button" id="cfmCancel" data-i18n="cancel">إلغاء</button>
+      <button class="btn btn-danger btn-sm" type="button" id="cfmOk" data-i18n="confirm">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div class="adm-toast" id="admToast" role="status" hidden></div>
+
+<script src="auth-store.js?v=4"></script>
+<script src="admin.js?v=4"></script>
+</body>
+</html>

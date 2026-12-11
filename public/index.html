@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UniQual AI — منصة ذكاء اصطناعي لضمان الجودة الجامعية</title>
+<meta name="description" content="UniQual AI: محرك ذكاء اصطناعي قابل للتفسير يربط متطلبات ISO 21001:2025 بالأدلة والمؤشرات والمخاطر والإجراءات التصحيحية." />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2305060A'/%3E%3Cpath d='M20 22v14a12 12 0 0 0 24 0V22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='20' r='4' fill='%232ee6c5'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=26" />
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<a class="skip-link" href="#main" data-i18n="a11y.skip">تخطَّ إلى المحتوى</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="nav-shell">
+    <a class="brand" href="#hero" aria-label="UniQual AI">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M8 9v8.5a8 8 0 0 0 16 0V9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="7.5" r="2.6" fill="var(--teal)"/></svg>
+      </span>
+      <span class="brand-name">UniQual<span class="brand-ai">AI</span></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
+      <a href="#idea" class="nav-link" data-spy="idea" data-i18n="nav.idea">الفكرة</a>
+      <a href="#engine" class="nav-link" data-spy="engine" data-i18n="nav.engine">المحرك</a>
+      <a href="#modules" class="nav-link" data-spy="modules" data-i18n="nav.modules">الوحدات</a>
+      <a href="#standards" class="nav-link" data-spy="standards" data-i18n="nav.standards">المعايير</a>
+      <a href="#roles" class="nav-link" data-spy="roles" data-i18n="nav.roles">الأدوار</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn palette-btn" id="paletteBtn" aria-label="لوحة الأوامر" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <kbd class="kbd">⌘K</kbd>
+      </button>
+
+      <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري" aria-pressed="false">
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button class="lang-btn" id="langBtn" aria-label="تغيير اللغة">
+        <span class="lang-code" id="langCode">EN</span>
+      </button>
+
+      <a class="btn btn-ghost btn-sm auth-open" href="auth.html" data-auth-open>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span data-i18n="auth.login">دخول</span>
+      </a>
+
+      <div class="user-chip" id="userChip" hidden>
+        <button class="user-btn" id="userBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
+          <span class="user-avatar" id="userInitials">U</span>
+          <span class="user-meta"><strong id="userName">—</strong></span>
+          <svg class="user-caret" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu" hidden>
+          <div class="um-head">
+            <strong id="userMenuName">—</strong>
+            <span id="userMenuMail">—</span>
+            <div class="um-role" id="userMenuRole">—</div>
+            <div class="um-meta" id="userMenuMeta" hidden>—</div>
+          </div>
+          <a class="um-item" href="dashboard.html" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span data-i18n="auth.dashboard">لوحة التحكم</span>
+          </a>
+          <button class="um-item" id="logoutBtn" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 12H4m4-4l-4 4 4 4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="auth.logout">تسجيل الخروج</span>
+          </button>
+        </div>
+      </div>
+
+      <a class="btn btn-primary btn-sm nav-cta" href="#contact" data-i18n="nav.cta">اطلب عرضًا</a>
+
+      <button class="menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="drawer">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer" hidden>
+    <nav class="drawer-nav" aria-label="قائمة الجوال">
+      <a href="#idea" data-i18n="nav.idea">الفكرة</a>
+      <a href="#engine" data-i18n="nav.engine">المحرك</a>
+      <a href="#modules" data-i18n="nav.modules">الوحدات</a>
+      <a href="#standards" data-i18n="nav.standards">المعايير</a>
+      <a href="#roles" data-i18n="nav.roles">الأدوار</a>
+      <a href="#roadmap" data-i18n="nav.roadmap">الخطة</a>
+    </nav>
+    <div class="drawer-foot">
+      <a class="btn btn-ghost drawer-auth" href="auth.html" data-auth-open data-i18n="auth.login">دخول</a>
+      <a class="btn btn-primary" href="#contact" data-i18n="nav.cta">اطلب عرضًا</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="aurora" aria-hidden="true">
+      <span class="aurora-blob a1"></span>
+      <span class="aurora-blob a2"></span>
+      <span class="aurora-blob a3"></span>
+      <span class="aurora-grid"></span>
+    </div>
+
+    <div class="container hero-inner">
+      <a class="badge reveal" href="#standards">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span data-i18n="hero.badge">مبني على ISO 21001:2025 · مدعوم بـ ISO 19011</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <h1 class="hero-title reveal">
+        <span data-i18n="hero.title1">الجودة الجامعية،</span>
+        <span class="grad" data-i18n="hero.title2">من الوثائق <em class="serif">إلى القرار.</em></span>
+      </h1>
+
+      <p class="hero-sub reveal" data-i18n="hero.sub">
+        محرك ذكاء اصطناعي قابل للتفسير يربط كل متطلب جودة بالدليل والمؤشر والمسؤول، يكشف الفجوات والتناقضات، ويمنح لجنة الجودة قرارًا موثّقًا يمكن تدقيقه سطرًا بسطر.
+      </p>
+
+      <div class="hero-stage reveal">
+        <div class="chat-card" id="chat">
+          <div class="chat-head">
+            <span class="chat-avatar" aria-hidden="true">U</span>
+            <div class="chat-id">
+              <strong data-i18n="chat.name">مساعد UniQual</strong>
+              <span class="chat-status"><i></i> <span data-i18n="chat.online">متصل · Evidence Engine</span></span>
+            </div>
+            <div class="chat-head-actions">
+              <span class="chip-live" data-i18n="chat.mode">المحرك الذكي</span>
+              <button class="chat-new" id="newChat" type="button" hidden aria-label="محادثة جديدة">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-thread" id="chatThread" aria-live="polite" aria-label="سجل المحادثة"></div>
+
+          <div class="chat-gate" id="chatGate" hidden>
+            <span class="gate-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <h3 data-i18n="chat.gateTitle">سجّل الدخول لبدء المحادثة</h3>
+            <p data-i18n="chat.gateSub">المساعد الذكي متاح للحسابات المسجّلة فقط — الحساب محلي ومجاني.</p>
+            <div class="gate-actions">
+              <a class="btn btn-primary btn-sm" href="auth.html?mode=login" data-i18n="auth.login">دخول</a>
+              <a class="btn btn-ghost btn-sm" href="auth.html?mode=signup" data-i18n="auth.signup">إنشاء حساب</a>
+            </div>
+          </div>
+
+          <div class="chat-empty" id="chatEmpty">
+            <p data-i18n="chat.empty">اسأل عن المواصفة، الأدلة، التدقيق أو الإجراءات التصحيحية.</p>
+            <div class="suggestions" id="chatSuggestions">
+              <button class="sugg" type="button" data-q="ما هي متطلبات ISO 21001:2025؟" data-i18n="chat.s1">متطلبات ISO 21001</button>
+              <button class="sugg" type="button" data-q="كيف يكشف النظام نقص الأدلة؟" data-i18n="chat.s2">كشف فجوة الأدلة</button>
+              <button class="sugg" type="button" data-q="ماذا يحدث عند وجود إجراء تصحيحي غير مغلق؟" data-i18n="chat.s3">إجراء غير مغلق</button>
+            </div>
+          </div>
+
+          <form class="chat-dock" id="chatForm" autocomplete="off">
+            <input type="file" id="chatFile" accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.rtf" hidden />
+            <button type="button" class="dock-btn" id="chatAttach" aria-label="إرفاق ملف">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+
+            <label class="sr-only" for="chatInput" data-i18n="chat.label">اكتب رسالتك</label>
+            <input class="dock-input" id="chatInput" type="text" placeholder="اكتب سؤالك…" data-i18n-ph="chat.ph" />
+
+            <div class="dock-tools">
+              <button type="button" class="dock-btn" id="chatMic" aria-label="إدخال صوتي" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <div class="mode">
+                <select id="chatMode" aria-label="وضع المحادثة">
+                  <option data-i18n="chat.mode1">المحرك الذكي</option>
+                  <option data-i18n="chat.mode2">المتحدث</option>
+                  <option data-i18n="chat.mode3">المستندات</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <button class="send" type="submit" id="chatSend" aria-label="إرسال" disabled>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="attach-chip" id="attachChip" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span id="attachName"></span>
+            <span class="attach-meta" id="attachMeta"></span>
+            <button type="button" id="attachRemove" aria-label="إزالة الملف">×</button>
+          </div>
+
+          <div class="chat-metrics" id="chatMetrics" hidden>
+            <span><i class="cm-dot"></i> <span data-i18n="chat.mMessages">رسائلك</span>: <strong id="cmMessages">0</strong></span>
+            <span><span data-i18n="chat.mFiles">ملفات مقروءة</span>: <strong id="cmFiles">0</strong></span>
+            <span><span data-i18n="chat.mWeek">هذا الأسبوع</span>: <strong id="cmWeek">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="hero-trust reveal">
+        <li><span class="check" aria-hidden="true">✓</span> <span data-i18n="hero.t1">كل نتيجة لها مصدر ودليل</span></li>
+        <li><span class="check" aria-hidden="true">✓</span> <span data-i18n="hero.t2">عزل كامل لبيانات كل جامعة</span></li>
+        <li><span class="check" aria-hidden="true">✓</span> <span data-i18n="hero.t3">القرار النهائي يبقى للبشر</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <section class="marquee-section" aria-label="الجهات المستهدفة">
+    <div class="marquee" dir="ltr">
+      <div class="marquee-track" id="marqueeTrack">
+        <span>Universities</span><i></i><span>Grandes Écoles</span><i></i><span>ISO 21001:2025</span><i></i><span>Training Institutes</span><i></i><span>Quality Assurance</span><i></i><span>ISO 19011:2026</span><i></i><span>Higher Education</span><i></i>
+        <span>Universities</span><i></i><span>Grandes Écoles</span><i></i><span>ISO 21001:2025</span><i></i><span>Training Institutes</span><i></i><span>Quality Assurance</span><i></i><span>ISO 19011:2026</span><i></i><span>Higher Education</span><i></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats" aria-label="أرقام المشروع">
+    <div class="container stats-grid">
+      <div class="stat reveal">
+        <strong class="mono" data-count="10">0</strong>
+        <span data-i18n="stats.1">وحدات وظيفية متكاملة</span>
+      </div>
+      <div class="stat reveal">
+        <strong class="mono" data-count="8">0</strong>
+        <span data-i18n="stats.2">أدوار بصلاحيات دقيقة</span>
+      </div>
+      <div class="stat reveal">
+        <strong class="mono" data-count="16">0</strong>
+        <span data-i18n="stats.3">جدولًا في نموذج البيانات</span>
+      </div>
+      <div class="stat reveal">
+        <strong class="mono" data-count="100" data-suffix="%">0%</strong>
+        <span data-i18n="stats.4">قرارات قابلة للتفسير</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IDEA / STORY ============ -->
+  <section class="section" id="idea">
+    <div class="container story">
+      <div class="story-aside">
+        <span class="kicker reveal" data-i18n="idea.kicker">لماذا UniQual AI</span>
+        <h2 class="h2 reveal" data-i18n="idea.title">الجودة ليست ملفات متناثرة قبل الزيارة.</h2>
+        <p class="lede reveal" data-i18n="idea.lede">في معظم المؤسسات تعيش السياسة في مجلد، والمؤشرات في جدول، والأدلة في بريد، وإجراءات التحسين في ذاكرة مسؤول واحد. النتيجة: تدقيق يستهلك أسابيع، وقرارات بلا أثر موثّق.</p>
+        <div class="story-figure reveal">
+          <img src="images/campus.jpg" alt="مبنى جامعي حديث" loading="lazy" width="1248" height="832" />
+          <span class="story-figure-cap" data-i18n="idea.cap">من أرشيف وثائق… إلى عقل جودة مؤسسي.</span>
+        </div>
+      </div>
+
+      <div class="story-cards">
+        <article class="story-card reveal">
+          <div class="story-ill" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none">
+              <rect x="18" y="16" width="56" height="66" rx="8" stroke="currentColor" stroke-opacity=".35"/>
+              <rect x="30" y="8" width="56" height="66" rx="8" stroke="currentColor" stroke-opacity=".55"/>
+              <path class="dash" d="M42 26h32M42 38h26M42 50h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="96" cy="26" r="5" fill="var(--teal)"/>
+              <path class="flow" d="M86 30c-8 6-10 14-6 22" stroke="var(--indigo-2)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            </svg>
+          </div>
+          <span class="story-num mono">01</span>
+          <h3 data-i18n="idea.c1t">أدلة بلا سياق</h3>
+          <p data-i18n="idea.c1d">وثائق كثيرة، لكن لا أحد يعرف أي متطلب تُثبت، ولا من المسؤول عنها، ولا إن كانت سارية.</p>
+        </article>
+
+        <article class="story-card reveal">
+          <div class="story-ill" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none">
+              <circle cx="60" cy="45" r="30" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 6"/>
+              <circle cx="60" cy="45" r="18" stroke="currentColor" stroke-opacity=".5"/>
+              <path class="sweep" d="M60 45L88 33" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="76" cy="59" r="4" fill="var(--gold)"/>
+              <circle cx="44" cy="30" r="3" fill="var(--indigo-2)"/>
+            </svg>
+          </div>
+          <span class="story-num mono">02</span>
+          <h3 data-i18n="idea.c2t">فجوات تُكتشف متأخرًا</h3>
+          <p data-i18n="idea.c2d">عدم مطابقة يظهر يوم التدقيق فقط، لأن لا أحد ربط المؤشر بالدليل وبسجل التنفيذ.</p>
+        </article>
+
+        <article class="story-card reveal">
+          <div class="story-ill" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none">
+              <path d="M20 76h80" stroke="currentColor" stroke-opacity=".25"/>
+              <rect x="26" y="54" width="12" height="22" rx="4" fill="currentColor" fill-opacity=".18"/>
+              <rect x="46" y="44" width="12" height="32" rx="4" fill="currentColor" fill-opacity=".25"/>
+              <rect x="66" y="32" width="12" height="44" rx="4" fill="var(--indigo)" fill-opacity=".55"/>
+              <rect x="86" y="20" width="12" height="56" rx="4" fill="var(--teal)" fill-opacity=".55"/>
+              <path class="trend" d="M30 50l20-8 20-12 20-14" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="story-num mono">03</span>
+          <h3 data-i18n="idea.c3t">قرارات بلا إثبات</h3>
+          <p data-i18n="idea.c3d">خطط تحسين تُكتب ثم تُنسى، فلا يوجد أثر يثبت التنفيذ ولا التحقق من الفعالية.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENGINE ============ -->
+  <section class="section engine" id="engine">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker" data-i18n="engine.kicker">العنصر الابتكاري</span>
+        <h2 class="h2" data-i18n="engine.title">Evidence-to-Decision Intelligence</h2>
+        <p class="lede" data-i18n="engine.lede">المحرك لا يكتفي بالإجابة، بل يُظهر كيف وصل إليها. أربع قدرات تعمل معًا لتحويل الأدلة المتناثرة إلى حكم مهني موثّق.</p>
+      </div>
+
+      <div class="engine-grid">
+        <div class="graph-panel reveal">
+          <div class="graph-head">
+            <span class="mono graph-tag" data-i18n="engine.graphTag">EVIDENCE GRAPH · LIVE</span>
+            <span class="graph-hint" data-i18n="engine.hint">مرّر على العقد لاستكشاف الروابط</span>
+          </div>
+          <div class="graph-canvas" id="graphCanvas">
+            <svg id="evidenceGraph" viewBox="0 0 640 420" role="img" aria-label="شبكة تربط المتطلبات بالأدلة والمؤشرات">
+              <defs>
+                <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="oklch(0.75 0.16 285)" stop-opacity=".55"/>
+                  <stop offset="100%" stop-color="oklch(0.75 0.16 285)" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <g id="gEdges"></g>
+              <g id="gNodes"></g>
+            </svg>
+            <div class="graph-tooltip" id="graphTooltip" hidden>
+              <span class="gt-type mono" id="gtType"></span>
+              <strong id="gtTitle"></strong>
+              <p id="gtBody"></p>
+            </div>
+          </div>
+          <div class="graph-legend">
+            <span><i class="lg req"></i> <span data-i18n="engine.legend1">متطلب</span></span>
+            <span><i class="lg ev"></i> <span data-i18n="engine.legend2">دليل</span></span>
+            <span><i class="lg kpi"></i> <span data-i18n="engine.legend3">مؤشر</span></span>
+            <span><i class="lg gap"></i> <span data-i18n="engine.legend4">فجوة</span></span>
+          </div>
+        </div>
+
+        <div class="cap-list">
+          <article class="cap reveal">
+            <span class="cap-num mono">01</span>
+            <div>
+              <h3 data-i18n="engine.cap1t">شبكة ترابط الأدلة والمعايير</h3>
+              <p data-i18n="engine.cap1d">رسم معرفي يربط كل متطلب بالمؤشرات والوثائق والأشخاص والعمليات، ويكشف الروابط الناقصة أو المتناقضة.</p>
+            </div>
+          </article>
+          <article class="cap reveal">
+            <span class="cap-num mono">02</span>
+            <div>
+              <h3 data-i18n="engine.cap2t">تحليل الأدلة متعددة الصيغ</h3>
+              <p data-i18n="engine.cap2d">قراءة PDF والجداول والمحاضر واستخراج عناصر قابلة للمراجعة مع ربط كل عنصر بصفحه الأصلي.</p>
+            </div>
+          </article>
+          <article class="cap reveal">
+            <span class="cap-num mono">03</span>
+            <div>
+              <h3 data-i18n="engine.cap3t">اكتشاف التناقضات</h3>
+              <p data-i18n="engine.cap3d">تقرير يؤكد تنفيذ إجراء تصحيحي بينما سجل المتابعة لا يُظهر التحقق من فعاليته — يرفع النظام ملاحظة للمراجع.</p>
+            </div>
+          </article>
+          <article class="cap reveal">
+            <span class="cap-num mono">04</span>
+            <div>
+              <h3 data-i18n="engine.cap4t">ذكاء قابل للتفسير</h3>
+              <p data-i18n="engine.cap4d">كل نتيجة تعرض الأدلة المؤيدة والمفقودة، ومصدر المعلومة، ومستوى الثقة — بلا صندوق أسود.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODULES ============ -->
+  <section class="section" id="modules">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="kicker" data-i18n="modules.kicker">المنصة</span>
+        <h2 class="h2" data-i18n="modules.title">عشر وحدات… دورة جودة واحدة مكتملة.</h2>
+        <p class="lede" data-i18n="modules.lede">كل وحدة تُغذّي الأخرى: المتطلب يحتاج دليلًا، والدليل يُقاس بمؤشر، والمؤشر يكشف خطرًا، والخطر يولّد إجراءً يُتابع حتى الإغلاق.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile tile-lg spotlight reveal">
+          <span class="tile-badge" data-i18n="modules.core">المحرك</span>
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4 4M8.5 11l2 2 3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Smart Evidence</h3>
+          <p data-i18n="modules.evidence">تحليل الأدلة وربطها بالمتطلبات مع كشف الفجوات وتحديد مستوى التغطية.</p>
+          <div class="mini" aria-hidden="true">
+            <div class="mini-row"><span></span><i style="--w:92%"></i><b>92%</b></div>
+            <div class="mini-row"><span></span><i style="--w:64%"></i><b>64%</b></div>
+            <div class="mini-row gap"><span></span><i style="--w:28%"></i><b>28%</b></div>
+          </div>
+        </article>
+
+        <article class="tile tile-tall spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4M10 12h5M10 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Document Control</h3>
+          <p data-i18n="modules.doc">إدارة الوثائق والإصدارات والموافقات وسجل التغيير.</p>
+          <ul class="tile-list" aria-hidden="true">
+            <li><span>POL-QM-04</span><em class="tag ok">v3</em></li>
+            <li><span>PRC-ADM-12</span><em class="tag">v1</em></li>
+            <li><span>REC-AUD-08</span><em class="tag warn">review</em></li>
+          </ul>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Quality Mapping</h3>
+          <p data-i18n="modules.map">خريطة العمليات والمتطلبات والمسؤوليات.</p>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <h3>University KPI</h3>
+          <p data-i18n="modules.kpi">تتبع المؤشرات وأهدافها ومصادر بياناتها.</p>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Survey Analytics</h3>
+          <p data-i18n="modules.survey">تحليل استبيانات الطلبة والأساتذة والمستفيدين.</p>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Audit Manager</h3>
+          <p data-i18n="modules.audit">تخطيط التدقيق وإدارة الجلسات والنتائج.</p>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Risk Manager</h3>
+          <p data-i18n="modules.risk">تحليل المخاطر والفرص وربطها بالأهداف.</p>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0 1 13.6-5.6M20 12a8 8 0 0 1-13.6 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M17 3v4h-4M7 21v-4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Corrective Actions</h3>
+          <p data-i18n="modules.ca">متابعة عدم المطابقة حتى التحقق من الفعالية.</p>
+        </article>
+
+        <article class="tile spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h12M3 18h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="19" cy="17" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          <h3>Management Review</h3>
+          <p data-i18n="modules.review">دعم مراجعة الإدارة بقرارات مبنية على البيانات.</p>
+        </article>
+
+        <article class="tile tile-wide spotlight reveal">
+          <span class="tile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L12 14.8 7.2 17.6l1.3-5.4L4.3 8.6l5.5-.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>UniQual AI Assistant</h3>
+          <p data-i18n="modules.assistant">مساعد ذكي لمدير الجودة والمدقق، مسنود بالمصادر، ويجيب بالعربية والإنجليزية.</p>
+          <div class="mini mini-chat" aria-hidden="true">
+            <span class="mc-q">كم متطلبًا يفتقد دليلًا؟</span>
+            <span class="mc-a">6 متطلبات · 2 منها تستحق تدقيقًا</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STANDARDS ============ -->
+  <section class="section" id="standards">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker" data-i18n="std.kicker">الأساس المعياري</span>
+        <h2 class="h2" data-i18n="std.title">مبني على المواصفة… لا على تفسير شخصي لها.</h2>
+      </div>
+
+      <div class="std-track">
+        <article class="std-card reveal">
+          <div class="std-top">
+            <span class="std-label mono" data-i18n="std.mother">المواصفة الأم</span>
+            <div class="ring" aria-hidden="true">
+              <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg" cx="40" cy="40" r="34" style="--p:92"/></svg>
+              <b>92%</b>
+            </div>
+          </div>
+          <h3>ISO 21001<span>:2025</span></h3>
+          <p data-i18n="std.iso1">أنظمة إدارة المؤسسات التعليمية — الطبعة الثانية، يوليو 2025.</p>
+          <div class="std-tags"><span data-i18n="std.tagAxes">7 محاور</span><span data-i18n="std.tagModules">10 وحدات</span><span>2025</span></div>
+        </article>
+
+        <article class="std-card reveal">
+          <div class="std-top">
+            <span class="std-label mono" data-i18n="std.audit">مرجع التدقيق</span>
+            <div class="ring" aria-hidden="true">
+              <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg teal" cx="40" cy="40" r="34" style="--p:86"/></svg>
+              <b>86%</b>
+            </div>
+          </div>
+          <h3>ISO 19011<span>:2026</span></h3>
+          <p data-i18n="std.iso2">إرشادات تدقيق أنظمة الإدارة — الطبعة الرابعة، مايو 2026.</p>
+          <div class="std-tags"><span data-i18n="std.tag1">برامج تدقيق</span><span data-i18n="std.tag2">نتائج</span><span data-i18n="std.tag3">متابعة</span></div>
+        </article>
+
+        <article class="std-card reveal">
+          <div class="std-top">
+            <span class="std-label mono" data-i18n="std.law">الإطار القانوني</span>
+            <div class="ring" aria-hidden="true">
+              <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg gold" cx="40" cy="40" r="34" style="--p:100"/></svg>
+              <b>100%</b>
+            </div>
+          </div>
+          <h3>18-07 <span>/ 25-11</span></h3>
+          <p data-i18n="std.iso3">حماية المعطيات ذات الطابع الشخصي في الجزائر.</p>
+          <div class="std-tags"><span data-i18n="std.tag4">سياسة وصول</span><span data-i18n="std.tag5">تشفير</span><span data-i18n="std.tag6">سجلات</span></div>
+        </article>
+      </div>
+
+      <div class="std-security">
+        <div class="sec reveal"><h4 data-i18n="std.s1t">عزل متعدد المؤسسات</h4><p data-i18n="std.s1d">organization_id في معظم الجداول، وتحقق على مستوى الخدمة لا الواجهة.</p></div>
+        <div class="sec reveal"><h4 data-i18n="std.s2t">صلاحيات حسب الهيكل</h4><p data-i18n="std.s2d">فصل على مستوى الجامعة والكلية والقسم، مع سجل لكل عملية حسّاسة.</p></div>
+        <div class="sec reveal"><h4 data-i18n="std.s3t">حماية من التصميم</h4><p data-i18n="std.s3d">لا تُرسل وثائق حساسة لمزوّد خارجي دون أساس قانوني وتعاقدي.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROLES ============ -->
+  <section class="section roles" id="roles">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker" data-i18n="roles.kicker">من يستخدمها</span>
+        <h2 class="h2" data-i18n="roles.title">لكل دور شاشته… ولكل صلاحية حدّها.</h2>
+      </div>
+
+      <div class="roles-wrap reveal">
+        <div class="role-tabs" id="roleTabs" role="tablist" aria-label="الأدوار"></div>
+
+        <div class="role-dash" id="roleDash" role="tabpanel" aria-live="polite">
+          <div class="rd-head">
+            <div>
+              <span class="mono rd-eyebrow" id="rdEyebrow">QUALITY DIRECTOR</span>
+              <h3 id="rdTitle">مسؤول ضمان الجودة</h3>
+            </div>
+            <span class="rd-status"><i></i> <span data-i18n="roles.live">بيانات توضيحية</span></span>
+          </div>
+
+          <div class="rd-stats" id="rdStats"></div>
+
+          <div class="rd-body">
+            <div class="rd-panel">
+              <span class="mono rd-panel-title" id="rdPanelTitle">مهام هذا الأسبوع</span>
+              <ul class="rd-list" id="rdList"></ul>
+            </div>
+            <div class="rd-chart" aria-hidden="true">
+              <div class="rd-bars" id="rdBars"></div>
+              <span class="mono rd-chart-cap" data-i18n="roles.chart">COMPLIANCE TREND</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROADMAP ============ -->
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker" data-i18n="road.kicker">الطريق</span>
+        <h2 class="h2" data-i18n="road.title">من تصور موثّق… إلى منصة تعمل.</h2>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <span class="tl-rail" aria-hidden="true"><i id="tlProgress"></i></span>
+
+        <article class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <span class="tl-phase mono" data-i18n="road.p1">المرحلة 1</span>
+          <h3 data-i18n="road.t1">دفتر الشروط</h3>
+          <p data-i18n="road.d1">شاشات، أدوار، قاعدة بيانات، سير إجراءات ISO، ومعايير اختبار الذكاء الاصطناعي.</p>
+          <span class="tl-state done" data-i18n="road.s1">مُنجز جزئيًا</span>
+        </article>
+
+        <article class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <span class="tl-phase mono" data-i18n="road.p2">المرحلة 2</span>
+          <h3 data-i18n="road.t2">نموذج أولي مركّز</h3>
+          <p data-i18n="road.d2">وحدة Smart Evidence + Audit Manager تثبت القيمة على بيانات جامعة واحدة.</p>
+          <span class="tl-state now" data-i18n="road.s2">الخطوة التالية</span>
+        </article>
+
+        <article class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <span class="tl-phase mono" data-i18n="road.p3">المرحلة 3</span>
+          <h3 data-i18n="road.t3">تجربة ميدانية</h3>
+          <p data-i18n="road.d3">قياس دقة الربط ومعدل الإنذارات الكاذبة مع فريق جودة حقيقي، ثم التوسع.</p>
+          <span class="tl-state" data-i18n="road.s3">قيد التخطيط</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="cta reveal">
+        <div class="cta-aurora" aria-hidden="true"><span></span><span></span></div>
+        <div class="cta-copy">
+          <span class="kicker light" data-i18n="cta.kicker">ابدأ اليوم</span>
+          <h2 class="h2" data-i18n="cta.title">اجعل جودة جامعتك قابلة للإثبات.</h2>
+          <p data-i18n="cta.sub">عرض تجريبي على بيانات كليتك، مع تقرير فجوات أولي وفق ISO 21001:2025.</p>
+          <a class="cta-link" href="mailto:contact@uniqual.ai">contact@uniqual.ai</a>
+        </div>
+
+        <form class="cta-form" id="contactForm">
+          <div class="field">
+            <label for="uniName" data-i18n="cta.f1">الجامعة / المؤسسة</label>
+            <input id="uniName" name="university" type="text" placeholder="جامعة …" data-i18n-ph="cta.ph1" required />
+          </div>
+          <div class="field">
+            <label for="uniMail" data-i18n="cta.f2">البريد المؤسسي</label>
+            <input id="uniMail" name="email" type="email" placeholder="name@univ.dz" dir="ltr" required />
+          </div>
+          <button class="btn btn-primary btn-lg magnetic" type="submit" data-i18n="cta.send">اطلب العرض</button>
+          <p class="form-note" id="formNote" hidden data-i18n="cta.note">✓ تم تسجيل طلبك — هذه واجهة تجريبية.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container footer-top">
+    <div class="f-brand">
+      <a class="brand" href="#hero">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M8 9v8.5a8 8 0 0 0 16 0V9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="7.5" r="2.6" fill="var(--teal)"/></svg>
+        </span>
+        <span class="brand-name">UniQual<span class="brand-ai">AI</span></span>
+      </a>
+      <p data-i18n="footer.desc">منصة ذكاء اصطناعي قابلة للتفسير لإدارة وضمان الجودة في مؤسسات التعليم العالي.</p>
+      <span class="status"><i></i> <span data-i18n="footer.status">كل الأنظمة تعمل</span></span>
+    </div>
+
+    <div class="f-col">
+      <h4 data-i18n="footer.platform">المنصة</h4>
+      <a href="#engine" data-i18n="nav.engine">المحرك</a>
+      <a href="#modules" data-i18n="nav.modules">الوحدات</a>
+      <a href="#standards" data-i18n="nav.standards">المعايير</a>
+    </div>
+
+    <div class="f-col">
+      <h4 data-i18n="footer.project">المشروع</h4>
+      <a href="#idea" data-i18n="nav.idea">الفكرة</a>
+      <a href="#roles" data-i18n="nav.roles">الأدوار</a>
+      <a href="#roadmap" data-i18n="nav.roadmap">الخطة</a>
+    </div>
+
+    <div class="f-col">
+      <h4 data-i18n="footer.contact">تواصل</h4>
+      <a href="#contact" data-i18n="footer.request">اطلب عرضًا</a>
+      <a href="mailto:contact@uniqual.ai">contact@uniqual.ai</a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© 2026 UniQual AI — <span data-i18n="footer.copy">تصور مشروع مؤسسة ناشئة جامعية.</span></span>
+    <div class="footer-toggles">
+      <button class="mini-toggle" id="footerTheme" aria-label="تبديل الوضع">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span data-i18n="footer.theme">الوضع</span>
+      </button>
+      <button class="mini-toggle" id="footerLang" aria-label="تغيير اللغة">
+        <span data-i18n="footer.lang">English</span>
+      </button>
+    </div>
+  </div>
+</footer>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ============ COMMAND PALETTE ============ -->
+<dialog class="palette" id="palette" aria-label="لوحة الأوامر">
+  <div class="palette-box">
+    <div class="palette-input">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input id="paletteInput" type="text" placeholder="ابحث عن قسم أو أمر…" data-i18n-ph="palette.ph" />
+      <kbd class="kbd">ESC</kbd>
+    </div>
+    <ul class="palette-list" id="paletteList"></ul>
+    <div class="palette-foot">
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> <span data-i18n="palette.nav">تنقّل</span></span>
+      <span><kbd class="kbd">↵</kbd> <span data-i18n="palette.open">فتح</span></span>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js?v=28"></script>
+</body>
+</html>

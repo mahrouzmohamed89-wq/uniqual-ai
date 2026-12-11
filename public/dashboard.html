@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لوحة التحكم — UniQual AI</title>
+<meta name="description" content="لوحة حساب UniQual AI: معلومات الحساب، إحصاءات الاستخدام الحقيقية، والاشتراك." />
+<meta name="color-scheme" content="dark light" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2305060A'/%3E%3Cpath d='M20 22v14a12 12 0 0 0 24 0V22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='20' r='4' fill='%232ee6c5'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=26" />
+<link rel="stylesheet" href="dashboard.css?v=34" />
+</head>
+<body class="dash-page">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="dash-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="dash-shell">
+  <aside class="dash-side" id="dashSide" aria-label="لوحة التحكم">
+    <div class="dash-side-head">
+      <a class="brand" href="index.html" aria-label="UniQual AI">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M8 9v8.5a8 8 0 0 0 16 0V9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="7.5" r="2.6" fill="var(--teal)"/></svg>
+        </span>
+        <span class="brand-name">UniQual<span class="brand-ai">AI</span></span>
+      </a>
+      <button class="dash-side-close" id="sideClose" type="button" aria-label="إغلاق القائمة">×</button>
+    </div>
+
+    <div class="dash-role-card">
+      <span class="mono dash-role-label" data-i18n="signedRole">الدور الحالي</span>
+      <strong id="sideRole">—</strong>
+      <span class="dash-org" id="sideOrg">—</span>
+    </div>
+
+    <nav class="dash-nav" aria-label="أقسام اللوحة">
+      <a class="dash-nav-item" href="#overview" data-nav="overview" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-i18n="navOverview">نظرة عامة</span>
+      </a>
+      <a class="dash-nav-item" href="#account" data-nav="account">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span data-i18n="navAccount">معلومات الحساب</span>
+      </a>
+      <a class="dash-nav-item" href="#quality" data-nav="quality">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17l4.5-5 3.5 3L20 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="navQuality">إدارة الجودة</span>
+      </a>
+      <a class="dash-nav-item" href="#subscription" data-nav="subscription">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span data-i18n="navSubscription">الاشتراك</span>
+      </a>
+      <a class="dash-nav-item" href="#insights" data-nav="insights">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5l1.8 4.7 4.7 1.8-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.8L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span data-i18n="navAi">التحليل الذكي</span>
+      </a>
+    </nav>
+
+    <div class="dash-side-foot">
+      <div class="dash-user">
+        <span class="dash-avatar" id="sideInitials">U</span>
+        <div class="dash-user-meta">
+          <strong id="sideName">—</strong>
+          <span id="sideMail">—</span>
+        </div>
+      </div>
+      <button class="dash-logout" id="dashLogout" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 12H4m4-4l-4 4 4 4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="logout">تسجيل الخروج</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="dash-scrim" id="dashScrim" hidden></div>
+
+  <main class="dash-main">
+    <header class="dash-top">
+      <button class="dash-menu" id="dashMenu" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="dashSide">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="dash-title">
+        <span class="mono dash-crumb" data-i18n="crumb">UNIQUAL · WORKSPACE</span>
+        <h1 id="dashGreeting">لوحة التحكم</h1>
+      </div>
+      <div class="dash-actions">
+        <a class="btn btn-ghost btn-sm dash-site-link" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H5m5-6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="site">الموقع</span>
+        </a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي والنهاري">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="lang-btn" id="langBtn" type="button" aria-label="تغيير اللغة">
+          <span class="lang-code" id="langCode">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="dash-body">
+      <section class="dash-hero" id="overview">
+        <div>
+          <span class="mono dash-eyebrow" id="dashEyebrow">—</span>
+          <h2 id="dashWelcome">مرحبًا</h2>
+          <p class="dash-sub" data-i18n="heroSub">كل رقم هنا مسجّل من استخدامك الفعلي لهذا الحساب على هذا الجهاز.</p>
+        </div>
+        <div class="dash-hero-badges">
+          <span class="dash-badge">
+            <span class="mono" data-i18n="planLabel">خطتك الحالية</span>
+            <strong id="planBadge">—</strong>
+          </span>
+          <span class="dash-badge dash-badge-ok">
+            <span class="mono" data-i18n="messagesLabel">رسائلك</span>
+            <strong id="messagesBadge">0</strong>
+          </span>
+        </div>
+      </section>
+
+      <section class="kpi-grid" id="usageKpis" aria-label="إحصاءات الاستخدام"></section>
+
+      <section class="dash-grid">
+        <article class="dash-card chart-card">
+          <div class="dc-head">
+            <div>
+              <span class="mono dc-kicker" data-i18n="weekKicker">LAST 7 DAYS</span>
+              <h3 data-i18n="activityTitle">نشاطك هذا الأسبوع</h3>
+            </div>
+            <span class="dc-pill" id="weekTotal">0</span>
+          </div>
+          <div class="bar-chart" id="usageChart" role="img" aria-label="نشاط آخر 7 أيام"></div>
+        </article>
+
+        <article class="dash-card">
+          <div class="dc-head">
+            <div>
+              <span class="mono dc-kicker" data-i18n="recentKicker">TIMELINE</span>
+              <h3 data-i18n="recentTitle">أحدث النشاط</h3>
+            </div>
+          </div>
+          <ul class="activity-list" id="activityList"></ul>
+        </article>
+      </section>
+
+      <section class="dash-card" id="account">
+        <div class="dc-head">
+          <div>
+            <span class="mono dc-kicker" data-i18n="accountKicker">ACCOUNT</span>
+            <h3 data-i18n="accountTitle">معلومات الحساب</h3>
+          </div>
+          <span class="dash-lock mono"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> <span data-i18n="localOnly">محلي</span></span>
+        </div>
+        <div class="account-grid" id="accountRows"></div>
+        <p class="account-note" data-i18n="accountNote">كلمة المرور محفوظة كتجزئة SHA-256 مع salt، وكل البيانات في localStorage على هذا المتصفح فقط.</p>
+      </section>
+
+      <section class="dash-card" id="quality">
+        <div class="dc-head">
+          <div>
+            <span class="mono dc-kicker" data-i18n="qualityKicker">ISO 21001 · QUALITY CORE</span>
+            <h3 data-i18n="qualityTitle">إدارة الجودة</h3>
+            <p class="qual-sub" data-i18n="qualitySub">سجّل مؤشراتك، رضا المستفيدين، المخاطر والإجراءات — كل ما تدخله يُحفظ في حسابك.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="exportBtn" type="button" data-i18n="exportReport">تصدير التقرير</button>
+        </div>
+
+        <div class="qual-auto" id="qualAuto">
+          <span class="qual-auto-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l1.8 4.7 4.7 1.8-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.8L12 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </span>
+          <div>
+            <strong data-i18n="qualityAutoTitle">تُملأ تلقائيًا بالذكاء الاصطناعي</strong>
+            <span data-i18n="qualityAutoNote">لا حاجة لإدخال يدوي: أرفق ملفًا (PDF أو DOCX أو CSV) في محادثة المساعد، فيقرأه ويضيف المؤشرات والتقييمات والمخاطر والإجراءات هنا وحده.</span>
+          </div>
+          <a class="btn btn-primary btn-sm" href="index.html#chat" data-i18n="qualityAutoBtn">أرفق ملفًا في المحادثة</a>
+          <button class="btn btn-ghost btn-sm" id="manualToggle" type="button" aria-pressed="false" data-i18n="manualToggle">إدخال يدوي</button>
+        </div>
+
+        <div class="qual-kpis" id="qualKpis"></div>
+
+        <div class="qual-grid">
+          <article class="qual-card">
+            <div class="qc-head">
+              <span class="mono" data-i18n="qcSurvey">SURVEY ANALYTICS</span>
+              <h4 data-i18n="satisfactionTitle">رضا المستفيدين</h4>
+            </div>
+            <form class="qc-form stars-form" id="satForm" hidden>
+              <div class="stars" id="satStars" role="radiogroup" aria-label="تقييم الرضا">
+                <button type="button" class="star" data-v="1" aria-label="1">★</button>
+                <button type="button" class="star" data-v="2" aria-label="2">★</button>
+                <button type="button" class="star" data-v="3" aria-label="3">★</button>
+                <button type="button" class="star" data-v="4" aria-label="4">★</button>
+                <button type="button" class="star" data-v="5" aria-label="5">★</button>
+              </div>
+              <div class="qc-row">
+                <select id="satAudience" aria-label="الجهة">
+                  <option value="students" data-i18n="satStudents">طلبة</option>
+                  <option value="faculty" data-i18n="satFaculty">أساتذة</option>
+                  <option value="staff" data-i18n="satStaff">موظفون</option>
+                  <option value="beneficiaries" data-i18n="satBenef">مستفيدون</option>
+                </select>
+                <input id="satNote" type="text" maxlength="90" data-i18n-ph="satNotePh" placeholder="ملاحظة قصيرة (اختياري)" />
+                <button class="btn btn-primary btn-sm" type="submit" data-i18n="add">إضافة</button>
+              </div>
+            </form>
+            <div class="sat-summary" id="satSummary"></div>
+            <ul class="qc-list" id="satList"></ul>
+          </article>
+
+          <article class="qual-card">
+            <div class="qc-head">
+              <span class="mono" data-i18n="qcKpi">UNIVERSITY KPI</span>
+              <h4 data-i18n="indicatorsTitle">مؤشرات الأداء</h4>
+            </div>
+            <form class="qc-form" id="kpiForm" hidden>
+              <input id="kpiName" type="text" maxlength="60" data-i18n-ph="kpiNamePh" placeholder="اسم المؤشر (مثال: تغطية الأدلة)" />
+              <div class="qc-row">
+                <input id="kpiValue" type="number" min="0" step="0.1" data-i18n-ph="kpiValuePh" placeholder="القيمة" />
+                <input id="kpiTarget" type="number" min="0" step="0.1" data-i18n-ph="kpiTargetPh" placeholder="الهدف" />
+                <button class="btn btn-primary btn-sm" type="submit" data-i18n="add">إضافة</button>
+              </div>
+            </form>
+            <ul class="qc-list" id="kpiList"></ul>
+          </article>
+
+          <article class="qual-card">
+            <div class="qc-head">
+              <span class="mono" data-i18n="qcCapa">CORRECTIVE ACTIONS</span>
+              <h4 data-i18n="actionsTitle">عدم المطابقة والإجراءات</h4>
+            </div>
+            <form class="qc-form" id="actionForm" hidden>
+              <input id="actionTitle" type="text" maxlength="80" data-i18n-ph="actionPh" placeholder="وصف عدم المطابقة أو الإجراء" />
+              <div class="qc-row">
+                <select id="actionStatus" aria-label="الحالة">
+                  <option value="open" data-i18n="stOpen">مفتوح</option>
+                  <option value="progress" data-i18n="stProgress">قيد التنفيذ</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit" data-i18n="add">إضافة</button>
+              </div>
+            </form>
+            <ul class="qc-list" id="actionList"></ul>
+          </article>
+
+          <article class="qual-card">
+            <div class="qc-head">
+              <span class="mono" data-i18n="qcRisk">RISK MANAGER</span>
+              <h4 data-i18n="risksTitle">المخاطر والفرص</h4>
+            </div>
+            <form class="qc-form" id="riskForm" hidden>
+              <input id="riskTitle" type="text" maxlength="80" data-i18n-ph="riskPh" placeholder="وصف الخطر" />
+              <div class="qc-row">
+                <select id="riskProb" aria-label="الاحتمال">
+                  <option value="1" data-i18n="low">منخفض</option>
+                  <option value="3" data-i18n="mid">متوسط</option>
+                  <option value="5" data-i18n="high">مرتفع</option>
+                </select>
+                <select id="riskImpact" aria-label="الأثر">
+                  <option value="1" data-i18n="low">منخفض</option>
+                  <option value="3" data-i18n="mid">متوسط</option>
+                  <option value="5" data-i18n="high">مرتفع</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit" data-i18n="add">إضافة</button>
+              </div>
+            </form>
+            <ul class="qc-list" id="riskList"></ul>
+          </article>
+
+          <article class="qual-card qual-wide">
+            <div class="qc-head">
+              <span class="mono" data-i18n="qcEvidence">SMART EVIDENCE</span>
+              <h4 data-i18n="coverageTitle2">تغطية المتطلبات والأدلة</h4>
+            </div>
+            <form class="qc-form" id="reqForm" hidden>
+              <div class="qc-row">
+                <input id="reqName" type="text" maxlength="90" data-i18n-ph="reqPh" placeholder="متطلب أو بند (مثال: 8.2 توصيف البرامج)" />
+                <button class="btn btn-primary btn-sm" type="submit" data-i18n="add">إضافة</button>
+              </div>
+            </form>
+            <div class="coverage-line">
+              <span data-i18n="coverageText">نسبة التغطية</span>
+              <strong id="coveragePct">0%</strong>
+            </div>
+            <div class="pp-bar"><i id="coverageBar"></i></div>
+            <ul class="qc-list" id="reqList"></ul>
+          </article>
+
+          <article class="qual-card qual-wide">
+            <div class="qc-head">
+              <span class="mono" data-i18n="isoKicker">AUDIT GUIDANCE · ISO 19011</span>
+              <h4 data-i18n="isoTitle">توصيات ISO 19011</h4>
+            </div>
+            <div id="isoBody"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dash-card" id="subscription">
+        <div class="dc-head">
+          <div>
+            <span class="mono dc-kicker" data-i18n="subKicker">SUBSCRIPTION</span>
+            <h3 data-i18n="subTitle">الاشتراك واستخدام المساعد</h3>
+          </div>
+          <span class="dc-pill" id="currentPlanPill">—</span>
+        </div>
+
+        <div class="pay-locked">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <div>
+            <strong data-i18n="payLockedTitle">الدفع غير متاح حاليًا</strong>
+            <span data-i18n="payLockedSub">الاشتراكات معروضة للمعاينة فقط، وسيُفتح الدفع في تحديث قادم.</span>
+          </div>
+        </div>
+
+        <div class="plan-progress">
+          <div class="pp-row">
+            <span data-i18n="freeUsage">استخدامك في الخطة المجانية</span>
+            <strong><span id="usedMsgs">0</span> / <span id="freeLimit">40</span></strong>
+          </div>
+          <div class="pp-bar"><i id="planBar"></i></div>
+        </div>
+
+        <div class="plan-grid" id="planGrid"></div>
+      </section>
+
+      <section class="dash-card ai-card" id="insights">
+        <div class="ai-head">
+          <span class="ai-orb" aria-hidden="true">U</span>
+          <div>
+            <span class="mono dc-kicker" data-i18n="aiKicker">UNIQUAL AI · LIVE</span>
+            <h3 data-i18n="aiTitle">تحليل ذكي لاستخدامك</h3>
+            <p class="ai-sub" data-i18n="aiSub">تحليل مبني على أرقامك الحقيقية: رسائلك، ملفاتك، ونشاطك.</p>
+          </div>
+          <span class="ai-live" id="aiStatus"><i></i> <span data-i18n="aiOnline">متصل</span></span>
+        </div>
+
+        <div class="ai-chips" id="aiChips">
+          <button type="button" class="ai-chip" data-ask="summary" data-i18n="chipSummary">قراءة استخدامي</button>
+          <button type="button" class="ai-chip" data-ask="quality" data-i18n="chipQuality">كيف أحسّن جودة أدلتي؟</button>
+          <button type="button" class="ai-chip" data-ask="plan7" data-i18n="chipPlan">خطة أسبوع</button>
+        </div>
+
+        <div class="ai-answer" id="aiAnswer" aria-live="polite" hidden></div>
+
+        <form class="ai-form" id="aiForm">
+          <label class="sr-only" for="aiInput" data-i18n="aiLabel">اسأل عن حسابك</label>
+          <input id="aiInput" type="text" data-i18n-ph="aiPh" placeholder="اسأل عن استخدامك أو خطتك…" />
+          <button class="btn btn-primary btn-sm" type="submit" id="aiSend" data-i18n="aiSend">اسأل</button>
+        </form>
+      </section>
+
+      <footer class="dash-foot">
+        <span class="mono">UNIQUAL AI · ISO 21001:2025</span>
+        <span class="mono" data-i18n="footNote">إحصاءات محلية تُسجَّل من استخدامك · لا تُرسل إلا رسائل المحادثة</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<dialog class="pay-dialog" id="payDialog" aria-labelledby="payDialogTitle">
+  <div class="pd-lock" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </div>
+  <h3 id="payDialogTitle" data-i18n="payModalTitle">الدفع مقفل حاليًا</h3>
+  <p data-i18n="payModalSub">لا يمكن إتمام الشراء الآن. الاشتراكات معروضة للمعاينة وسيُعلن فتح الدفع لاحقًا.</p>
+  <button class="btn btn-primary" id="payClose" type="button" data-i18n="payModalBtn">حسنًا، فهمت</button>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="auth-store.js?v=22"></script>
+<script src="dashboard.js?v=34"></script>
+</body>
+</html>

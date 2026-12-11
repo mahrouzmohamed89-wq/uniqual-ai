@@ -1,0 +1,15 @@
+{
+  "name": "uniqual-ai-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UniQual AI — الواجهة الرئيسية لمنصة إدارة وضمان الجودة الجامعية",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^7.10.0"
+  }
+}
