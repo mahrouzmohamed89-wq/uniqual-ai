@@ -1885,6 +1885,12 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
   };
 
   const pickMsg = (ar, en, fr) => (lang === 'ar' ? ar : lang === 'fr' ? fr : en);
+  /* A reading or an AI call must never leave the button stuck in "reading". */
+  const withLimit = (promise, ms, reason) => Promise.race([
+    promise,
+    new Promise((_, reject) => { setTimeout(() => reject(new Error(reason || 'timeout')), ms); }),
+  ]);
+  let uploadBusy = false;
   const uploadBtn = $('#uploadBtn');
   const uploadFile = $('#uploadFile');
   if (uploadBtn && uploadFile) {
@@ -1892,19 +1898,19 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     uploadFile.addEventListener('change', async () => {
       const file = uploadFile.files && uploadFile.files[0];
       uploadFile.value = '';
-      if (!file) return;
+      if (!file || uploadBusy) return;
       if (file.size > 12 * 1024 * 1024) return showToast(t('uploadFail'));
-      const label = uploadBtn.textContent;
+      uploadBusy = true;
       uploadBtn.disabled = true;
       uploadBtn.textContent = t('uploadReading');
       try {
-        const text = await window.UQISO.read(file);
+        const text = await withLimit(window.UQISO.read(file), 60000, 'readTimeout');
         if (!text) throw new Error('empty');
-        const res = await fetch('/api/ai-extract', {
+        const res = await withLimit(fetch('/api/ai-extract', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, name: file.name, lang }),
-        });
+        }), 120000, 'aiTimeout');
         const json = await res.json().catch(() => null);
         if (!res.ok || !json || !json.data) throw new Error('bad');
         const n = mergeExtract(json.data, file.name);
@@ -1920,10 +1926,13 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
             ? pickMsg('الملف صورة ممسوحة بلا نص يمكن قراءته. أرفق نسخة نصية منه.', 'The file is a scan without readable text. Upload a text version.', 'Le fichier est un scan sans texte lisible. Joignez une version texte.')
             : why === 'noData'
               ? pickMsg('قُرئ الملف، لكن لم أجد فيه أرقام أو أدلة جودة تُسجَّل.', 'The file was read, but it has no quality numbers or evidence to record.', 'Fichier lu, mais sans chiffres ni preuves qualité à enregistrer.')
-              : t('uploadFail'));
+              : why === 'readTimeout' || why === 'aiTimeout'
+                ? pickMsg('أخذ الملف وقتًا أطول من المسموح. أعد المحاولة أو ارفع ملفًا أصغر.', 'The file took longer than allowed. Try again or upload a smaller file.', 'Le fichier a dépassé le délai. Réessayez ou joignez un fichier plus petit.')
+                : t('uploadFail'));
       } finally {
+        uploadBusy = false;
         uploadBtn.disabled = false;
-        uploadBtn.textContent = label;
+        uploadBtn.textContent = t('uploadTitle');
       }
     });
   }

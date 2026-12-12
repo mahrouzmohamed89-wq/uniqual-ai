@@ -75,8 +75,9 @@ const aiCooldown = new Map(); /* model → time when its daily quota may be back
 const estimateTokens = (messages, maxTokens) => Math.ceil(
   messages.reduce((n, m) => n + String(m.content || '').length, 0) / 3 + maxTokens + 200,
 );
-const tpmGate = async (model, tokens) => {
+const tpmGate = async (model, tokens, capMs) => {
   const started = Date.now();
+  const cap = Number(capMs) > 0 ? Number(capMs) : 45000;
   for (;;) {
     const now = Date.now();
     const list = (tpmWindows.get(model) || []).filter((e) => now - e.t < 60000);
@@ -87,7 +88,7 @@ const tpmGate = async (model, tokens) => {
     }
     const spent = list.reduce((n, e) => n + e.tokens, 0);
     const over = spent + tokens - AI_TPM;
-    if (over <= 0 || now - started > 45000) {
+    if (over <= 0 || now - started > cap) {
       list.push({ t: now, tokens });
       return;
     }
@@ -119,14 +120,18 @@ const waitFromError = (text, headers) => {
 };
 
 /* A busy or slow provider is normal: try twice per model, then the next model. */
-async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeoutMs = 55000, label = 'ai' }) {
+async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeoutMs = 55000, label = 'ai', totalMs = 100000 }) {
   let last = null;
+  /* One request must finish inside the time the browser is ready to wait. */
+  const deadline = Date.now() + Math.max(15000, Number(totalMs) || 100000);
+  /* Every model out of quota today: answer at once instead of waiting long. */
+  if (!AI_MODELS.some((m) => (aiCooldown.get(m) || 0) <= Date.now())) throw aiError('ai_quota');
   for (let mi = 0; mi < AI_MODELS.length; mi += 1) {
     const model = AI_MODELS[mi];
     let nextModel = false;
     if ((aiCooldown.get(model) || 0) > Date.now()) continue; /* daily quota empty */
-    for (let attempt = 0; attempt < 3 && !nextModel; attempt += 1) {
-      await tpmGate(model, estimateTokens(messages, maxTokens));
+    for (let attempt = 0; attempt < 3 && !nextModel && Date.now() < deadline; attempt += 1) {
+      await tpmGate(model, estimateTokens(messages, maxTokens), Math.min(20000, deadline - Date.now()));
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       let wait = 1200 * (attempt + 1);
@@ -161,7 +166,7 @@ async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeou
           const dailyQuota = status === 429 && /per day|TPD/i.test(text);
           last = aiError(dailyQuota ? 'ai_quota' : status === 429 ? 'ai_busy' : 'ai_error');
           if (status === 404 || (status === 400 && /model/i.test(text))) nextModel = true;
-          else           if (dailyQuota) {
+          else if (dailyQuota) {
             /* No point retrying a daily limit: skip this model for a while. */
             aiCooldown.set(model, Date.now() + 15 * 60 * 1000);
             nextModel = true;
@@ -186,8 +191,11 @@ async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeou
 }
 
 /* JSON routes: if the reply is not valid JSON (cut off, extra prose), ask once again. */
-async function aiJSON({ system, user, temperature = 0.2, maxTokens = 3000, timeoutMs = 45000, label = 'ai', clean }) {
+async function aiJSON({ system, user, temperature = 0.2, maxTokens = 3000, timeoutMs = 45000, label = 'ai', clean, totalMs = 110000 }) {
+  const deadline = Date.now() + Math.max(20000, Number(totalMs) || 110000);
   for (let round = 0; round < 2; round += 1) {
+    const left = deadline - Date.now();
+    if (left < 5000) break;
     const hint = round
       ? '\n\n(الرد السابق لم يكن JSON صالحًا. أعد JSON كاملًا ومغلقًا فقط، بلا أي نص قبله أو بعده، وبأقصر صياغة ممكنة.)'
       : '';
@@ -200,6 +208,7 @@ async function aiJSON({ system, user, temperature = 0.2, maxTokens = 3000, timeo
       maxTokens,
       timeoutMs,
       label,
+      totalMs: Math.min(left, 100000),
     });
     const parsed = looseJson(out.text);
     const data = parsed ? clean(parsed) : null;
@@ -416,7 +425,8 @@ app.post('/api/chat', async (req, res) => {
       label: 'chat',
       temperature: 0.35,
       maxTokens: hasFiles ? 2000 : 1100,
-      timeoutMs: 55000,
+      timeoutMs: 50000,
+      totalMs: 85000,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT(lang, typeof role === 'string' ? role.slice(0, 80) : '') },
         ...clean,
@@ -449,18 +459,18 @@ const EXTRACT_PROMPT = (lang) => `أنت محرك استخراج بيانات ج
 اقرأ نص الملف وأعد JSON صالحًا فقط، بلا شرح وبلا أسوار أكواد.
 ${lang === 'fr' ? '- اكتب كل النصوص الحرة في advice (note, why, title) بالفرنسية.' : lang === 'en' ? '- اكتب كل النصوص الحرة في advice (note, why, title) بالإنجليزية.' : '- اكتب كل النصوص الحرة في advice (note, why, title) بالعربية.'}
 
-الشكل المطلوب:
+الشكل المطلوب (بهذا الترتيب، لأن advice مطلوب دائمًا):
 {
   "satisfaction": { "audience": "students|faculty|staff|beneficiaries", "rating": 1, "note": "" } أو null,
-  "kpis": [{ "name": "", "value": 0, "target": 0 }],
-  "actions": [{ "title": "", "status": "open|progress|closed" }],
-  "risks": [{ "title": "", "probability": 1, "impact": 1 }],
-  "requirements": [{ "name": "", "evidence": true }],
   "advice": {
     "application": 0,
     "criteria": [{ "name": "", "level": "strong|partial|missing", "note": "" }],
     "recommendations": [{ "title": "", "why": "", "priority": "high|medium|low", "criterion": "" }]
-  }
+  },
+  "kpis": [{ "name": "", "value": 0, "target": 0 }],
+  "actions": [{ "title": "", "status": "open|progress|closed" }],
+  "risks": [{ "title": "", "probability": 1, "impact": 1 }],
+  "requirements": [{ "name": "", "evidence": true }]
 }
 
 القواعد:
@@ -472,6 +482,7 @@ ${lang === 'fr' ? '- اكتب كل النصوص الحرة في advice (note, wh
 - risks: المخاطر المذكورة صراحة أو المستنتجة من ضعف أو تأخر أو نقص مذكور (مثال: نقص الأدلة ← خطر عدم اجتياز التدقيق). probability و impact من المجموعة 1 أو 3 أو 5 فقط.
 - requirements: كل بند أو متطلب مذكور. إذا ذكر الملف المتطلب بعنوانه بلا رقم بند فاستخدم العنوان ابحث عن المتطلب الضمني أيضًا (مثال: «تكوين المدققين»). evidence = true فقط إذا ذكر الملف دليلًا أو وثيقة له، وإلا false.
 - املأ المصفوفات من مضمون الملف ولا تتركها فارغة إذا كان الملف تقريرًا أو محضرًا أو نتائج تدقيق أو تقييمًا.
+- advice إلزامي في كل ملف: قيّم المعايير السبعة واكتب 3 توصيات على الأقل، حتى لو كان الملف مختصرًا. أعد الأقسام الكبيرة بعد advice فقط.
 - satisfaction: فقط إذا ذكر الملف تقييم رضا أو نسبة رضا. حوّل النسبة المئوية إلى تقدير من 1 إلى 5.
 - إذا لم تجد نوعًا من البيانات فأعد null للمؤشر المفرد أو مصفوفة فارغة.
 
@@ -633,6 +644,7 @@ app.post('/api/ai-extract', async (req, res) => {
       temperature: 0.1,
       maxTokens: 2400,
       timeoutMs: 45000,
+      totalMs: 85000,
       clean: (raw) => {
         const d = cleanExtract(raw);
         const n = d.kpis.length + d.actions.length + d.risks.length + d.requirements.length
@@ -670,11 +682,12 @@ app.post('/api/ai-extract-batch', async (req, res) => {
   try {
     const out = await aiJSON({
       label: 'extract-batch',
-      system: EXTRACT_PROMPT(lang) + '\n- الملفات متعددة في رسالة واحدة: ادمج كل النتائج في كائن JSON واحد، وأضف لكل عنصر حقل "file" باسم الملف الذي جاء منه بالضبط. لا تكرر العنصر نفسه مرتين، وأبقِ satisfaction كائنًا مفردًا بلا حقل file.',
+      system: EXTRACT_PROMPT(lang) + '\n- الملفات متعددة في رسالة واحدة: ادمج كل النتائج في كائن JSON واحد، وأضف لكل عنصر حقل "file" باسم الملف الذي جاء منه بالضبط. لا تكرر العنصر نفسه مرتين، وأبقِ satisfaction كائنًا مفردًا بلا حقل file.\n- رتب المفاتيح هكذا: satisfaction ثم advice ثم kpis ثم actions ثم risks ثم requirements. إذا ضاقت المساحة فاجعل 2 عناصر فقط في kpis وactions وrisks وrequirements، ولا تحذف advice أبدًا.',
       user,
       temperature: 0.1,
       maxTokens: 3000,
       timeoutMs: 50000,
+      totalMs: 95000,
       clean: (raw) => {
         const d = cleanExtract(raw);
         const n = d.kpis.length + d.actions.length + d.risks.length + d.requirements.length
@@ -802,7 +815,8 @@ app.post('/api/ai-compare', async (req, res) => {
       user: facts,
       temperature: 0.2,
       maxTokens: 3000,
-      timeoutMs: 45000,
+      timeoutMs: 40000,
+      totalMs: 70000,
       clean: cleanCompare,
     });
     return res.json({ ok: true, data: out.data, model: out.model });
@@ -889,7 +903,8 @@ app.post('/api/ai-insight', async (req, res) => {
       user: facts,
       temperature: 0.3,
       maxTokens: 2000,
-      timeoutMs: 45000,
+      timeoutMs: 40000,
+      totalMs: 70000,
       clean: cleanInsight,
     });
     return res.json({ ok: true, data: out.data, model: out.model });
