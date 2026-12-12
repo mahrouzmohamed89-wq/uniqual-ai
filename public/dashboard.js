@@ -94,7 +94,7 @@
       isoAutoNote: 'القائمة تُبنى وحدها من معايير ISO 19011، وعلامة الدليل ونسبة التطبيق تتحدّث بعد كل إضافة أو تقرير مرفوع.',
       autoTag: 'تلقائي',       isoNoAdvice2: 'التوصيات الذكية تظهر بعد رفع تقرير أو الضغط على «قارن بالمعايير». النسبة أعلاه محسوبة من بياناتك.',
       allStrong: 'كل المعايير فوق 80% — حافظ على الأدلة محدّثة.',
-      uploadTitle: 'رفع تقرير PDF', uploadHint: 'PDF أو TXT أو CSV — يُقرأ ويُملأ وحده', uploadReading: 'جارٍ قراءة التقرير…',
+      uploadTitle: 'رفع تقرير PDF', uploadHint: 'PDF أو DOCX أو TXT أو CSV — يُقرأ ويُملأ وحده', uploadReading: 'جارٍ قراءة التقرير…',
       uploadOk: 'تمت إضافة نتائج التقرير إلى اللوحة.', uploadFail: 'تعذّرت قراءة هذا التقرير.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
       qaGauge: 'تطبيق ISO 19011', qaRadar: 'المعايير السبعة', qaBars: 'المؤشرات مقابل الهدف',
@@ -183,7 +183,7 @@
       isoAutoNote: 'The checklist builds itself from ISO 19011 and the evidence marks and application level update after each entry or uploaded report.',
       autoTag: 'automatic', isoNoAdvice2: 'Smart recommendations appear after you upload a report or press “Compare with the criteria”. The level above comes from your data.',
       allStrong: 'Every criterion is above 80% — keep your evidence current.',
-      uploadTitle: 'Upload a PDF report', uploadHint: 'PDF, TXT or CSV — read and filled automatically', uploadReading: 'Reading the report…',
+      uploadTitle: 'Upload a PDF report', uploadHint: 'PDF, DOCX, TXT or CSV — read and filled automatically', uploadReading: 'Reading the report…',
       uploadOk: 'The report results were added to the board.', uploadFail: 'Could not read that report.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
       qaGauge: 'ISO 19011 application', qaRadar: 'The seven criteria', qaBars: 'Indicators vs target',
@@ -272,7 +272,7 @@
       isoAutoNote: 'La liste se construit seule depuis ISO 19011 ; les preuves et le niveau d’application se mettent à jour après chaque saisie ou rapport.',
       autoTag: 'automatique', isoNoAdvice2: 'Les recommandations arrivent après un rapport ou « Comparer aux critères ». Le niveau ci-dessus vient de vos données.',
       allStrong: 'Tous les critères sont au-dessus de 80 % — gardez les preuves à jour.',
-      uploadTitle: 'Importer un rapport PDF', uploadHint: 'PDF, TXT ou CSV — lu et rempli automatiquement', uploadReading: 'Lecture du rapport…',
+      uploadTitle: 'Importer un rapport PDF', uploadHint: 'PDF, DOCX, TXT ou CSV — lu et rempli automatiquement', uploadReading: 'Lecture du rapport…',
       uploadOk: 'Les résultats du rapport sont ajoutés au tableau.', uploadFail: 'Impossible de lire ce rapport.',
       isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
       lvlStrong: 'Appliqué', lvlPartial: 'Partiel', lvlMissing: 'Absent',
@@ -1884,6 +1884,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     return n;
   };
 
+  const pickMsg = (ar, en, fr) => (lang === 'ar' ? ar : lang === 'fr' ? fr : en);
   const uploadBtn = $('#uploadBtn');
   const uploadFile = $('#uploadFile');
   if (uploadBtn && uploadFile) {
@@ -1907,12 +1908,19 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
         const json = await res.json().catch(() => null);
         if (!res.ok || !json || !json.data) throw new Error('bad');
         const n = mergeExtract(json.data, file.name);
-        if (!n) throw new Error('empty');
+        if (!n) throw new Error('noData');
         commit(`${t('uploadTitle')}: ${file.name}`, 'quality');
         const now = Math.round(Number(autoEval().application) || 0);
         showToast(`${t('uploadOk')} · ${t('isoApply')}: ${now}%`);
       } catch (e) {
-        showToast(t('uploadFail'));
+        const why = String(e && e.message);
+        showToast(why === 'unsupported'
+          ? pickMsg('صيغة غير مدعومة — استخدم PDF أو DOCX أو TXT أو CSV.', 'Unsupported format — use PDF, DOCX, TXT or CSV.', 'Format non pris en charge — PDF, DOCX, TXT ou CSV.')
+          : why === 'empty'
+            ? pickMsg('الملف صورة ممسوحة بلا نص يمكن قراءته. أرفق نسخة نصية منه.', 'The file is a scan without readable text. Upload a text version.', 'Le fichier est un scan sans texte lisible. Joignez une version texte.')
+            : why === 'noData'
+              ? pickMsg('قُرئ الملف، لكن لم أجد فيه أرقام أو أدلة جودة تُسجَّل.', 'The file was read, but it has no quality numbers or evidence to record.', 'Fichier lu, mais sans chiffres ni preuves qualité à enregistrer.')
+              : t('uploadFail'));
       } finally {
         uploadBtn.disabled = false;
         uploadBtn.textContent = label;

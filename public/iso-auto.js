@@ -139,10 +139,55 @@ window.UQISO = (function () {
     return out;
   };
 
+  /* A .docx is a zip: take word/document.xml and strip the tags. */
+  const readDocx = async (file) => {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i -= 1) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('docx');
+    const count = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    let target = null;
+    for (let i = 0; i < count; i += 1) {
+      const nameLen = dv.getUint16(p + 28, true);
+      const extraLen = dv.getUint16(p + 30, true);
+      const cmtLen = dv.getUint16(p + 32, true);
+      const lho = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nameLen));
+      if (name === 'word/document.xml') target = { lho };
+      p += 46 + nameLen + extraLen + cmtLen;
+    }
+    if (!target) throw new Error('docx');
+    const lnameLen = dv.getUint16(target.lho + 26, true);
+    const lextra = dv.getUint16(target.lho + 28, true);
+    const method = dv.getUint16(target.lho + 8, true);
+    const csize = dv.getUint32(target.lho + 18, true);
+    const dataOff = target.lho + 30 + lnameLen + lextra;
+    const raw = buf.subarray(dataOff, dataOff + csize);
+    let xml = '';
+    if (method === 0) xml = new TextDecoder().decode(raw);
+    else {
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      xml = await new Response(stream).text();
+    }
+    const withBreaks = xml
+      .replace(/<w:tab[^>]*\/>/g, '\t')
+      .replace(/<w:br[^>]*\/>/g, '\n')
+      .replace(/<\/w:p>/g, '\n')
+      .replace(/<[^>]+>/g, ' ');
+    const ta = document.createElement('textarea');
+    ta.innerHTML = withBreaks;
+    return ta.value;
+  };
+
   const read = async (file) => {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     let text = '';
-    if (['txt', 'md', 'csv', 'json', 'html', 'htm', 'xml', 'log'].includes(ext)) text = await file.text();
+    if (['txt', 'md', 'csv', 'json', 'html', 'htm', 'xml', 'log', 'rtf'].includes(ext)) text = await file.text();
+    else if (ext === 'docx') text = await readDocx(file);
     else if (ext === 'pdf') text = await readPdf(file);
     else throw new Error('unsupported');
     return String(text || '')
