@@ -265,15 +265,18 @@
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
     catch (e) { return fallback; }
   };
-  const writeJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } };
+  const writeJSON = (key, value) => {
+    if (UQ && UQ.isDbOnly && UQ.isDbOnly()) return true;
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  };
 
-  let users = UQ ? UQ.getUsers() : readJSON(USERS_KEY, []);
+  let users = [];
   if (!Array.isArray(users)) users = [];
-  let usage = readJSON(USAGE_KEY, {});
+  let usage = {};
   if (!usage || typeof usage !== 'object') usage = {};
-  let quality = readJSON(QUALITY_KEY, {});
+  let quality = {};
   if (!quality || typeof quality !== 'object') quality = {};
-  let adminLog = readJSON(ADMIN_LOG_KEY, []);
+  let adminLog = [];
   if (!Array.isArray(adminLog)) adminLog = [];
 
   const adminName = { value: 'admin' };
@@ -1183,6 +1186,7 @@
   $('#refreshBtn').addEventListener('click', () => { reloadLocal(); loadServer(); loadDbData(); toast(t('done')); });
 
   const reloadLocal = () => {
+    if (UQ && UQ.isDbOnly && UQ.isDbOnly()) { renderAll(); return; }
     users = UQ.getUsers();
     if (!Array.isArray(users)) users = [];
     usage = readJSON(USAGE_KEY, {});
@@ -1191,11 +1195,12 @@
     renderAll();
   };
 
-  /* accounts in MongoDB are the master list: cache them locally for this panel */
+  /* accounts in MongoDB are the master list */
   const syncDbUsers = async () => {
     if (!UQ || !UQ.dbUsers) return;
     const remote = await UQ.dbUsers();
     if (!remote || !remote.ok || !Array.isArray(remote.users) || !remote.users.length) return;
+    if (UQ.isDbOnly && UQ.isDbOnly()) { users = remote.users.slice(); renderAll(); return; }
     const merged = remote.users.slice();
     (UQ.getUsers() || []).forEach((local) => {
       if (!merged.some((r) => r.email === local.email)) merged.push(local);
@@ -1209,15 +1214,19 @@
   const loadDbData = async () => {
     const list = await adminApi('/api/admin/users');
     if (list && list.ok && Array.isArray(list.users)) {
-      /* Keep browser-only accounts visible so block, reset and delete reach them. */
-      const merged = list.users.slice();
-      const emails = new Set(merged.map((u) => String(u.email || '').toLowerCase()));
-      (UQ.getUsers() || []).forEach((local) => {
-        const mail = String(local && local.email || '').toLowerCase();
-        if (mail && !emails.has(mail)) { merged.push(local); emails.add(mail); }
-      });
-      users = merged;
-      saveUsers();
+      if (UQ && UQ.isDbOnly && UQ.isDbOnly()) {
+        users = list.users.slice();
+      } else {
+        /* Keep browser-only accounts visible so block, reset and delete reach them. */
+        const merged = list.users.slice();
+        const emails = new Set(merged.map((u) => String(u.email || '').toLowerCase()));
+        (UQ.getUsers() || []).forEach((local) => {
+          const mail = String(local && local.email || '').toLowerCase();
+          if (mail && !emails.has(mail)) { merged.push(local); emails.add(mail); }
+        });
+        users = merged;
+        saveUsers();
+      }
     }
     const stats = await adminApi('/api/admin/stats');
     if (stats && stats.ok) {
@@ -1262,6 +1271,18 @@
   applyI18n();
   showSection(location.hash.replace('#', '') || 'overview');
   (async () => {
+    if (UQ && UQ.loadDbOnly) await UQ.loadDbOnly();
+    const dbOnlyNow = !!(UQ && UQ.isDbOnly && UQ.isDbOnly());
+    if (!dbOnlyNow) {
+      users = UQ ? UQ.getUsers() : readJSON(USERS_KEY, []);
+      if (!Array.isArray(users)) users = [];
+      usage = readJSON(USAGE_KEY, {});
+      if (!usage || typeof usage !== 'object') usage = {};
+      quality = readJSON(QUALITY_KEY, {});
+      if (!quality || typeof quality !== 'object') quality = {};
+      adminLog = readJSON(ADMIN_LOG_KEY, []);
+      if (!Array.isArray(adminLog)) adminLog = [];
+    }
     try {
       const res = await fetch('/api/admin/me', { headers: { Accept: 'application/json' } });
       if (!res.ok) { showGate(); return; }

@@ -21,6 +21,9 @@ const MONGODB_URI = process.env.MONGODB_URI || '';
 let dbHandle = null;
 let dbState = MONGODB_URI ? 'connecting' : 'off';
 const dbCol = (name) => (dbHandle ? dbHandle.collection(name) : null);
+/* When the database is reachable the browser must use it alone. The
+   browser can read this flag before it decides to fall back to local data. */
+const dbReady = () => dbState === 'ready';
 
 const connectDb = async () => {
   if (!MONGODB_URI) {
@@ -301,9 +304,14 @@ const SYSTEM_PROMPT = (lang, role) => `أنت "مساعد UniQual AI"، مساع
 
 app.get('/health', (_req, res) => res.json({ ok: true, app: 'UniQual AI', ai: !!AI_KEY, db: dbState }));
 
+app.get('/api/config', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, dbOnly: dbReady(), db: dbState });
+});
+
 app.get('/api/db/status', (_req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ ok: true, state: dbState, name: dbHandle ? dbHandle.databaseName : null });
+  res.json({ ok: true, state: dbState, name: dbHandle ? dbHandle.databaseName : null, dbOnly: dbReady() });
 });
 
 /* ---- admin auth ---- */

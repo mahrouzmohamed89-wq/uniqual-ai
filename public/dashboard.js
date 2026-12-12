@@ -5,10 +5,12 @@
   'use strict';
 
   const UQ = window.UQAuth;
-  const session = UQ.getSession();
-  if (!session) { location.replace('auth.html?mode=login'); return; }
-
-  const LANG_KEY = 'uq-lang';
+  const boot = async () => {
+    if (UQ && UQ.loadDbOnly) await UQ.loadDbOnly();
+    const dbOnly = !!(UQ && UQ.isDbOnly && UQ.isDbOnly());
+    const session = UQ.getSession();
+    if (!session) { location.replace('auth.html?mode=login'); return; }
+    const LANG_KEY = 'uq-lang';
   const THEME_KEY = 'uq-theme';
   const USAGE_KEY = 'uq-usage';
   const FREE_LIMIT = 40;
@@ -25,11 +27,11 @@
   const L = (ar, en, fr) => ({ ar, en, fr });
   const t = (k) => (CHROME[lang] && CHROME[lang][k]) || (UI[lang] && UI[lang][k]) || k;
   const tr = (o) => (o ? o[lang] || o.en || o.ar : '');
-  const usageAll = (() => { try { return JSON.parse(readLS(USAGE_KEY) || '{}'); } catch (e) { return {}; } })();
+  const usageAll = dbOnly ? {} : (() => { try { return JSON.parse(readLS(USAGE_KEY) || '{}'); } catch (e) { return {}; } })();
   const u = usageAll[session.email] || { messages: 0, replies: 0, files: 0, chars: 0, days: {}, events: [] };
 
   const QUALITY_KEY = 'uq-quality';
-  const qualityAll = (() => { try { return JSON.parse(readLS(QUALITY_KEY) || '{}'); } catch (e) { return {}; } })();
+  const qualityAll = dbOnly ? {} : (() => { try { return JSON.parse(readLS(QUALITY_KEY) || '{}'); } catch (e) { return {}; } })();
   const Q = qualityAll[session.email] || { sat: [], kpis: [], actions: [], risks: [], reqs: [], advice: null };
   ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => { if (!Array.isArray(Q[k])) Q[k] = []; });
   if (Q.advice && !Array.isArray(Q.advice.recommendations)) Q.advice = null;
@@ -38,7 +40,7 @@
   const saveQuality = () => {
     if (window.UQISO) window.UQISO.sync(Q);
     qualityAll[session.email] = Q;
-    try { localStorage.setItem(QUALITY_KEY, JSON.stringify(qualityAll)); } catch (e) {}
+    if (!dbOnly) { try { localStorage.setItem(QUALITY_KEY, JSON.stringify(qualityAll)); } catch (e) {} }
     if (UQ && UQ.pushData) UQ.pushData('quality', session.email, Q);
   };
   const persistQuality = async () => {
@@ -54,10 +56,10 @@
     u.days = u.days || {};
     u.days[day] = (u.days[day] || 0) + 1;
     usageAll[session.email] = u;
-    try { localStorage.setItem(USAGE_KEY, JSON.stringify(usageAll)); } catch (e) {}
+    if (!dbOnly) { try { localStorage.setItem(USAGE_KEY, JSON.stringify(usageAll)); } catch (e) {} }
     if (UQ && UQ.pushData) UQ.pushData('usage', session.email, u);
   };
-  const userRecord = (UQ.getUsers() || []).find((x) => x.email === session.email) || {};
+  const userRecord = ((UQ.getUsers() || []).find((x) => x.email === session.email) || {});
   const currentPlanId = ['free', 'pro', 'enterprise'].includes(userRecord.plan) ? userRecord.plan : 'free';
   const planLabel = (id) => t(id === 'pro' ? 'planPro' : id === 'enterprise' ? 'planInst' : 'planFree');
   const roleMeta = UQ.roleByKey(session.role);
@@ -2010,14 +2012,16 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
   }
 
   const reloadQuality = () => {
-    let all = {};
-    try { all = JSON.parse(readLS(QUALITY_KEY) || '{}') || {}; } catch (e) { return; }
-    const fresh = all[session.email] || {};
-    ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => {
-      Q[k] = Array.isArray(fresh[k]) ? fresh[k] : [];
-    });
-    Q.advice = fresh.advice && Array.isArray(fresh.advice.recommendations) && fresh.advice.recommendations.length ? fresh.advice : null;
-    Q.compare = fresh.compare && Array.isArray(fresh.compare.criteria) && fresh.compare.criteria.length ? fresh.compare : null;
+    if (!dbOnly) {
+      let all = {};
+      try { all = JSON.parse(readLS(QUALITY_KEY) || '{}') || {}; } catch (e) { return; }
+      const fresh = all[session.email] || {};
+      ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => {
+        Q[k] = Array.isArray(fresh[k]) ? fresh[k] : [];
+      });
+      Q.advice = fresh.advice && Array.isArray(fresh.advice.recommendations) && fresh.advice.recommendations.length ? fresh.advice : null;
+      Q.compare = fresh.compare && Array.isArray(fresh.compare.criteria) && fresh.compare.criteria.length ? fresh.compare : null;
+    }
     renderQuality();
     renderAdvice();
     renderAnalytics();
@@ -2033,11 +2037,21 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     if (!UQ || !UQ.pullData) return;
     const remote = await UQ.pullData('quality', session.email);
     if (!remote || typeof remote !== 'object') return;
-    let all = {};
-    try { all = JSON.parse(readLS(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; }
-    all[session.email] = remote;
-    writeLS(QUALITY_KEY, JSON.stringify(all));
-    reloadQuality();
+    ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => { Q[k] = Array.isArray(remote[k]) ? remote[k] : []; });
+    Q.advice = remote.advice || null;
+    Q.compare = remote.compare || null;
+    Q.insight = remote.insight || null;
+    Q.files = remote.files || null;
+    const usage = await UQ.pullData('usage', session.email);
+    if (usage && typeof usage === 'object') {
+      u.messages = usage.messages || 0;
+      u.replies = usage.replies || 0;
+      u.files = usage.files || 0;
+      u.chars = usage.chars || 0;
+      u.days = usage.days && typeof usage.days === 'object' ? usage.days : {};
+      u.events = Array.isArray(usage.events) ? usage.events : [];
+    }
+    renderAll();
   };
   pullDbQuality();
 
@@ -2112,4 +2126,6 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
   }).catch(() => {});
 
   renderAll();
+  };
+  boot();
 })();

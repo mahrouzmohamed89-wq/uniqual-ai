@@ -1,11 +1,36 @@
 /* ==========================================================================
-   UniQual AI — Local account store
-   Shared between the dedicated auth page and (read-only) the site header.
-   Everything stays in localStorage: no network, no server.
+   UniQual AI — Account store
+   The server tells the browser whether MongoDB is the only store. When it
+   is, accounts and user data are not read from or written to localStorage.
    ========================================================================== */
 window.UQAuth = (function () {
   const USERS_KEY = 'uq-users';
   const SESSION_KEY = 'uq-session';
+  let dbOnly = false;
+  let dbOnlyPromise = null;
+  const loadDbOnly = () => {
+    if (!dbOnlyPromise) {
+      dbOnlyPromise = fetch('/api/config', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          dbOnly = !!(d && d.dbOnly);
+          if (dbOnly) clearDbData();
+          return dbOnly;
+        })
+        .catch(() => false);
+    }
+    return dbOnlyPromise;
+  };
+  const isDbOnly = () => dbOnly;
+  const usageCache = {};
+  const qualityCache = {};
+  const clearDbData = () => {
+    try { localStorage.removeItem('uq-users'); } catch (e) {}
+    try { localStorage.removeItem('uq-quality'); } catch (e) {}
+    try { localStorage.removeItem('uq-usage'); } catch (e) {}
+    try { localStorage.removeItem('uq-admin-log'); } catch (e) {}
+  };
+  if (typeof document !== 'undefined') loadDbOnly();
 
   /* Account types, with the extra profile fields each one needs. */
   const ROLES = [
@@ -173,8 +198,13 @@ window.UQAuth = (function () {
     dbUsers,
     pullData,
     pushData,
-    getUsers: () => read(USERS_KEY, []),
-    saveUsers: (users) => write(USERS_KEY, users),
+    loadDbOnly,
+    isDbOnly,
+    clearDbData,
+    _usageCache: usageCache,
+    _qualityCache: qualityCache,
+    getUsers: () => (dbOnly ? [] : read(USERS_KEY, [])),
+    saveUsers: (users) => (dbOnly ? true : write(USERS_KEY, users)),
     getSession: () => read(SESSION_KEY, null),
     setSession: (session) => write(SESSION_KEY, session),
     clearSession: () => remove(SESSION_KEY),

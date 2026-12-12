@@ -520,6 +520,7 @@
     try { return JSON.parse(localStorage.getItem('uq-session') || 'null'); }
     catch (e) { return null; }
   };
+  const isDbOnly = () => !!(window.UQAuth && window.UQAuth.isDbOnly && window.UQAuth.isDbOnly());
   const isLogged = () => !!readSession();
   const goAuth = () => { location.href = 'auth.html?mode=login'; };
   const readUsageAll = () => {
@@ -529,15 +530,21 @@
   const loadUsage = () => {
     const s = readSession();
     if (!s) return null;
+    if (isDbOnly()) return (window.UQAuth._usageCache && window.UQAuth._usageCache[s.email]) || { messages: 0, replies: 0, files: 0, chars: 0, days: {}, events: [], plan: 'free' };
     const all = readUsageAll();
     return all[s.email] || { messages: 0, replies: 0, files: 0, chars: 0, days: {}, events: [], plan: 'free' };
   };
   const saveUsage = (u) => {
     const s = readSession();
     if (!s) return;
-    const all = readUsageAll();
-    all[s.email] = u;
-    try { localStorage.setItem(USAGE_KEY, JSON.stringify(all)); } catch (e) {}
+    if (isDbOnly()) {
+      window.UQAuth._usageCache = window.UQAuth._usageCache || {};
+      window.UQAuth._usageCache[s.email] = u;
+    } else {
+      const all = readUsageAll();
+      all[s.email] = u;
+      try { localStorage.setItem(USAGE_KEY, JSON.stringify(all)); } catch (e) {}
+    }
     if (window.UQAuth && window.UQAuth.pushData) window.UQAuth.pushData('usage', s.email, u);
   };
   const todayKey = () => {
@@ -779,6 +786,10 @@
       const payload = await res.json().catch(() => null);
       const remote = payload && payload.value;
       if (!remote || typeof remote !== 'object') return;
+      if (isDbOnly()) {
+        window.UQAuth._qualityCache = remote;
+        return;
+      }
       let all = {};
       try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; }
       all[email] = remote;
@@ -816,9 +827,7 @@
   const mergeQuality = async (data, fileName) => {
     const s = readSession();
     if (!s || !s.email || !data) return { filled: 0, records: 0, advice: null };
-    let all = {};
-    try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; }
-    const Q = all[s.email] || {};
+    const Q = isDbOnly() ? (window.UQAuth._qualityCache || {}) : (() => { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } return all[s.email] || {}; })();
     ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => { if (!Array.isArray(Q[k])) Q[k] = []; });
 
     let n = 0;
@@ -938,8 +947,8 @@
     Q.actions = Q.actions.slice(0, 20);
     Q.risks = Q.risks.slice(0, 20);
     Q.reqs = Q.reqs.slice(0, 50);
-    all[s.email] = Q;
-    try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {}
+    if (isDbOnly()) window.UQAuth._qualityCache = Q;
+    else { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } all[s.email] = Q; try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {} }
     const saved = await pushRemoteQuality(s.email, Q);
     trackUsage('quality', source || 'file');
     return { filled: n, records, advice, saved };
