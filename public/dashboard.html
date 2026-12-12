@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=26" />
-<link rel="stylesheet" href="dashboard.css?v=37" />
+<link rel="stylesheet" href="dashboard.css?v=39" />
 </head>
 <body class="dash-page">
 
@@ -87,6 +87,14 @@
         <h1 id="dashGreeting">لوحة التحكم</h1>
       </div>
       <div class="dash-actions">
+        <label class="dash-search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="dashSearch" type="search" placeholder="ابحث…" aria-label="بحث" />
+        </label>
+        <button class="dash-bell" id="dashBell" type="button" aria-label="التنبيهات">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 3.2.8 4.6 1.5 5.5H5c.7-.9 1.5-2.3 1.5-5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 19a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <i id="bellCount" hidden>0</i>
+        </button>
         <a class="btn btn-ghost btn-sm dash-site-link" href="index.html">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H5m5-6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span data-i18n="site">الموقع</span>
@@ -182,6 +190,25 @@
         </div>
 
         <div class="qual-scores" id="qualScores"></div>
+
+        <div class="qual-summary">
+          <div class="qo-card" id="qualOverview"></div>
+          <div class="qo-card qo-alert-card" id="qualAlerts"></div>
+        </div>
+
+        <div class="ai-insight" id="aiInsightCard">
+          <div class="ai-insight-head">
+            <span class="ai-insight-orb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l1.8 4.7 4.7 1.8-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.8L12 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="ai-insight-titles">
+              <span class="mono dc-kicker">UNIQUAL AI · INSIGHT</span>
+              <h4 id="aiInsightTitle">قراءة ذكية لحالة الجودة</h4>
+            </div>
+            <button class="btn btn-ghost btn-sm ai-insight-btn" id="aiInsightBtn" type="button">تحديث التحليل</button>
+          </div>
+          <div class="ai-insight-body" id="aiInsightBody"></div>
+        </div>
 
         <div class="qual-kpis" id="qualKpis"></div>
 
@@ -414,6 +441,6 @@
 
 <script src="auth-store.js?v=22"></script>
 <script src="iso-auto.js?v=1"></script>
-<script src="dashboard.js?v=40"></script>
+<script src="dashboard.js?v=47"></script>
 </body>
 </html>

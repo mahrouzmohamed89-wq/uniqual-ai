@@ -507,7 +507,7 @@
 
   let attachedFiles = []; // [{ name, text, chars }]
   const MAX_FILES = 5;
-  const MAX_TOTAL_CHARS = 42000;
+  const MAX_TOTAL_CHARS = 16000;
   let busy = false;
   const chatHistory = [];
   let aiEnabled = null;
@@ -807,6 +807,8 @@
     let n = 0;
     let records = 0;
     const source = String(fileName || '').slice(0, 90);
+    /* A batch answer names the file of each record; single answers use the source. */
+    const srcOf = (item) => String((item && item.file) || source).slice(0, 90);
 
     if (data.satisfaction && data.satisfaction.rating) {
       Q.sat.unshift({
@@ -831,9 +833,9 @@
       if (found) {
         found.value = value;
         if (target > 0) found.target = target;
-        found.src = source;
+        found.src = srcOf(item);
       } else {
-        Q.kpis.push({ id: qualityId(), name, value, target: target > 0 ? target : 100, src: source });
+        Q.kpis.push({ id: qualityId(), name, value, target: target > 0 ? target : 100, src: srcOf(item) });
       }
       n += 1;
       records += 1;
@@ -845,8 +847,8 @@
       const status = ['open', 'progress', 'closed'].includes(item && item.status) ? item.status : 'open';
       const key = qualityKey(title);
       const found = Q.actions.find((x) => qualityKey(x.title) === key);
-      if (found) { found.status = status; found.src = source; }
-      else Q.actions.push({ id: qualityId(), title, status, src: source });
+      if (found) { found.status = status; found.src = srcOf(item); }
+      else Q.actions.push({ id: qualityId(), title, status, src: srcOf(item) });
       n += 1;
       records += 1;
     });
@@ -858,8 +860,8 @@
       const impact = Number(item && item.impact) || 1;
       const key = qualityKey(title);
       const found = Q.risks.find((x) => qualityKey(x.title) === key);
-      if (found) { found.prob = prob; found.impact = impact; found.src = source; }
-      else Q.risks.push({ id: qualityId(), title, prob, impact, src: source });
+      if (found) { found.prob = prob; found.impact = impact; found.src = srcOf(item); }
+      else Q.risks.push({ id: qualityId(), title, prob, impact, src: srcOf(item) });
       n += 1;
       records += 1;
     });
@@ -871,9 +873,9 @@
       const found = Q.reqs.find((x) => qualityKey(x.name) === key);
       if (found) {
         if (item.evidence) found.evidence = true;
-        found.src = source;
+        found.src = srcOf(item);
       } else {
-        Q.reqs.push({ id: qualityId(), name, evidence: !!item.evidence, src: source });
+        Q.reqs.push({ id: qualityId(), name, evidence: !!item.evidence, src: srcOf(item) });
       }
       n += 1;
       records += 1;
@@ -926,40 +928,95 @@
     return { filled: n, records, advice };
   };
 
-  const analyzeFile = async (file) => {
-    if (!file || !file.text) return { filled: 0, records: 0, advice: null };
+  const analyzeFile = async (file, attempt = 0) => {
+    if (!file || !file.text) return { filled: 0, records: 0, advice: null, failed: 1 };
     const sess = readSession();
     await syncRemoteQuality(sess && sess.email);
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 60000);
+      const timer = setTimeout(() => controller.abort(), 200000);
       const res = await fetch('/api/ai-extract', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: file.text.slice(0, 12000), name: file.name, lang }),
+        body: JSON.stringify({ text: file.text.slice(0, 8000), name: file.name, lang }),
         signal: controller.signal,
       });
       clearTimeout(timer);
-      if (!res.ok) return { filled: 0, records: 0, advice: null };
+      /* The service can be busy while several files run: retry once. */
+      if (!res.ok && (res.status === 429 || res.status >= 500) && attempt < 1) {
+        await sleep(1200);
+        return analyzeFile(file, attempt + 1);
+      }
+      if (!res.ok) return { filled: 0, records: 0, advice: null, failed: 1 };
       const payload = await res.json();
       return mergeQuality(payload && payload.data, file.name);
     } catch (e) {
-      return { filled: 0, records: 0, advice: null };
+      if (attempt < 1) {
+        await sleep(1200);
+        return analyzeFile(file, attempt + 1);
+      }
+      return { filled: 0, records: 0, advice: null, failed: 1 };
     }
   };
 
-  /* Several files: merge each one, keep the newest advice and the total records. */
+  /* Several files at once: one AI call covers them all, so the free-tier token
+     budget is respected and the answer comes in a few seconds. If that call
+     fails, the files are read one by one as a fallback. */
+  const MAX_BATCH_CHARS = 10000;
   const analyzeFiles = async (files) => {
+    const list = (files || []).filter((f) => f && f.text);
+    if (!list.length) return { filled: 0, records: 0, advice: null, failed: (files || []).length || 1 };
+
+    const perFile = Math.max(1500, Math.floor(MAX_BATCH_CHARS / list.length) - 80);
+    let payload = null;
+    for (let attempt = 0; attempt < 2 && !payload; attempt += 1) {
+      try {
+        const res = await fetch('/api/ai-extract-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lang,
+            files: list.map((f) => ({ name: f.name, text: f.text.slice(0, perFile) })),
+          }),
+        });
+        if (res.ok) {
+          payload = await res.json().catch(() => null);
+          break;
+        }
+        if (res.status === 429) { await sleep(5000); continue; }
+        if (res.status < 500) break;
+      } catch (e) { /* network: retry below */ }
+      await sleep(2000);
+    }
+
+    if (payload && payload.data) {
+      const sess = readSession();
+      await syncRemoteQuality(sess && sess.email);
+      const merged = mergeQuality(payload.data, list.map((f) => f.name).join(' · '));
+      return {
+        filled: merged.filled || 0,
+        records: merged.records || 0,
+        advice: merged.advice || null,
+        failed: 0,
+      };
+    }
+
     let records = 0;
     let filled = 0;
     let advice = null;
-    for (const f of files) {
-      const r = await analyzeFile(f);
-      records += r.records || 0;
-      filled += r.filled || 0;
-      if (r.advice) advice = r.advice;
-    }
-    return { filled, records, advice };
+    let failed = 0;
+    const queue = list.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const r = await analyzeFile(queue.shift());
+        records += r.records || 0;
+        filled += r.filled || 0;
+        if (r.advice) advice = r.advice;
+        if (r.failed) failed += 1;
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    return { filled, records, advice, failed };
   };
 
   /* ---- ISO 19011 advice shown in the chat after a file is read ---- */
@@ -1215,14 +1272,20 @@
       renderAttachList();
       chatFile.value = '';
 
+      /* Every file keeps a fair share of the budget, so no file is dropped. */
+      const perFile = files.length ? Math.max(2500, Math.floor(MAX_TOTAL_CHARS / files.length) - 120) : MAX_TOTAL_CHARS;
+      const filesBlock = files.map((f, i) => `### ملف ${i + 1}/${files.length}: ${f.name}\n${f.text.slice(0, perFile)}`).join('\n\n');
       const withFile = files.length
-        ? `${question}\n\n[ملفات مرفقة]\n${files.map((f) => `### ${f.name}\n${f.text}`).join('\n\n')}`.slice(0, MAX_TOTAL_CHARS)
+        ? `${question}\n\n[ملفات مرفقة] عدد: ${files.length}\n${filesBlock}\n\n(حلّل كل ملف باسمه، ثم قارن بينها.)`.slice(0, MAX_TOTAL_CHARS)
         : question;
       chatHistory.push({ role: 'user', content: withFile });
       if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
 
       trackUsage('message', question);
 
+      if (files.length > 1) {
+        showToast(fileMsg(`جارٍ تحليل ${files.length} ملفات…`, `Analysing ${files.length} files…`, `Analyse de ${files.length} fichiers…`));
+      }
       const fileTask = files.length ? analyzeFiles(files) : null;
       const typing = addTyping();
       const ai = await askAI(question);
@@ -1261,6 +1324,12 @@
               `The file has no quality numbers to record, but I added ${recs} ISO 19011 recommendation(s)${after !== null ? ` — application score is now ${after}%` : ''}.`,
               `Le fichier n’a pas de chiffres qualité, mais j’ai ajouté ${recs} recommandation(s) ISO 19011${after !== null ? ` — score d’application : ${after} %` : ''}.`)
             : fileMsg('قُرئ الملف، لكنه لا يحتوي بيانات جودة تُضاف إلى اللوحة.', 'The file is read, but it has no quality data to add to the dashboard.', 'Le fichier est lu, mais il n’a pas de données qualité à ajouter.');
+        if (result.failed) {
+          line.textContent += fileMsg(
+            ` تعذّر تحليل ${result.failed} ملف بعد إعادة المحاولة — أعد إرساله.`,
+            ` ${result.failed} file(s) could not be analysed after a retry — send them again.`,
+            ` ${result.failed} fichier(s) n’ont pas pu être analysés après une nouvelle tentative — renvoyez-les.`);
+        }
         body.appendChild(line);
         inner.append(avatar, body);
         note.appendChild(inner);

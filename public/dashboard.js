@@ -23,7 +23,7 @@
   document.documentElement.dataset.theme = readLS(THEME_KEY) === 'light' ? 'light' : 'dark';
 
   const L = (ar, en, fr) => ({ ar, en, fr });
-  const t = (k) => (CHROME[lang] && CHROME[lang][k]) || k;
+  const t = (k) => (CHROME[lang] && CHROME[lang][k]) || (UI[lang] && UI[lang][k]) || k;
   const tr = (o) => (o ? o[lang] || o.en || o.ar : '');
   const usageAll = (() => { try { return JSON.parse(readLS(USAGE_KEY) || '{}'); } catch (e) { return {}; } })();
   const u = usageAll[session.email] || { messages: 0, replies: 0, files: 0, chars: 0, days: {}, events: [] };
@@ -372,6 +372,37 @@
     </svg>`;
   };
 
+  /* ---- professional overview strings ---- */
+  const UI = {
+    ar: {
+      searchPh: 'ابحث في الأدلة والمؤشرات…', alertsTitle: 'التنبيهات',
+      gpObjectives: 'أهداف ونطاق التدقيق', gpAudit: 'تنفيذ التدقيق', gpReport: 'التقرير والمتابعة', gpInsight: 'الرضا والمؤشرات',
+      gEvidenceSub: 'الأدلة المتوفرة', gOverall: 'مؤشرات عامة', gAvg: 'متوسط التغطية',
+      gExpected: 'إجمالي الأدلة المتوقعة', gAvailable: 'الأدلة المتوفرة', gMissing: 'الأدلة الناقصة',
+      alertMissing: 'أضف دليلًا لـ {n} متطلبًا ناقصًا.', alertCriteria: '{name} عند {n}% — طبّق خطوات الرفع.',
+      alertActions: '{n} إجراء تصحيحي مفتوح يحتاج متابعة.', alertRisk: 'خطر مرتفع ({n}/25) يحتاج خطة معالجة.',
+      alertNone: 'لا تنبيهات — بياناتك محدّثة.', gApplied: 'مطبق', gNeeded: 'ينقص دليل',
+    },
+    en: {
+      searchPh: 'Search evidence and indicators…', alertsTitle: 'Alerts',
+      gpObjectives: 'Audit objectives & scope', gpAudit: 'Audit execution', gpReport: 'Report & follow-up', gpInsight: 'Satisfaction & indicators',
+      gEvidenceSub: 'Evidence available', gOverall: 'Overall indicators', gAvg: 'Average coverage',
+      gExpected: 'Expected evidence', gAvailable: 'Evidence available', gMissing: 'Missing evidence',
+      alertMissing: 'Add evidence for {n} missing requirement(s).', alertCriteria: '{name} at {n}% — apply the steps to raise it.',
+      alertActions: '{n} open corrective action(s) need follow-up.', alertRisk: 'High risk ({n}/25) needs a treatment plan.',
+      alertNone: 'No alerts — your data is up to date.', gApplied: 'Applied', gNeeded: 'Evidence missing',
+    },
+    fr: {
+      searchPh: 'Rechercher preuves et indicateurs…', alertsTitle: 'Alertes',
+      gpObjectives: 'Objectifs et périmètre d’audit', gpAudit: 'Réalisation de l’audit', gpReport: 'Rapport et suivi', gpInsight: 'Satisfaction et indicateurs',
+      gEvidenceSub: 'Preuves disponibles', gOverall: 'Indicateurs généraux', gAvg: 'Couverture moyenne',
+      gExpected: 'Preuves attendues', gAvailable: 'Preuves disponibles', gMissing: 'Preuves manquantes',
+      alertMissing: 'Ajoutez une preuve pour {n} exigence(s) manquante(s).', alertCriteria: '{name} à {n} % — appliquez les étapes.',
+      alertActions: '{n} action(s) corrective(s) ouverte(s) à suivre.', alertRisk: 'Risque élevé ({n}/25) : plan de traitement requis.',
+      alertNone: 'Aucune alerte — vos données sont à jour.', gApplied: 'Appliqué', gNeeded: 'Preuve manquante',
+    },
+  };
+
   /* ---------------- render ---------------- */
   const renderIdentity = () => {
     const name = session.name || session.email || '';
@@ -385,6 +416,8 @@
     $('#sideInitials').textContent = initials(name);
     $('#planBadge').textContent = planLabel(currentPlanId);
     $('#currentPlanPill').textContent = planLabel(currentPlanId);
+    const search = $('#dashSearch');
+    if (search) search.placeholder = t('searchPh');
     $('#messagesBadge').textContent = u.messages || 0;
     $('#usedMsgs').textContent = u.messages || 0;
     $('#freeLimit').textContent = FREE_LIMIT;
@@ -655,6 +688,8 @@
     const reqList = $('#reqList');
     reqList.textContent = '';
     if (!Q.reqs.length) reqList.appendChild(emptyItem(t('noReq')));
+    if (typeof renderScores === 'function') renderScores();
+    if (typeof renderSummary === 'function') renderSummary();
     Q.reqs.forEach((item) => {
       const li = mkEl('li', 'qc-item');
       const main = mkEl('div', 'qc-item-main qc-req');
@@ -668,7 +703,8 @@
       if (item.auto) { const autoTag = mkEl('span', 'qc-src', t('autoTag')); main.appendChild(autoTag); }
       const reqTag = aiTag(item);
       if (reqTag) main.appendChild(reqTag);
-      li.append(main, delBtn('reqs', item.id));
+      const pill = mkEl('span', 'qc-pill ' + (item.evidence ? 'ok' : 'miss'), t(item.evidence ? 'gApplied' : 'gNeeded'));
+      li.append(main, pill, delBtn('reqs', item.id));
       reqList.appendChild(li);
     });
   };
@@ -764,32 +800,242 @@
   const levelScore = { strong: 100, partial: 60, missing: 0 };
   const scoreColor = (v) => (v >= 70 ? '#2ee6c5' : v >= 40 ? '#f0b429' : '#f26d6d');
 
-  /* Compact score cards above the charts: every percentage at a glance. */
+  /* Professional score cards: one card per ISO 19011 family. */
+  const SCORE_GROUPS = [
+    { key: 'gpObjectives', icon: 'target', reqs: ['rqObjectives', 'rqProgramme'] },
+    { key: 'gpAudit', icon: 'record', reqs: ['rqEvidence', 'rqFindings', 'rqCompetence'] },
+    { key: 'gpReport', icon: 'chart', reqs: ['rqReport', 'rqFollowup'] },
+    { key: 'gpInsight', icon: 'people', reqs: ['rqSatisfaction', 'rqKpi', 'rqRisk'] },
+  ];
+  const GROUP_ICONS = {
+    target: '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/>',
+    record: '<rect x="5" y="3.5" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    chart: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    people: '<circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19c.7-3 3-4.6 5.5-4.6s4.8 1.6 5.5 4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="8.5" r="2.4" stroke="currentColor" stroke-width="1.4"/><path d="M15.5 14.2c2.2.2 3.8 1.7 4.4 4.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  };
+  const groupStats = () => {
+    const ev = {};
+    Q.reqs.forEach((r) => { if (r && r.key) ev[r.key] = !!r.evidence; });
+    return SCORE_GROUPS.map((g) => {
+      const done = g.reqs.filter((k) => ev[k]).length;
+      return { key: g.key, icon: g.icon, done, total: g.reqs.length, pct: Math.round((done / g.reqs.length) * 100) };
+    });
+  };
+
   const renderScores = () => {
     const box = $('#qualScores');
     if (!box) return;
     box.textContent = '';
-    const ev = autoEval();
-    const idx = window.UQISO ? window.UQISO.indices(Q) : { coverage: 0, satScore: 0, closure: 0 };
-    const items = [
-      [t('isoApply'), Math.round(Number(ev.application) || 0)],
-      [t('kCoverage'), Math.round(Number(idx.coverage) || 0)],
-      [t('kSat'), Math.round(Number(idx.satScore) || 0)],
-      [t('isoC7'), Math.round(Number(idx.closure) || 0)],
-    ];
-    items.forEach(([label, v]) => {
-      const card = mkEl('div', 'score-card');
-      const top = mkEl('div', 'score-top');
-      top.append(mkEl('span', 'score-label', label), mkEl('span', 'score-val', v + '%'));
+    groupStats().forEach((g) => {
+      const card = mkEl('article', 'score-card');
+      const head = mkEl('div', 'score-head');
+      const ico = mkEl('span', 'score-ico');
+      ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${GROUP_ICONS[g.icon] || ''}</svg>`;
+      head.append(ico, mkEl('span', 'score-label', t(g.key)));
+      const line = mkEl('div', 'score-line');
+      line.append(mkEl('strong', 'score-val', g.pct + '%'), mkEl('span', 'score-frac', `${g.done}/${g.total}`));
       const track = mkEl('div', 'score-track');
       const fill = mkEl('i', '');
-      fill.style.width = Math.max(2, v) + '%';
-      fill.style.background = scoreColor(v);
+      fill.style.width = Math.max(2, g.pct) + '%';
+      fill.style.background = scoreColor(g.pct);
       track.appendChild(fill);
-      card.append(top, track);
+      card.append(head, line, mkEl('span', 'score-sub', t('gEvidenceSub')), track);
       box.appendChild(card);
     });
   };
+
+  /* Overall indicators (donut + counts) and the alert list. */
+  const renderSummary = () => {
+    const over = $('#qualOverview');
+    const alertsBox = $('#qualAlerts');
+    if (!over || !alertsBox) return;
+    const groups = groupStats();
+    const total = groups.reduce((n, g) => n + g.total, 0);
+    const done = groups.reduce((n, g) => n + g.done, 0);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    over.textContent = '';
+    const head = mkEl('div', 'qo-head');
+    head.append(mkEl('h4', '', t('gOverall')), mkEl('span', 'dc-pill', pct + '%'));
+    const body = mkEl('div', 'qo-overview');
+    const donut = mkEl('div', 'qo-donut');
+    donut.style.setProperty('--p', String(pct));
+    const inner = mkEl('div', '');
+    inner.append(mkEl('span', '', pct + '%'), mkEl('small', '', t('gAvg')));
+    donut.appendChild(inner);
+    const counts = mkEl('ul', 'qo-counts');
+    [['', total, t('gExpected')], ['c-ok', done, t('gAvailable')], ['c-miss', Math.max(0, total - done), t('gMissing')]].forEach(([cls, v, label]) => {
+      const li = mkEl('li', cls);
+      li.append(mkEl('strong', '', String(v)), mkEl('span', '', label));
+      counts.appendChild(li);
+    });
+    body.append(donut, counts);
+    over.append(head, body);
+
+    const missing = Math.max(0, total - done);
+    const weak = (autoEval().criteria || []).filter((c) => Number(c.score) < 80).sort((a, b) => a.score - b.score)[0];
+    const list = [];
+    if (missing) list.push(['', t('alertMissing').replace('{n}', String(missing))]);
+    if (weak) list.push(['high', t('alertCriteria').replace('{name}', t(weak.key)).replace('{n}', String(Math.round(Number(weak.score) || 0)))]);
+    if (openActions()) list.push(['', t('alertActions').replace('{n}', String(openActions()))]);
+    if (topRisk() >= 15) list.push(['high', t('alertRisk').replace('{n}', String(topRisk()))]);
+
+    alertsBox.textContent = '';
+    const head2 = mkEl('div', 'qo-head');
+    head2.append(mkEl('h4', '', t('alertsTitle')), mkEl('span', 'dc-pill', String(list.length)));
+    const ul = mkEl('ul', 'qo-alerts');
+    if (!list.length) ul.appendChild(mkEl('li', 'qo-alert ok', t('alertNone')));
+    else list.slice(0, 4).forEach(([cls, text]) => ul.appendChild(mkEl('li', ('qo-alert ' + cls).trim(), text)));
+    alertsBox.append(head2, ul);
+
+    const bell = $('#bellCount');
+    if (bell) { bell.hidden = !list.length; bell.textContent = String(list.length); }
+    const bellBtn = $('#dashBell');
+    if (bellBtn) bellBtn.setAttribute('aria-label', t('alertsTitle'));
+  };
+
+  /* ---------------- moving cards + touch feedback ---------------- */
+  const bindTouch = () => {
+    $$('.score-card, .qo-card, .ai-insight').forEach((card) => {
+      if (card.dataset.touch === '1') return;
+      card.dataset.touch = '1';
+      card.addEventListener('pointerdown', () => card.classList.add('is-press'), { passive: true });
+      const off = () => card.classList.remove('is-press');
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => card.addEventListener(ev, off, { passive: true }));
+    });
+  };
+
+  /* ---------------- AI brief: a professional read of the numbers ---------------- */
+  const INSIGHT_UI = {
+    ar: {
+      title: 'قراءة ذكية لحالة الجودة', refresh: 'تحديث التحليل', loading: 'يحلّل أرقامك الآن…',
+      empty: 'أضف بيانات جودة أو أرفق ملفًا في المحادثة، ثم اطلب التحليل ليقرأ ذكاء UniQual أرقامك الحقيقية.',
+      risk: 'أكبر خطر', next: 'الخطوة التالية', fail: 'تعذّر توليد التحليل الآن. أعد المحاولة.',
+      quota: 'تم استهلاك حصة الذكاء الاصطناعي لهذا اليوم. يعود التحليل تلقائيًا بعد تجديد الحصة.',
+      at: 'توليد ذكاء اصطناعي',
+    },
+    en: {
+      title: 'AI read of your quality state', refresh: 'Refresh analysis', loading: 'Reading your numbers…',
+      empty: 'Add quality records or attach a file in the chat, then run the analysis to read your real numbers.',
+      risk: 'Top risk', next: 'Next step', fail: 'The analysis could not be generated now. Try again.',
+      quota: 'Today’s AI quota is used up. The analysis returns when the quota resets.',
+      at: 'AI generated',
+    },
+    fr: {
+      title: 'Lecture IA de votre état qualité', refresh: 'Actualiser l’analyse', loading: 'Lecture de vos chiffres…',
+      empty: 'Ajoutez des données qualité ou joignez un fichier dans le chat, puis lancez l’analyse.',
+      risk: 'Risque principal', next: 'Prochaine étape', fail: 'L’analyse n’a pas pu être générée. Réessayez.',
+      quota: 'Le quota IA du jour est épuisé. L’analyse revient au renouvellement.',
+      at: 'Généré par IA',
+    },
+  };
+  const ti = (k) => (INSIGHT_UI[lang] && INSIGHT_UI[lang][k]) || INSIGHT_UI.ar[k] || k;
+  const insightBusy = { v: false };
+  const qualitySnap = () => ({
+    sat: Q.sat, kpis: Q.kpis, actions: Q.actions, risks: Q.risks, reqs: Q.reqs,
+    advice: Q.advice ? { criteria: Q.advice.criteria } : null,
+  });
+  const hasQuality = () => ['sat', 'kpis', 'actions', 'risks', 'reqs'].some((k) => Array.isArray(Q[k]) && Q[k].length);
+
+  const renderInsight = () => {
+    const box = $('#aiInsightBody');
+    if (!box) return;
+    const titleEl = $('#aiInsightTitle');
+    if (titleEl) titleEl.textContent = ti('title');
+    const btn = $('#aiInsightBtn');
+    if (btn && !insightBusy.v) btn.textContent = ti('refresh');
+    box.textContent = '';
+    const ins = Q.insight && Array.isArray(Q.insight.points) && Q.insight.points.length
+      && Q.insight.lang === lang ? Q.insight : null;
+    if (!ins) {
+      box.appendChild(mkEl('p', 'ai-insight-empty', ti('empty')));
+      return;
+    }
+    if (ins.headline) box.appendChild(mkEl('p', 'ai-insight-head-line', ins.headline));
+    const ul = mkEl('ul', 'ai-insight-points');
+    ins.points.forEach((p) => {
+      const li = mkEl('li', 'ai-insight-point');
+      li.append(mkEl('strong', '', p.title), mkEl('span', '', p.text));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    const foot = mkEl('div', 'ai-insight-foot');
+    if (ins.risk) {
+      const tag = mkEl('p', 'ai-insight-tag');
+      tag.append(mkEl('b', '', ti('risk') + ': '), document.createTextNode(ins.risk));
+      foot.appendChild(tag);
+    }
+    if (ins.next) {
+      const tag = mkEl('p', 'ai-insight-tag next');
+      tag.append(mkEl('b', '', ti('next') + ': '), document.createTextNode(ins.next));
+      foot.appendChild(tag);
+    }
+    if (foot.childNodes.length) box.appendChild(foot);
+    if (ins.generatedAt) {
+      const when = new Date(ins.generatedAt);
+      const date = when.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB');
+      box.appendChild(mkEl('p', 'ai-insight-at', `${ti('at')} · ${date}`));
+    }
+    bindTouch();
+  };
+
+  const askInsight = async (force) => {
+    const box = $('#aiInsightBody');
+    const btn = $('#aiInsightBtn');
+    if (insightBusy.v) return;
+    if (!hasQuality()) {
+      if (force) showToast(ti('empty'));
+      return;
+    }
+    insightBusy.v = true;
+    if (btn) { btn.disabled = true; btn.textContent = ti('loading'); }
+    if (box) {
+      box.textContent = '';
+      const line = mkEl('p', 'ai-insight-empty');
+      const dots = mkEl('span', 'ai-insight-loading');
+      dots.append(mkEl('i', ''), mkEl('i', ''), mkEl('i', ''));
+      line.append(dots, document.createTextNode(' ' + ti('loading')));
+      box.appendChild(line);
+    }
+    try {
+      let json = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const res = await fetch('/api/ai-insight', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang, quality: qualitySnap() }),
+        });
+        const body = await res.json().catch(() => null);
+        if (res.ok && body && body.data) { json = body; break; }
+        if (body && body.error === 'ai_quota') throw new Error('quota');
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (!json || !json.data) throw new Error('bad');
+      Q.insight = Object.assign({}, json.data, { lang });
+      saveQuality();
+      renderInsight();
+    } catch (e) {
+      /* Keep the last good brief; warn only when there is nothing to show. */
+      const why = e && e.message === 'quota' ? ti('quota') : ti('fail');
+      if (Q.insight) { renderInsight(); showToast(why); }
+      else if (box) { box.textContent = ''; box.appendChild(mkEl('p', 'ai-insight-empty', why)); }
+    } finally {
+      insightBusy.v = false;
+      if (btn) { btn.disabled = false; btn.textContent = ti('refresh'); }
+    }
+  };
+
+  /* The brief refreshes itself when the numbers change, at most every 12 hours. */
+  const maybeInsight = () => {
+    if (!hasQuality()) return renderInsight();
+    if (Q.insight && Q.insight.lang !== lang) Q.insight = null;
+    const at = Q.insight && Q.insight.generatedAt ? new Date(Q.insight.generatedAt).getTime() : 0;
+    if (at && Date.now() - at < 12 * 60 * 60 * 1000) return renderInsight();
+    askInsight(false);
+  };
+
+  const insightBtnEl = $('#aiInsightBtn');
+  if (insightBtnEl) insightBtnEl.addEventListener('click', () => askInsight(true));
 
   const drawGauge = () => {
     const box = $('#qaGauge');
@@ -1052,6 +1298,8 @@
     renderAdvice();
     renderAnalytics();
     renderCompare();
+    maybeInsight();
+    bindTouch();
   };
 
   /* ---------------- AI ---------------- */
@@ -1234,24 +1482,315 @@
   const compareBtn = $('#compareBtn');
   if (compareBtn) compareBtn.addEventListener('click', askCompare);
 
+  /* ---------------- professional report: printable A4 document (PDF) ---------------- */
+  const REPORT_UI = {
+    ar: {
+      kicker: 'UNIQUAL AI · QUALITY REPORT', title: 'تقرير الجودة والتطبيق',
+      sub: 'ISO 21001:2025 · ISO 19011 · تقرير مولّد من بيانات الحساب',
+      account: 'بيانات الحساب', org: 'المؤسسة', role: 'نوع الحساب', created: 'تاريخ الإصدار', period: 'الفترة',
+      summary: 'الملخص التنفيذي', coverage: 'تغطية الأدلة', satisfaction: 'رضا المستفيدين',
+      openActions: 'إجراءات غير مغلقة', isoApply: 'تطبيق ISO 19011',
+      insight: 'القراءة الذكية', risk: 'أكبر خطر', next: 'الخطوة التالية',
+      criteria: 'تقييم معايير التدقيق', criterion: 'المعيار', level: 'المستوى', note: 'الملاحظة',
+      kpis: 'مؤشرات الأداء مقابل الأهداف', kpi: 'المؤشر', value: 'القيمة', target: 'الهدف', ach: 'الإنجاز', state: 'الحالة',
+      onTarget: 'ضمن الهدف', below: 'دون الهدف', above: 'فوق الهدف',
+      actionsT: 'عدم المطابقة والإجراءات التصحيحية', ref: 'الرقم', action: 'الإجراء', status: 'الحالة',
+      risksT: 'سجل المخاطر والفرص', riskT: 'الخطر', prob: 'الاحتمال', impact: 'الأثر', score: 'الدرجة', band: 'التقييم',
+      reqsT: 'المتطلبات والأدلة', req: 'المتطلب', evidence: 'الدليل موجود', noEvidence: 'ينقص دليل',
+      recsT: 'أولويات التحسين', why: 'السبب', prio: 'الأولوية',
+      usage: 'استخدام المنصة', msgs: 'رسائل', files: 'ملفات', days: 'أيام نشاط',
+      foot: 'تقرير مولّد تلقائيًا من بيانات هذا الحساب في UniQual AI. الأرقام مأخوذة من السجلات المحفوظة فقط، والتحليل الذكي قابل للمراجعة البشرية قبل الاعتماد.',
+      page: 'صفحة', of: 'من', empty: 'لا بيانات مسجّلة في هذا القسم.',
+      print: 'طباعة / حفظ PDF', close: 'إغلاق', hint: 'اختر «حفظ ك PDF» في نافذة الطباعة للحصول على الملف.',
+    },
+    en: {
+      kicker: 'UNIQUAL AI · QUALITY REPORT', title: 'Quality and Compliance Report',
+      sub: 'ISO 21001:2025 · ISO 19011 · generated from this account’s data',
+      account: 'Account', org: 'Organisation', role: 'Account type', created: 'Issued', period: 'Period',
+      summary: 'Executive summary', coverage: 'Evidence coverage', satisfaction: 'Beneficiary satisfaction',
+      openActions: 'Open actions', isoApply: 'ISO 19011 application',
+      insight: 'AI reading', risk: 'Top risk', next: 'Next step',
+      criteria: 'Audit criteria assessment', criterion: 'Criterion', level: 'Level', note: 'Note',
+      kpis: 'KPIs against targets', kpi: 'Indicator', value: 'Value', target: 'Target', ach: 'Achieved', state: 'Status',
+      onTarget: 'On target', below: 'Below target', above: 'Above target',
+      actionsT: 'Nonconformities and corrective actions', ref: 'No.', action: 'Action', status: 'Status',
+      risksT: 'Risk and opportunity register', riskT: 'Risk', prob: 'Probability', impact: 'Impact', score: 'Score', band: 'Level',
+      reqsT: 'Requirements and evidence', req: 'Requirement', evidence: 'Evidence on file', noEvidence: 'Evidence missing',
+      recsT: 'Improvement priorities', why: 'Reason', prio: 'Priority',
+      usage: 'Platform usage', msgs: 'Messages', files: 'Files', days: 'Active days',
+      foot: 'Generated automatically from this account’s data in UniQual AI. Numbers come only from saved records; AI analysis stays subject to human review.',
+      page: 'Page', of: 'of', empty: 'No records in this section.',
+      print: 'Print / Save as PDF', close: 'Close', hint: 'Choose “Save as PDF” in the print dialog to get the file.',
+    },
+    fr: {
+      kicker: 'UNIQUAL AI · RAPPORT QUALITÉ', title: 'Rapport qualité et conformité',
+      sub: 'ISO 21001:2025 · ISO 19011 · généré à partir des données du compte',
+      account: 'Compte', org: 'Établissement', role: 'Type de compte', created: 'Émis le', period: 'Période',
+      summary: 'Synthèse exécutive', coverage: 'Couverture des preuves', satisfaction: 'Satisfaction des bénéficiaires',
+      openActions: 'Actions ouvertes', isoApply: 'Application ISO 19011',
+      insight: 'Lecture IA', risk: 'Risque principal', next: 'Prochaine étape',
+      criteria: 'Évaluation des critères d’audit', criterion: 'Critère', level: 'Niveau', note: 'Observation',
+      kpis: 'Indicateurs face aux cibles', kpi: 'Indicateur', value: 'Valeur', target: 'Cible', ach: 'Atteint', state: 'État',
+      onTarget: 'Dans la cible', below: 'Sous la cible', above: 'Au-dessus',
+      actionsT: 'Non-conformités et actions correctives', ref: 'N°', action: 'Action', status: 'État',
+      risksT: 'Registre des risques', riskT: 'Risque', prob: 'Probabilité', impact: 'Impact', score: 'Score', band: 'Niveau',
+      reqsT: 'Exigences et preuves', req: 'Exigence', evidence: 'Preuve disponible', noEvidence: 'Preuve manquante',
+      recsT: 'Priorités d’amélioration', why: 'Raison', prio: 'Priorité',
+      usage: 'Usage de la plateforme', msgs: 'Messages', files: 'Fichiers', days: 'Jours actifs',
+      foot: 'Rapport généré automatiquement depuis les données du compte dans UniQual AI. Les chiffres proviennent des enregistrements sauvegardés ; l’analyse IA reste soumise à revue humaine.',
+      page: 'Page', of: 'sur', empty: 'Aucune donnée dans cette section.',
+      print: 'Imprimer / PDF', close: 'Fermer', hint: 'Choisissez « Enregistrer au format PDF » dans la boîte d’impression.',
+    },
+  };
+  const reportT = (k) => (REPORT_UI[lang] && REPORT_UI[lang][k]) || REPORT_UI.ar[k] || k;
+
+  const buildReportHTML = () => {
+    const esc = (v) => String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const rtl = lang === 'ar';
+    const reqs = Q.reqs || [], actions = Q.actions || [], kpis = Q.kpis || [], risks = Q.risks || [], sat = Q.sat || [];
+    const covered = reqs.filter((r) => r && r.evidence).length;
+    const coverage = reqs.length ? Math.round((covered / reqs.length) * 100) : 0;
+    const avgSat = sat.length ? sat.reduce((n, s) => n + (Number(s.rating) || 0), 0) / sat.length : 0;
+    const openA = actions.filter((a) => a && a.status !== 'closed').length;
+    const closedA = actions.filter((a) => a && a.status === 'closed').length;
+    const criteria = (Q.advice && Array.isArray(Q.advice.criteria) && Q.advice.criteria.length)
+      ? Q.advice.criteria
+      : (Q.compare && Array.isArray(Q.compare.criteria) ? Q.compare.criteria : []);
+    const app = Q.advice ? Number(Q.advice.application) || 0
+      : Q.compare ? Number(Q.compare.application) || 0 : null;
+    const recs = (Q.advice && Q.advice.recommendations) || (Q.compare && Q.compare.priorities) || [];
+    const insight = Q.insight && Q.insight.lang === lang && Array.isArray(Q.insight.points) ? Q.insight : null;
+    const now = new Date();
+    const stamp = (d) => d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : lang === 'fr' ? 'fr-FR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+    const lvl = { strong: t('lvlStrong'), partial: t('lvlPartial'), missing: t('lvlMissing') };
+    const pr = { high: t('prioHigh'), medium: t('prioMedium'), low: t('prioLow') };
+    const st = { open: t('stOpen'), progress: t('stProgress'), closed: t('stClosed') };
+    const band = (s) => (s >= 15 ? t('high') : s >= 7 ? t('mid') : t('low'));
+    const color = (v) => (v >= 70 ? '#0f766e' : v >= 40 ? '#b45309' : '#b91c1c');
+    const pct = (v, cl) => `<span class="pill" style="color:${cl};border-color:${cl}">${esc(v)}</span>`;
+    const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    const th = (cells) => `<tr>${cells.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
+    const emptyRow = (n) => `<tr><td colspan="${n}" class="empty">${esc(reportT('empty'))}</td></tr>`;
+
+    const criteriaRows = criteria.length ? criteria.map((c) => {
+      const sc = Number(c.score);
+      const lv = c.level || (sc >= 80 ? 'strong' : sc >= 40 ? 'partial' : 'missing');
+      return row([esc(c.name), pct(lvl[lv] || lv, color(Number.isFinite(sc) ? sc : 0)), esc(c.note || c.gap || '—')]);
+    }).join('') : emptyRow(3);
+
+    const kpiRows = kpis.length ? kpis.map((k) => {
+      const value = Number(k.value) || 0, target = Number(k.target) || 0;
+      const ach = target > 0 ? Math.round((value / target) * 100) : 0;
+      const good = ach >= 100;
+      return row([
+        esc(k.name),
+        `<b>${esc(value)}</b>`,
+        esc(target),
+        `<span class="bar"><i style="width:${Math.min(100, ach)}%;background:${good ? '#0f766e' : '#b45309'}"></i></span> ${esc(ach)}%`,
+        pct(good ? reportT('onTarget') : reportT('below'), good ? '#0f766e' : '#b45309'),
+      ]);
+    }).join('') : emptyRow(5);
+
+    const actionRows = actions.length ? actions.map((a, i) => {
+      const s = a.status || 'open';
+      const cl = s === 'closed' ? '#0f766e' : s === 'progress' ? '#b45309' : '#b91c1c';
+      return row([`<span class="mono">${String(i + 1).padStart(2, '0')}</span>`, esc(a.title), pct(st[s] || s, cl)]);
+    }).join('') : emptyRow(3);
+
+    const riskRows = risks.length ? risks.slice(0, 20).map((r) => {
+      const s = (Number(r.prob) || 0) * (Number(r.impact) || 0);
+      const cl = s >= 15 ? '#b91c1c' : s >= 7 ? '#b45309' : '#0f766e';
+      return row([esc(r.title), esc(r.prob), esc(r.impact), `<b style="color:${cl}">${s}</b>`, pct(band(s), cl)]);
+    }).join('') : emptyRow(5);
+
+    const reqRows = reqs.length ? reqs.map((r) => row([
+      esc(r.name),
+      pct(r.evidence ? reportT('evidence') : reportT('noEvidence'), r.evidence ? '#0f766e' : '#b91c1c'),
+    ])).join('') : emptyRow(2);
+
+    const recRows = recs.length ? recs.map((r, i) => row([
+      `<span class="mono">${String(i + 1).padStart(2, '0')}</span>`,
+      `<b>${esc(r.title)}</b>${r.why ? `<div class="why">${esc(r.why)}</div>` : ''}`,
+      pct(pr[r.priority] || pr.medium, r.priority === 'high' ? '#b91c1c' : r.priority === 'low' ? '#0f766e' : '#b45309'),
+    ])).join('') : emptyRow(3);
+
+    const insightBlock = insight ? `
+      <section class="card accent">
+        <h2>${esc(reportT('insight'))}</h2>
+        ${insight.headline ? `<p class="lead">${esc(insight.headline)}</p>` : ''}
+        <ol class="pts">${insight.points.map((p) => `<li><b>${esc(p.title)}</b>${p.text ? ` — ${esc(p.text)}` : ''}</li>`).join('')}</ol>
+        ${insight.risk ? `<p class="kv"><span>${esc(reportT('risk'))}</span>${esc(insight.risk)}</p>` : ''}
+        ${insight.next ? `<p class="kv next"><span>${esc(reportT('next'))}</span>${esc(insight.next)}</p>` : ''}
+      </section>` : '';
+
+    const satName = { students: t('satStudents'), faculty: t('satFaculty'), staff: t('satStaff'), beneficiaries: t('satBenef') };
+    const satLine = sat.length
+      ? `<div class="sat">${sat.slice(0, 6).map((s) => `<span class="chip">${esc(satName[s.audience] || s.audience || '')} · ${'★'.repeat(Math.round(Number(s.rating) || 0))}</span>`).join('')}</div>`
+      : '';
+
+    return `<!doctype html>
+<html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(reportT('title'))} — UniQual AI</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #eef2f5; color: #101a23;
+    font-family: "Segoe UI", "Noto Naskh Arabic", "Dubai", Tahoma, Arial, sans-serif; font-size: 12px; line-height: 1.65; }
+  .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 30px 32px 28px; border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(16, 26, 35, .12); }
+  .topbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+    padding: 8px 0 18px; }
+  .topbar .hint { font-size: 11px; color: #5b6b78; }
+  .topbar button { font: inherit; font-size: 12px; padding: 8px 14px; border-radius: 6px; border: 1px solid #0f766e;
+    background: #0f766e; color: #fff; cursor: pointer; }
+  .topbar button.ghost { background: #fff; color: #0f766e; }
+  header.brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;
+    border-bottom: 2px solid #0f766e; padding-bottom: 14px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: .04em; color: #0f766e; }
+  .logo span { color: #101a23; }
+  .kicker { font-family: ui-monospace, Consolas, monospace; font-size: 9.5px; letter-spacing: .18em; color: #5b6b78; text-transform: uppercase; }
+  h1 { margin: 6px 0 2px; font-size: 21px; line-height: 1.35; }
+  .sub { color: #5b6b78; font-size: 11.5px; }
+  .seal { text-align: ${rtl ? 'left' : 'right'}; font-size: 10.5px; color: #5b6b78; }
+  .seal b { display: block; color: #101a23; font-size: 12px; }
+  .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 22px; margin: 16px 0 6px; font-size: 11.5px; }
+  .meta div { display: flex; gap: 8px; border-bottom: 1px dotted #d3dde5; padding-bottom: 4px; }
+  .meta span { color: #5b6b78; min-width: 82px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 4px; }
+  .stat { border: 1px solid #dbe4ec; border-radius: 6px; padding: 10px 12px; }
+  .stat small { display: block; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #5b6b78; }
+  .stat b { font-size: 20px; line-height: 1.3; }
+  h2 { font-size: 13px; margin: 22px 0 8px; padding-${rtl ? 'right' : 'left'}: 9px;
+    border-${rtl ? 'right' : 'left'}: 3px solid #0f766e; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { background: #f2f6f9; text-align: ${rtl ? 'right' : 'left'}; font-weight: 700; color: #33475b;
+    padding: 7px 9px; border-bottom: 1px solid #cfdae4; }
+  td { padding: 6px 9px; border-bottom: 1px solid #e6edf3; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafcfd; }
+  .mono { font-family: ui-monospace, Consolas, monospace; color: #5b6b78; }
+  .pill { display: inline-block; padding: 1px 8px; border: 1px solid; border-radius: 999px; font-size: 10px; white-space: nowrap; }
+  .bar { display: inline-block; width: 78px; height: 6px; background: #e6edf3; border-radius: 3px; vertical-align: middle; overflow: hidden; }
+  .bar i { display: block; height: 100%; }
+  .why { color: #5b6b78; font-size: 10.5px; margin-top: 1px; }
+  .empty { color: #8a97a3; text-align: center; font-style: italic; }
+  .card.accent { border: 1px solid #cfe3e0; background: #f7fbfa; border-radius: 6px; padding: 4px 14px 12px; margin-top: 18px; }
+  .card.accent h2 { margin-top: 12px; }
+  .lead { font-weight: 600; color: #0f766e; margin: 2px 0 8px; }
+  .pts { margin: 0 0 8px; padding-${rtl ? 'right' : 'left'}: 18px; }
+  .pts li { margin-bottom: 4px; }
+  .kv { margin: 4px 0; } .kv span { color: #5b6b78; font-weight: 600; }
+  .kv.next { border-top: 1px dashed #cfe3e0; padding-top: 6px; }
+  .sat { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid #dbe4ec; border-radius: 999px; padding: 1px 8px; font-size: 10px; color: #33475b; }
+  footer { margin-top: 24px; border-top: 1px solid #dbe4ec; padding-top: 9px; font-size: 10px; color: #5b6b78;
+    display: flex; justify-content: space-between; gap: 14px; }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 10.5px; }
+    .sheet { max-width: none; padding: 0; border-radius: 0; box-shadow: none; }
+    .topbar { display: none; }
+    h2 { break-after: avoid; }
+    table { break-inside: auto; } tr { break-inside: avoid; }
+    .card.accent { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="topbar">
+    <span class="hint">${esc(reportT('hint'))}</span>
+    <span><button type="button" id="doPrint">${esc(reportT('print'))}</button>
+    <button type="button" class="ghost" onclick="window.close()">${esc(reportT('close'))}</button></span>
+  </div>
+  <header class="brand">
+    <div>
+      <div class="logo">Uni<span>Qual</span> AI</div>
+      <div class="kicker">${esc(reportT('kicker'))}</div>
+      <h1>${esc(reportT('title'))}</h1>
+      <div class="sub">${esc(reportT('sub'))}</div>
+    </div>
+    <div class="seal">
+      <b>${esc(stamp(now))}</b>
+      ${esc(reportT('created'))}<br>
+      ${esc(session.email)}
+    </div>
+  </header>
+  <div class="meta">
+    <div><span>${esc(reportT('account'))}</span>${esc(session.name || '—')}</div>
+    <div><span>${esc(reportT('role'))}</span>${esc(roleName())}</div>
+    <div><span>${esc(reportT('org'))}</span>${esc(orgLine() || '—')}</div>
+    <div><span>${esc(reportT('period'))}</span>${esc(stamp(new Date(now.getTime() - 1000 * 60 * 60 * 24 * 30)))} — ${esc(stamp(now))}</div>
+  </div>
+  <div class="cards">
+    <div class="stat"><small>${esc(reportT('coverage'))}</small><b style="color:${color(coverage)}">${coverage}%</b> <span class="mono">${covered}/${reqs.length}</span></div>
+    <div class="stat"><small>${esc(reportT('satisfaction'))}</small><b>${sat.length ? avgSat.toFixed(1) : '—'}${sat.length ? ' / 5' : ''}</b></div>
+    <div class="stat"><small>${esc(reportT('openActions'))}</small><b style="color:${openA ? '#b45309' : '#0f766e'}">${openA}</b> <span class="mono">${actions.length}</span></div>
+    <div class="stat"><small>${esc(reportT('isoApply'))}</small><b style="color:${app === null ? '#5b6b78' : color(app)}">${app === null ? '—' : app + '%'}</b></div>
+  </div>
+  ${satLine}
+  ${insightBlock}
+  <h2>${esc(reportT('kpis'))}</h2>
+  <table>
+    <thead>${th([reportT('kpi'), reportT('value'), reportT('target'), reportT('ach'), reportT('state')])}</thead>
+    <tbody>${kpiRows}</tbody>
+  </table>
+  <h2>${esc(reportT('criteria'))}</h2>
+  <table>
+    <thead>${th([reportT('criterion'), reportT('level'), reportT('note')])}</thead>
+    <tbody>${criteriaRows}</tbody>
+  </table>
+  <h2>${esc(reportT('actionsT'))}</h2>
+  <table>
+    <thead>${th([reportT('ref'), reportT('action'), reportT('status')])}</thead>
+    <tbody>${actionRows}</tbody>
+  </table>
+  <h2>${esc(reportT('risksT'))}</h2>
+  <table>
+    <thead>${th([reportT('riskT'), reportT('prob'), reportT('impact'), reportT('score'), reportT('band')])}</thead>
+    <tbody>${riskRows}</tbody>
+  </table>
+  <h2>${esc(reportT('reqsT'))}</h2>
+  <table>
+    <thead>${th([reportT('req'), reportT('evidence')])}</thead>
+    <tbody>${reqRows}</tbody>
+  </table>
+  <h2>${esc(reportT('recsT'))}</h2>
+  <table>
+    <thead>${th([reportT('ref'), reportT('action'), reportT('prio')])}</thead>
+    <tbody>${recRows}</tbody>
+  </table>
+  <h2>${esc(reportT('usage'))}</h2>
+  <div class="meta">
+    <div><span>${esc(reportT('msgs'))}</span>${esc(u.messages || 0)}</div>
+    <div><span>${esc(reportT('files'))}</span>${esc(u.files || 0)}</div>
+    <div><span>${esc(reportT('days'))}</span>${esc(activeDays())}</div>
+    <div><span>UniQual AI</span>v1.0 · ${esc(session.email)}</div>
+  </div>
+  <footer>
+    <span>${esc(reportT('foot'))}</span>
+    <span class="mono">UniQual AI</span>
+  </footer>
+</div>
+<script>
+document.getElementById('doPrint').addEventListener('click', function () { window.print(); });
+window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });
+</script>
+</body>
+</html>`;
+  };
+
   $('#exportBtn').addEventListener('click', () => {
-    const report = {
-      app: 'UniQual AI',
-      title: t('reportTitle'),
-      generatedAt: new Date().toISOString(),
-      account: { name: session.name, email: session.email, role: session.role, org: orgLine() },
-      usage: { messages: u.messages || 0, replies: u.replies || 0, files: u.files || 0, activeDays: activeDays() },
-      quality: Q,
-    };
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${t('exportFile')}-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
-    showToast(t('saved'));
+    if (!hasQuality() && !(Q.advice && Q.advice.criteria && Q.advice.criteria.length)) {
+      return showToast(t('exportEmpty'));
+    }
+    const win = window.open('', '_blank');
+    if (!win) return showToast(t('exportEmpty'));
+    win.document.open();
+    win.document.write(buildReportHTML());
+    win.document.close();
   });
 
   /* ---------------- AI-filled records ---------------- */
@@ -1425,7 +1964,29 @@
   $('#langBtn').addEventListener('click', () => {
     lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
     writeLS(LANG_KEY, lang);
+    /* The AI brief follows the interface language: generate it again. */
+    if (Q.insight) { Q.insight = null; saveQuality(); }
     renderAll();
+  });
+
+  /* header tools: search the records, bell jumps to the alerts */
+  const searchInput = $('#dashSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      ['#satList', '#kpiList', '#actionList', '#riskList', '#reqList'].forEach((sel) => {
+        const list = $(sel);
+        if (!list) return;
+        Array.from(list.querySelectorAll('.qc-item')).forEach((el) => {
+          el.hidden = !!q && !el.textContent.toLowerCase().includes(q);
+        });
+      });
+    });
+  }
+  const bellBtnTop = $('#dashBell');
+  if (bellBtnTop) bellBtnTop.addEventListener('click', () => {
+    const target = $('#qualAlerts');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   $('#dashLogout').addEventListener('click', () => {
