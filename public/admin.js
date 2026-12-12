@@ -282,18 +282,26 @@
   let dbStats = null;
   let dbUsage = {};
 
-  /* every admin change goes to MongoDB, the local copy is only a cache */
+  /* every admin change goes to MongoDB, the local copy is only a cache.
+     adminApi returns data on success, null on any server refusal: the caller
+     must apply the local change only when this resolves, never before. */
   const adminApi = async (path, opts) => {
-    try {
-      const res = await fetch(path, Object.assign({
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      }, opts || {}));
-      if (res.status === 401) { showGate(); return null; }
-      const data = await res.json().catch(() => null);
-      return res.ok ? data : null;
-    } catch (e) {
-      return null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = await fetch(path, Object.assign({
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        }, opts || {}));
+        if (res.status === 401) { showGate(); return null; }
+        const data = await res.json().catch(() => null);
+        if (res.ok && data) return data;
+        /* A server refusal (400/404/500) will come back the same on retry. */
+        return null;
+      } catch (e) {
+        if (attempt) return null;
+        await new Promise((r) => setTimeout(r, 600));
+      }
     }
+    return null;
   };
 
   /* ---------------- utilities ---------------- */
@@ -763,15 +771,14 @@
       });
       plan.addEventListener('change', async () => {
         const previous = u.plan || 'free';
-        const idx = users.findIndex((x) => x.email === u.email);
-        if (idx < 0) return;
-        users[idx].plan = plan.value;
-        saveUsers();
+        const next = plan.value;
         const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
-          method: 'PATCH', body: JSON.stringify({ plan: plan.value }),
+          method: 'PATCH', body: JSON.stringify({ plan: next }),
         });
-        if (!res) { users[idx].plan = previous; saveUsers(); plan.value = previous; toast(t('loginNet')); return; }
-        logAdmin('plan', u.email, planName(plan.value));
+        if (!res) { toast(t('savedLocal')); return; }
+        const idx = users.findIndex((x) => x.email === u.email);
+        if (idx >= 0) { users[idx].plan = next; saveUsers(); }
+        logAdmin('plan', u.email, planName(next));
         toast(t('saved'));
         renderOverview();
       });
@@ -794,6 +801,10 @@
           t(next === 'approved' ? 'cfmApproveB' : 'cfmRejectB').replace('{name}', u.name || u.email)
         );
         if (!ok) return;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ status: next }),
+        });
+        if (!res) { toast(t('savedLocal')); return; }
         const idx = users.findIndex((x) => x.email === u.email);
         if (idx < 0) return;
         users[idx].status = next;
@@ -802,10 +813,6 @@
         renderAccounts();
         renderOverview();
         toast(t('saved'));
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
-          method: 'PATCH', body: JSON.stringify({ status: next }),
-        });
-        if (!res) toast(t('savedLocal'));
       };
 
       const approveBtn = document.createElement('button');
@@ -833,16 +840,16 @@
         const idx = users.findIndex((x) => x.email === u.email);
         if (idx < 0) return;
         const nextBlocked = !users[idx].blocked;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ blocked: nextBlocked }),
+        });
+        if (!res) { toast(t('savedLocal')); return; }
         users[idx].blocked = nextBlocked;
         saveUsers();
         logAdmin(nextBlocked ? 'block' : 'unblock', u.email, '');
         renderAccounts();
         renderOverview();
         toast(t('saved'));
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
-          method: 'PATCH', body: JSON.stringify({ blocked: nextBlocked }),
-        });
-        if (!res) toast(t('savedLocal'));
       });
 
       const resetBtn = document.createElement('button');
@@ -852,6 +859,8 @@
       resetBtn.addEventListener('click', async () => {
         const ok = await ask(t('cfmResetT'), t('cfmResetB').replace('{name}', u.name || u.email));
         if (!ok) return;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}/data`, { method: 'DELETE' });
+        if (!res) { toast(t('savedLocal')); return; }
         delete usage[u.email];
         delete quality[u.email];
         writeJSON(USAGE_KEY, usage);
@@ -860,8 +869,6 @@
         logAdmin('reset', u.email, '');
         renderAll();
         toast(t('done'));
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}/data`, { method: 'DELETE' });
-        if (!res) toast(t('savedLocal'));
       });
 
       const delBtn = document.createElement('button');
@@ -871,6 +878,8 @@
       delBtn.addEventListener('click', async () => {
         const ok = await ask(t('cfmDelT'), t('cfmDelB').replace('{name}', u.name || u.email));
         if (!ok) return;
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, { method: 'DELETE' });
+        if (!res) { toast(t('savedLocal')); return; }
         users = users.filter((x) => x.email !== u.email);
         delete usage[u.email];
         delete quality[u.email];
@@ -885,8 +894,6 @@
         logAdmin('delete', u.email, u.name || '');
         renderAll();
         toast(t('done'));
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, { method: 'DELETE' });
-        if (!res) toast(t('savedLocal'));
       });
 
       if (accStatus !== 'approved') acts.append(approveBtn);
@@ -1039,6 +1046,13 @@
     toast(t('exported'));
   });
 
+  const toastUi = {
+    ar: { importDbOk: 'تمت الاستعادة في قاعدة البيانات أيضًا.' },
+    en: { importDbOk: 'Also restored in the database.' },
+    fr: { importDbOk: 'Restauré aussi dans la base de données.' },
+  };
+  const importDbMsg = () => (toastUi[lang] && toastUi[lang].importDbOk) || toastUi.ar.importDbOk;
+
   $('#importFile').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -1048,6 +1062,15 @@
     if (!data || !Array.isArray(data.users)) return toast(t('badBackup'));
     const ok = await ask(t('importTitle'), t('importSub'), false);
     if (!ok) return;
+    const res = await adminApi('/api/admin/import', {
+      method: 'POST',
+      body: JSON.stringify({
+        users: data.users,
+        usage: data.usage && typeof data.usage === 'object' ? data.usage : {},
+        quality: data.quality && typeof data.quality === 'object' ? data.quality : {},
+      }),
+    });
+    if (!res) { toast(t('savedLocal')); return; }
     users = data.users;
     usage = data.usage && typeof data.usage === 'object' ? data.usage : {};
     quality = data.quality && typeof data.quality === 'object' ? data.quality : {};
@@ -1058,7 +1081,7 @@
     writeJSON(ADMIN_LOG_KEY, adminLog);
     logAdmin('import', '', `${users.length}`);
     renderAll();
-    toast(t('importOk'));
+    toast(t('importOk') + ' ' + importDbMsg());
   });
 
   $$('[data-wipe]').forEach((btn) => {

@@ -41,6 +41,13 @@
     try { localStorage.setItem(QUALITY_KEY, JSON.stringify(qualityAll)); } catch (e) {}
     if (UQ && UQ.pushData) UQ.pushData('quality', session.email, Q);
   };
+  const persistQuality = async () => {
+    saveQuality();
+    if (!UQ || !UQ.pushData) return true;
+    const ok = await UQ.pushData('quality', session.email, Q);
+    if (!ok) showToast(t('saveFailed'));
+    return ok;
+  };
   const logQuality = (label, type) => {
     u.events = [{ t: Date.now(), type: type || 'quality', label: String(label).slice(0, 120) }, ...(u.events || [])].slice(0, 40);
     const day = dayKey(new Date());
@@ -48,6 +55,7 @@
     u.days[day] = (u.days[day] || 0) + 1;
     usageAll[session.email] = u;
     try { localStorage.setItem(USAGE_KEY, JSON.stringify(usageAll)); } catch (e) {}
+    if (UQ && UQ.pushData) UQ.pushData('usage', session.email, u);
   };
   const userRecord = (UQ.getUsers() || []).find((x) => x.email === session.email) || {};
   const currentPlanId = ['free', 'pro', 'enterprise'].includes(userRecord.plan) ? userRecord.plan : 'free';
@@ -116,6 +124,7 @@
       deleteBtn: 'حذف', qualityEvent: 'سجل الجودة', exportEmpty: 'لا بيانات بعد للتصدير.',
       exportFile: 'uniqual-report', reportTitle: 'تقرير حساب UniQual AI',
       needRating: 'اختر تقييمًا من 1 إلى 5 أولًا.', needTitle: 'أدخل وصفًا قصيرًا أولًا.', needValue: 'أدخل قيمة وهدفًا أكبر من صفر.', saved: 'تم الحفظ',
+      saveFailed: 'تعذّر الحفظ في قاعدة البيانات. التغيير محفوظ في هذا الجهاز فقط — أعد المحاولة.',
       heroSub: 'كل رقم هنا مسجّل من استخدامك الفعلي لهذا الحساب على هذا الجهاز.',
       planLabel: 'خطتك الحالية', messagesLabel: 'رسائلك',
       weekKicker: 'آخر 7 أيام', activityTitle: 'نشاطك هذا الأسبوع', recentKicker: 'السجل', recentTitle: 'أحدث النشاط',
@@ -206,6 +215,7 @@
       deleteBtn: 'Delete', qualityEvent: 'Quality record', exportEmpty: 'Nothing to export yet.',
       exportFile: 'uniqual-report', reportTitle: 'UniQual AI account report',
       needRating: 'Pick a rating from 1 to 5 first.', needTitle: 'Enter a short description first.', needValue: 'Enter a value and a target above zero.', saved: 'Saved',
+      saveFailed: 'Could not save to the database. The change is kept on this device only — try again.',
       heroSub: 'Every number here is recorded from your real usage of this account on this device.',
       planLabel: 'Current plan', messagesLabel: 'Your messages',
       weekKicker: 'LAST 7 DAYS', activityTitle: 'Your week', recentKicker: 'TIMELINE', recentTitle: 'Recent activity',
@@ -286,6 +296,7 @@
       deleteBtn: 'Supprimer', qualityEvent: 'Enregistrement qualité', exportEmpty: 'Rien à exporter.',
       exportFile: 'rapport-uniqual', reportTitle: 'Rapport de compte UniQual AI',
       needRating: 'Choisissez d’abord une note de 1 à 5.', needTitle: 'Entrez une courte description.', needValue: 'Entrez une valeur et une cible.',
+      saveFailed: 'Échec de l’enregistrement dans la base. Le changement reste sur cet appareil — réessayez.',
       saved: 'Enregistré',
       heroSub: 'Chaque chiffre vient de votre usage réel de ce compte.',
       planLabel: 'Formule actuelle', messagesLabel: 'Vos messages',
@@ -1064,7 +1075,7 @@
       }
       if (!json || !json.data) throw new Error('bad');
       Q.insight = Object.assign({}, json.data, { lang });
-      saveQuality();
+      persistQuality().then(() => {});
       renderInsight();
     } catch (e) {
       /* Keep the last good brief; warn only when there is nothing to show. */
@@ -1313,7 +1324,7 @@
       const json = await res.json().catch(() => null);
       if (!res.ok || !json || !json.data) throw new Error('bad');
       Q.compare = json.data;
-      saveQuality();
+      persistQuality().then(() => {});
       renderCompare();
       renderAnalytics();
     } catch (e) {
@@ -1337,7 +1348,7 @@
   };
 
   const renderAll = () => {
-    if (window.UQISO && window.UQISO.sync(Q)) saveQuality();
+    if (window.UQISO && window.UQISO.sync(Q)) persistQuality().then(() => {});
     renderScores();
     renderStatic();
     renderIdentity();
@@ -1450,7 +1461,7 @@
   }));
 
   const commit = (logLabel, type) => {
-    saveQuality();
+    persistQuality().then(() => {});
     if (logLabel) logQuality(logLabel, type || 'quality');
     renderQuality();
     renderAdvice();
@@ -1527,7 +1538,7 @@
       arr[i].status = st === 'open' ? 'progress' : st === 'progress' ? 'closed' : 'open';
     } else if (btn.classList.contains('qc-check')) arr[i].evidence = !arr[i].evidence;
     else return;
-    saveQuality();
+    persistQuality().then(() => {});
     renderQuality();
   });
 
@@ -2043,7 +2054,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
     writeLS(LANG_KEY, lang);
     /* The AI brief follows the interface language: generate it again. */
-    if (Q.insight) { Q.insight = null; saveQuality(); }
+    if (Q.insight) { Q.insight = null; persistQuality().then(() => {}); }
     renderAll();
   });
 

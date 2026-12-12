@@ -1056,8 +1056,13 @@ app.delete('/api/admin/users/:email', requireAdmin, async (req, res) => {
   const email = normEmail(req.params.email);
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
   const out = await col.deleteOne({ email }).catch(() => null);
-  if (data) await data.deleteMany({ email }).catch(() => null);
-  return res.json({ ok: true, deleted: out ? out.deletedCount : 0 });
+  if (!out) return res.status(500).json({ error: 'db_error' });
+  if (!out.deletedCount) return res.status(404).json({ error: 'not_found' });
+  if (data) {
+    const wipe = await data.deleteMany({ email }).catch(() => null);
+    if (!wipe) return res.status(500).json({ error: 'db_error' });
+  }
+  return res.json({ ok: true, deleted: out.deletedCount });
 });
 
 app.delete('/api/admin/users/:email/data', requireAdmin, async (req, res) => {
@@ -1067,7 +1072,8 @@ app.delete('/api/admin/users/:email/data', requireAdmin, async (req, res) => {
   const email = normEmail(req.params.email);
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
   const out = await data.deleteMany({ email }).catch(() => null);
-  return res.json({ ok: true, deleted: out ? out.deletedCount : 0 });
+  if (!out) return res.status(500).json({ error: 'db_error' });
+  return res.json({ ok: true, deleted: out.deletedCount });
 });
 
 /* ---- admin: every quality record, straight from MongoDB ---- */
@@ -1144,17 +1150,85 @@ app.post('/api/admin/wipe', requireAdmin, async (req, res) => {
   const data = dbCol('uq_userData');
   if (!data) return res.status(503).json({ error: 'db_off' });
   let deleted = 0;
-  if (kind === 'usage') deleted = (await data.deleteMany({ kind: 'usage' }).catch(() => ({}))).deletedCount || 0;
-  if (kind === 'quality') deleted = (await data.deleteMany({ kind: 'quality' }).catch(() => ({}))).deletedCount || 0;
-  if (kind === 'all') {
-    deleted = (await data.deleteMany({}).catch(() => ({}))).deletedCount || 0;
-    const u = await dbCol('uq_users').deleteMany({}).catch(() => ({}));
-    deleted += u.deletedCount || 0;
+  const run = async (fn) => {
+    const r = await fn().catch(() => null);
+    if (!r) throw new Error('db');
+    return r.deletedCount || 0;
+  };
+  try {
+    if (kind === 'usage') deleted = await run(() => data.deleteMany({ kind: 'usage' }));
+    if (kind === 'quality') deleted = await run(() => data.deleteMany({ kind: 'quality' }));
+    if (kind === 'all') {
+      deleted = await run(() => data.deleteMany({}));
+      deleted += await run(() => dbCol('uq_users').deleteMany({}));
+    }
+  } catch (err) {
+    return res.status(500).json({ error: 'db_error' });
   }
   return res.json({ ok: true, deleted });
 });
 
-/* ---- per-user data (quality records, usage) ---- */
+/* ---- admin: restore a backup file into the database (accounts keep no plain passwords) ---- */
+app.post('/api/admin/import', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const col = dbCol('uq_users');
+  const data = dbCol('uq_userData');
+  if (!col || !data) return res.status(503).json({ error: 'db_off' });
+  const usersIn = (req.body && Array.isArray(req.body.users)) ? req.body.users : null;
+  if (!usersIn) return res.status(400).json({ error: 'bad_request' });
+  const clipUser = (raw) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const email = normEmail(raw.email);
+    if (!EMAIL_RE.test(email)) return null;
+    const profile = {};
+    if (raw.profile && typeof raw.profile === 'object') {
+      Object.keys(raw.profile).slice(0, 20).forEach((k) => {
+        if (/^[a-zA-Z]{2,30}$/.test(k)) profile[k] = clipText(raw.profile[k], 120);
+      });
+    }
+    const doc = {
+      id: String(raw.id || '').slice(0, 40) || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: clipText(raw.name, 90) || email,
+      email,
+      role: clipText(raw.role, 60),
+      profile,
+      plan: ['free', 'pro', 'enterprise'].includes(raw.plan) ? raw.plan : 'free',
+      blocked: !!raw.blocked,
+      status: ['pending', 'approved', 'rejected'].includes(raw.status) ? raw.status : 'approved',
+      createdAt: String(raw.createdAt || '').slice(0, 40) || new Date().toISOString(),
+    };
+    const salt = String(raw.salt || '').slice(0, 80);
+    const hash = String(raw.hash || '').slice(0, 120);
+    if (salt && hash) { doc.salt = salt; doc.hash = hash; }
+    return doc;
+  };
+  const docs = usersIn.map(clipUser).filter(Boolean).slice(0, 500);
+  try {
+    await col.deleteMany({});
+    await data.deleteMany({});
+    if (docs.length) await col.insertMany(docs, { ordered: false });
+    const usageIn = (req.body.usage && typeof req.body.usage === 'object') ? req.body.usage : {};
+    const qualityIn = (req.body.quality && typeof req.body.quality === 'object') ? req.body.quality : {};
+    const rows = [];
+    Object.keys(usageIn).slice(0, 500).forEach((email) => {
+      const v = usageIn[email];
+      if (EMAIL_RE.test(normEmail(email)) && v && typeof v === 'object') {
+        rows.push({ email: normEmail(email), kind: 'usage', value: v, updatedAt: new Date().toISOString() });
+      }
+    });
+    Object.keys(qualityIn).slice(0, 500).forEach((email) => {
+      const v = qualityIn[email];
+      if (EMAIL_RE.test(normEmail(email)) && v && typeof v === 'object') {
+        rows.push({ email: normEmail(email), kind: 'quality', value: v, updatedAt: new Date().toISOString() });
+      }
+    });
+    if (rows.length) await data.insertMany(rows, { ordered: false });
+    return res.json({ ok: true, users: docs.length, rows: rows.length });
+  } catch (err) {
+    console.error('[db] import', err && err.message);
+    return res.status(500).json({ error: 'db_error' });
+  }
+});
 const DATA_KINDS = ['quality', 'usage'];
 
 app.get('/api/user-data/:kind', async (req, res) => {
@@ -1177,7 +1251,7 @@ app.put('/api/user-data/:kind', async (req, res) => {
   if (!DATA_KINDS.includes(kind)) return res.status(400).json({ error: 'bad_kind' });
   const email = normEmail(req.body && req.body.email);
   const value = req.body && req.body.value;
-  if (!EMAIL_RE.test(email) || !value || typeof value !== 'object') return res.status(400).json({ error: 'bad_request' });
+  if (!EMAIL_RE.test(email) || !value || typeof value !== 'object' || Array.isArray(value)) return res.status(400).json({ error: 'bad_request' });
   try {
     await col.updateOne(
       { email, kind },

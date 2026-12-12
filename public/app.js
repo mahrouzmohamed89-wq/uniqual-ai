@@ -538,6 +538,7 @@
     const all = readUsageAll();
     all[s.email] = u;
     try { localStorage.setItem(USAGE_KEY, JSON.stringify(all)); } catch (e) {}
+    if (window.UQAuth && window.UQAuth.pushData) window.UQAuth.pushData('usage', s.email, u);
   };
   const todayKey = () => {
     const d = new Date();
@@ -784,19 +785,35 @@
       try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {}
     } catch (e) {}
   };
-  const pushRemoteQuality = (email, value) => {
-    if (!email || !value) return;
-    fetch(`/api/user-data/quality`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, value }),
-      keepalive: true,
-    }).catch(() => {});
+  const dbSave = async (kind, email, value) => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = await fetch(`/api/user-data/${kind}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, value }),
+          keepalive: true,
+        });
+        const payload = await res.json().catch(() => null);
+        if (res.ok && payload && payload.ok) return true;
+        if (res.status < 500) return false;
+      } catch (e) { /* retry below */ }
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 700));
+    }
+    return false;
+  };
+  const pushRemoteQuality = async (email, value) => {
+    if (!email || !value) return false;
+    const ok = await dbSave('quality', email, value);
+    if (!ok) {
+      showToast(fileMsg('تعذّر حفظ النتائج في قاعدة البيانات. أعد المحاولة.', 'Could not save the results in the database. Try again.', 'Impossible d’enregistrer les résultats dans la base. Réessayez.'));
+    }
+    return ok;
   };
   const qualityKey = (s) => normalize(String(s || '')).replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
   const qualityId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  const mergeQuality = (data, fileName) => {
+  const mergeQuality = async (data, fileName) => {
     const s = readSession();
     if (!s || !s.email || !data) return { filled: 0, records: 0, advice: null };
     let all = {};
@@ -923,9 +940,9 @@
     Q.reqs = Q.reqs.slice(0, 50);
     all[s.email] = Q;
     try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {}
-    pushRemoteQuality(s.email, Q);
+    const saved = await pushRemoteQuality(s.email, Q);
     trackUsage('quality', source || 'file');
-    return { filled: n, records, advice };
+    return { filled: n, records, advice, saved };
   };
 
   const analyzeFile = async (file, attempt = 0) => {
@@ -949,7 +966,7 @@
       }
       if (!res.ok) return { filled: 0, records: 0, advice: null, failed: 1 };
       const payload = await res.json();
-      return mergeQuality(payload && payload.data, file.name);
+      return await mergeQuality(payload && payload.data, file.name);
     } catch (e) {
       if (attempt < 1) {
         await sleep(1200);
@@ -992,7 +1009,7 @@
     if (payload && payload.data) {
       const sess = readSession();
       await syncRemoteQuality(sess && sess.email);
-      const merged = mergeQuality(payload.data, list.map((f) => f.name).join(' · '));
+      const merged = await mergeQuality(payload.data, list.map((f) => f.name).join(' · '));
       return {
         filled: merged.filled || 0,
         records: merged.records || 0,

@@ -139,7 +139,7 @@ window.UQAuth = (function () {
       if (data && typeof data === 'object') return data;
       return { error: 'bad_response', status: res.status };
     } catch (e) {
-      return null;
+      return { error: 'network', status: 0 };
     }
   };
   const dbRegister = (user) => api('/api/auth/register', { method: 'POST', body: JSON.stringify({ user }) });
@@ -150,10 +150,18 @@ window.UQAuth = (function () {
     const r = await api(`/api/user-data/${kind}?email=${encodeURIComponent(email)}`);
     return r && r.ok ? r.value : null;
   };
-  const pushData = (kind, email, value) => api(`/api/user-data/${kind}`, {
-    method: 'PUT',
-    body: JSON.stringify({ email, value }),
-  });
+  const pushData = async (kind, email, value) => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const r = await api(`/api/user-data/${kind}`, {
+        method: 'PUT',
+        body: JSON.stringify({ email, value }),
+      });
+      if (r && r.ok) return true;
+      if (r && r.error && r.status && r.status < 500) return false;
+      if (attempt === 0) await new Promise((done) => setTimeout(done, 700));
+    }
+    return false;
+  };
 
   return {
     USERS_KEY,

@@ -51,6 +51,7 @@
       errBlocked: 'هذا الحساب محجوب من الإدارة. تواصل مع ضمان الجودة.',
       errPending: 'حسابك بانتظار موافقة الإدارة. حاول بعد أن تُقبل الطلب.',
       errRejected: 'رُفض طلب إنشاء حسابك. تواصل مع ضمان الجودة.',
+      errDbOff: 'تعذّر الوصول إلى قاعدة البيانات. لم يُنشأ الحساب — أعد المحاولة.',
       errGeneric: 'تعذّر حفظ الحساب في هذا المتصفح (التخزين المحلي معطّل؟).',
       errField: 'أدخل {field}.',
       signedInAs: 'أنت مسجّل الدخول باسم',
@@ -104,6 +105,7 @@
       errBlocked: 'This account has been blocked by the administration.',
       errPending: 'Your account is waiting for administration approval. Try again once it is approved.',
       errRejected: 'Your sign-up request was rejected. Contact the quality office.',
+      errDbOff: 'Could not reach the database. The account was not created — try again.',
       errGeneric: 'Could not save the account (local storage unavailable).',
       errField: 'Enter {field}.',
       signedInAs: 'Signed in as',
@@ -157,6 +159,7 @@
       errBlocked: 'Ce compte est bloqué par l’administration.',
       errPending: 'Votre compte attend l’approbation de l’administration. Réessayez après validation.',
       errRejected: 'Votre demande de compte a été refusée. Contactez le service qualité.',
+      errDbOff: 'Base de données injoignable. Le compte n’a pas été créé — réessayez.',
       errGeneric: 'Impossible d’enregistrer le compte (stockage local indisponible).',
       errField: 'Entrez {field}.',
       signedInAs: 'Connecté en tant que',
@@ -416,9 +419,10 @@
         users.push(Object.assign({}, user, remote.user || {}));
         UQ.saveUsers(users);
       } else {
-        if (users.some((u) => u.email === email)) return setError('errExists');
-        users.push(user);
-        if (!UQ.saveUsers(users)) return setError('errGeneric');
+        /* The database refused or could not be reached: do not create a
+           browser-only account, which the admin panel and other devices
+           could never see or manage. */
+        return setError('errDbOff');
       }
       UQ.setSession({ name, email, role: roleKey, profile, ts: Date.now() });
       location.assign('index.html');
@@ -428,6 +432,9 @@
     /* MongoDB first: the same account works on every device */
     submitBtn.disabled = true;
     const remote = await UQ.dbLookup(email);
+    submitBtn.disabled = false;
+    const dbDown = !remote || remote.error === 'network' || remote.error === 'bad_response' ||
+      (remote && remote.status >= 500);
     if (remote && remote.ok && remote.salt) {
       if (remote.blocked) { submitBtn.disabled = false; return setError('errBlocked'); }
       if (remote.status === 'pending') { submitBtn.disabled = false; return setError('errPending'); }
@@ -455,7 +462,7 @@
     }
 
     const user = users.find((u) => u.email === email);
-    if (!user) return setError('errCreds');
+    if (!user) return setError(dbDown ? 'errDbOff' : 'errCreds');
     if (user.blocked) return setError('errBlocked');
 
     const hash = await UQ.hashPassword(password, user.salt);
