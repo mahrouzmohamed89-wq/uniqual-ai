@@ -59,7 +59,7 @@
   /* ---------------- chrome strings ---------------- */
   const CHROME = {
     ar: {
-      signedRole: 'الدور الحالي', navOverview: 'نظرة عامة', navAccount: 'معلومات الحساب', navSubscription: 'الاشتراك',
+      signedRole: 'الدور الحالي', navOverview: 'نظرة عامة', navAccount: 'معلومات الحساب', navSubscription: 'الاشتراك', dashTitle: 'لوحة التحكم',
       navAi: 'التحليل الذكي', logout: 'تسجيل الخروج', crumb: 'UNIQUAL · WORKSPACE', site: 'الموقع',
       navQuality: 'إدارة الجودة', qualityKicker: 'ISO 21001 · QUALITY CORE', qualityTitle: 'إدارة الجودة',
       qualitySub: 'سجّل مؤشراتك، رضا المستفيدين، المخاطر والإجراءات — كل ما تدخله يُحفظ في حسابك.',
@@ -78,13 +78,22 @@
       isoTitle: 'توصيات ISO 19011', isoKicker: 'AUDIT GUIDANCE · ISO 19011', isoApply: 'نسبة التطبيق',
       isoNoAdvice: 'لا توصيات بعد. أرفق ملفًا في المحادثة ليحلّله المساعد ويقترح التحسينات.',
       isoC1: 'برنامج التدقيق', isoC2: 'تنفيذ التدقيق', isoC3: 'كفاءة المدققين', isoC4: 'الأدلة الموضوعية',
+      stepsTitle: 'خطوات رفع النسبة حسب المعايير',
+      guide1: 'اعتمد برنامج تدقيق يحدد النطاق والمعايير والمواعيد وأضفه إلى السجلات.',
+      guide2: 'نفّذ جلسات التدقيق وسجّل النتائج وعدم المطابقة.',
+      guide3: 'سجّل مهارات فريق التدقيق واعتماده.',
+      guide4: 'أضف دليلًا موضوعيًا لكل متطلب وأشّر «الدليل» بجانبه.',
+      guide5: 'أضف مؤشرات أداء بقيمة وهدف ليُحسب مستوى الإنجاز.',
+      guide6: 'ارفع تقرير التدقيق أو اضغط «قارن بالمعايير» ليُسجّل التحليل.',
+      guide7: 'أغلق الإجراءات التصحيحية بعد التحقق من الفعالية.',
       isoC5: 'النتائج والاستنتاجات', isoC6: 'تقرير التدقيق', isoC7: 'متابعة الإجراءات',
       rqProgramme: '5.4 برنامج التدقيق', rqObjectives: '5.2 أهداف ونطاق التدقيق', rqCompetence: '7 كفاءة فريق التدقيق',
       rqEvidence: '6.4 الأدلة الموضوعية', rqFindings: '6.5 النتائج وعدم المطابقة', rqReport: '6.6 تقرير التدقيق',
       rqFollowup: '6.7 متابعة الإجراءات', rqRisk: '6.1 المخاطر والفرص', rqSatisfaction: '8.2 رضا المستفيدين', rqKpi: '9.1 مؤشرات الأداء',
       isoAutoTitle: 'متطلبات ISO 19011 تُنشأ وتُقيَّم تلقائيًا',
       isoAutoNote: 'القائمة تُبنى وحدها من معايير ISO 19011، وعلامة الدليل ونسبة التطبيق تتحدّث بعد كل إضافة أو تقرير مرفوع.',
-      autoTag: 'تلقائي', isoNoAdvice2: 'التوصيات الذكية تظهر بعد رفع تقرير أو الضغط على «قارن بالمعايير». النسبة أعلاه محسوبة من بياناتك.',
+      autoTag: 'تلقائي',       isoNoAdvice2: 'التوصيات الذكية تظهر بعد رفع تقرير أو الضغط على «قارن بالمعايير». النسبة أعلاه محسوبة من بياناتك.',
+      allStrong: 'كل المعايير فوق 80% — حافظ على الأدلة محدّثة.',
       uploadTitle: 'رفع تقرير PDF', uploadHint: 'PDF أو TXT أو CSV — يُقرأ ويُملأ وحده', uploadReading: 'جارٍ قراءة التقرير…',
       uploadOk: 'تمت إضافة نتائج التقرير إلى اللوحة.', uploadFail: 'تعذّرت قراءة هذا التقرير.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
@@ -139,7 +148,7 @@
       promptPlan7: 'اقترح خطة أسبوع من 5 مهام لتحسين استخدامي للمساعد وأدلتي، بناءً على: {m} رسالة و{f} ملف.',
     },
     en: {
-      signedRole: 'Current role', navOverview: 'Overview', navAccount: 'Account info', navSubscription: 'Subscription',
+      signedRole: 'Current role', navOverview: 'Overview', navAccount: 'Account info', navSubscription: 'Subscription', dashTitle: 'Dashboard',
       navAi: 'AI analysis', logout: 'Sign out', crumb: 'UNIQUAL · WORKSPACE', site: 'Site',
       navQuality: 'Quality', qualityKicker: 'ISO 21001 · QUALITY CORE', qualityTitle: 'Quality management',
       qualitySub: 'Record indicators, beneficiary satisfaction, risks and actions — everything is saved to your account.',
@@ -158,6 +167,14 @@
       isoTitle: 'ISO 19011 recommendations', isoKicker: 'AUDIT GUIDANCE · ISO 19011', isoApply: 'Application level',
       isoNoAdvice: 'No recommendations yet. Attach a file in the chat and the assistant reads it and suggests improvements.',
       isoC1: 'Audit programme', isoC2: 'Audit execution', isoC3: 'Auditor competence', isoC4: 'Objective evidence',
+      stepsTitle: 'Steps to raise the score, per criterion',
+      guide1: 'Adopt an audit programme with scope, criteria and dates, and record it.',
+      guide2: 'Run the audit sessions and record the findings and nonconformities.',
+      guide3: 'Record the audit team competence and its approval.',
+      guide4: 'Add objective evidence for each requirement and tick its evidence check.',
+      guide5: 'Add indicators with a value and a target so completion can be scored.',
+      guide6: 'Upload the audit report or press “Compare with criteria” to record the analysis.',
+      guide7: 'Close corrective actions after you verify their effectiveness.',
       isoC5: 'Findings and conclusions', isoC6: 'Audit report', isoC7: 'Action follow-up',
       rqProgramme: '5.4 Audit programme', rqObjectives: '5.2 Audit objectives and scope', rqCompetence: '7 Auditor competence',
       rqEvidence: '6.4 Objective evidence', rqFindings: '6.5 Findings and nonconformity', rqReport: '6.6 Audit report',
@@ -165,6 +182,7 @@
       isoAutoTitle: 'ISO 19011 requirements are created and scored automatically',
       isoAutoNote: 'The checklist builds itself from ISO 19011 and the evidence marks and application level update after each entry or uploaded report.',
       autoTag: 'automatic', isoNoAdvice2: 'Smart recommendations appear after you upload a report or press “Compare with the criteria”. The level above comes from your data.',
+      allStrong: 'Every criterion is above 80% — keep your evidence current.',
       uploadTitle: 'Upload a PDF report', uploadHint: 'PDF, TXT or CSV — read and filled automatically', uploadReading: 'Reading the report…',
       uploadOk: 'The report results were added to the board.', uploadFail: 'Could not read that report.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
@@ -219,7 +237,7 @@
       promptPlan7: 'Suggest a one-week plan of 5 tasks to improve my use of the assistant and my evidence, based on {m} messages and {f} files.',
     },
     fr: {
-      signedRole: 'Rôle actuel', navOverview: 'Vue d’ensemble', navAccount: 'Compte', navSubscription: 'Abonnement',
+      signedRole: 'Rôle actuel', navOverview: 'Vue d’ensemble', navAccount: 'Compte', navSubscription: 'Abonnement', dashTitle: 'Tableau de bord',
       navAi: 'Analyse IA', logout: 'Déconnexion', crumb: 'UNIQUAL · ESPACE', site: 'Site',
       navQuality: 'Qualité', qualityKicker: 'ISO 21001 · CŒUR QUALITÉ', qualityTitle: 'Gestion de la qualité',
       qualitySub: 'Enregistrez vos indicateurs, la satisfaction, les risques et les actions — tout est sauvegardé dans votre compte.',
@@ -238,6 +256,14 @@
       isoTitle: 'Recommandations ISO 19011', isoKicker: 'AUDIT · ISO 19011', isoApply: 'Niveau d’application',
       isoNoAdvice: 'Aucune recommandation. Joignez un fichier pour que l’assistant l’analyse.',
       isoC1: 'Programme d’audit', isoC2: 'Réalisation de l’audit', isoC3: 'Compétence des auditeurs', isoC4: 'Preuves objectives',
+      stepsTitle: 'Étapes pour augmenter le score, par critère',
+      guide1: 'Adoptez un programme d’audit avec périmètre, critères et dates, et enregistrez-le.',
+      guide2: 'Menez les séances d’audit et notez les constats et non-conformités.',
+      guide3: 'Enregistrez les compétences de l’équipe d’audit et son approbation.',
+      guide4: 'Ajoutez une preuve objective pour chaque exigence et cochez sa case.',
+      guide5: 'Ajoutez des indicateurs avec une valeur et une cible.',
+      guide6: 'Importez le rapport d’audit ou cliquez sur « Comparer aux critères ».',
+      guide7: 'Clôturez les actions correctives après vérification de leur efficacité.',
       isoC5: 'Constats et conclusions', isoC6: 'Rapport d’audit', isoC7: 'Suivi des actions',
       rqProgramme: '5.4 Programme d’audit', rqObjectives: '5.2 Objectifs et périmètre', rqCompetence: '7 Compétence des auditeurs',
       rqEvidence: '6.4 Preuves objectives', rqFindings: '6.5 Constats et non-conformités', rqReport: '6.6 Rapport d’audit',
@@ -245,6 +271,7 @@
       isoAutoTitle: 'Les exigences ISO 19011 sont créées et notées automatiquement',
       isoAutoNote: 'La liste se construit seule depuis ISO 19011 ; les preuves et le niveau d’application se mettent à jour après chaque saisie ou rapport.',
       autoTag: 'automatique', isoNoAdvice2: 'Les recommandations arrivent après un rapport ou « Comparer aux critères ». Le niveau ci-dessus vient de vos données.',
+      allStrong: 'Tous les critères sont au-dessus de 80 % — gardez les preuves à jour.',
       uploadTitle: 'Importer un rapport PDF', uploadHint: 'PDF, TXT ou CSV — lu et rempli automatiquement', uploadReading: 'Lecture du rapport…',
       uploadOk: 'Les résultats du rapport sont ajoutés au tableau.', uploadFail: 'Impossible de lire ce rapport.',
       isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
@@ -339,12 +366,16 @@
   const sparkline = (values) => {
     const max = Math.max(...values, 1);
     const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${28 - (v / max) * 24}`).join(' ');
-    return `<svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/></svg>`;
+    return `<svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="0,32 ${pts} 100,32" fill="currentColor" opacity="0.12"/>
+      <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    </svg>`;
   };
 
   /* ---------------- render ---------------- */
   const renderIdentity = () => {
     const name = session.name || session.email || '';
+    $('#dashGreeting').textContent = t('dashTitle');
     $('#dashEyebrow').textContent = roleName();
     $('#dashWelcome').textContent = t('greeting').replace('{name}', name.split(/\s+/)[0]);
     $('#sideRole').textContent = roleName();
@@ -398,6 +429,7 @@
       const fill = document.createElement('i');
       fill.className = 'bar-fill';
       fill.style.height = (d.n ? Math.max(6, Math.round((d.n / max) * 100)) : 2) + '%';
+      if (!d.n) fill.classList.add('is-zero');
       track.appendChild(fill);
       const label = document.createElement('span');
       label.className = 'bar-label';
@@ -672,6 +704,27 @@
     });
     box.appendChild(ul);
 
+    /* Steps to raise the score: one step for each criterion below 80%. */
+    const weak = (ev.criteria || []).filter((c) => Number(c.score) < 80).sort((a, b) => a.score - b.score);
+    box.appendChild(mkEl('span', 'mono qc-sub', t('stepsTitle')));
+    if (!weak.length) {
+      box.appendChild(mkEl('p', 'qc-empty', t('allStrong')));
+    } else {
+      const steps = mkEl('ol', 'qc-list qc-steps');
+      weak.forEach((c) => {
+        const li = mkEl('li', 'qc-item qc-step');
+        const num = String(c.key).replace('isoC', '');
+        const head = mkEl('div', 'qc-item-head');
+        head.append(
+          mkEl('span', 'qc-step-pct', Math.round(Number(c.score) || 0) + '%'),
+          mkEl('strong', 'qc-title', t(c.key))
+        );
+        li.append(head, mkEl('span', 'qc-note', t('guide' + num)));
+        steps.appendChild(li);
+      });
+      box.appendChild(steps);
+    }
+
     const adv = Q.advice && Array.isArray(Q.advice.recommendations) ? Q.advice : null;
     box.appendChild(mkEl('span', 'mono qc-sub', t('isoRecs')));
     if (!adv || !adv.recommendations.length) {
@@ -711,6 +764,33 @@
   const levelScore = { strong: 100, partial: 60, missing: 0 };
   const scoreColor = (v) => (v >= 70 ? '#2ee6c5' : v >= 40 ? '#f0b429' : '#f26d6d');
 
+  /* Compact score cards above the charts: every percentage at a glance. */
+  const renderScores = () => {
+    const box = $('#qualScores');
+    if (!box) return;
+    box.textContent = '';
+    const ev = autoEval();
+    const idx = window.UQISO ? window.UQISO.indices(Q) : { coverage: 0, satScore: 0, closure: 0 };
+    const items = [
+      [t('isoApply'), Math.round(Number(ev.application) || 0)],
+      [t('kCoverage'), Math.round(Number(idx.coverage) || 0)],
+      [t('kSat'), Math.round(Number(idx.satScore) || 0)],
+      [t('isoC7'), Math.round(Number(idx.closure) || 0)],
+    ];
+    items.forEach(([label, v]) => {
+      const card = mkEl('div', 'score-card');
+      const top = mkEl('div', 'score-top');
+      top.append(mkEl('span', 'score-label', label), mkEl('span', 'score-val', v + '%'));
+      const track = mkEl('div', 'score-track');
+      const fill = mkEl('i', '');
+      fill.style.width = Math.max(2, v) + '%';
+      fill.style.background = scoreColor(v);
+      track.appendChild(fill);
+      card.append(top, track);
+      box.appendChild(card);
+    });
+  };
+
   const drawGauge = () => {
     const box = $('#qaGauge');
     if (!box) return;
@@ -719,34 +799,28 @@
     const r = 52;
     const c = 2 * Math.PI * r;
     const svg = svgEl('svg', { viewBox: '0 0 140 140', role: 'img', 'aria-label': pct + '%' });
-    svg.appendChild(svgEl('circle', { cx: 70, cy: 70, r, fill: 'none', stroke: 'rgba(148,163,184,0.22)', 'stroke-width': 12 }));
+    const defs = svgEl('defs');
+    const grad = svgEl('linearGradient', { id: 'uqGaugeGrad', x1: '0', y1: '0', x2: '1', y2: '1' });
+    grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': scoreColor(pct) }));
+    grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#2ee6c5' }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+    svg.appendChild(svgEl('circle', { cx: 70, cy: 70, r, fill: 'none', stroke: 'rgba(148,163,184,0.18)', 'stroke-width': 13 }));
     svg.appendChild(svgEl('circle', {
-      cx: 70, cy: 70, r, fill: 'none', stroke: scoreColor(pct), 'stroke-width': 12,
+      cx: 70, cy: 70, r, fill: 'none', stroke: 'url(#uqGaugeGrad)', 'stroke-width': 13,
       'stroke-linecap': 'round', 'stroke-dasharray': `${(pct / 100) * c} ${c}`,
       transform: 'rotate(-90 70 70)',
     }));
     const label = svgEl('text', { x: 70, y: 72, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: 'currentColor' });
     label.textContent = pct + '%';
-    const sub = svgEl('text', { x: 70, y: 94, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor', opacity: 0.6 });
-    sub.textContent = 'ISO 19011';
+    const sub = svgEl('text', { x: 70, y: 92, 'text-anchor': 'middle', 'font-size': 10, fill: 'currentColor', opacity: 0.62 });
+    sub.textContent = t(pct >= 80 ? 'lvlStrong' : pct >= 40 ? 'lvlPartial' : 'lvlMissing');
     svg.append(label, sub);
     box.appendChild(svg);
   };
 
-  const criteriaScores = () => {
-    const ai = (Q.compare && Array.isArray(Q.compare.criteria) && Q.compare.criteria.length)
-      ? Q.compare.criteria
-      : (Q.advice && Array.isArray(Q.advice.criteria) && Q.advice.criteria.length ? Q.advice.criteria : null);
-    if (ai) {
-      return ai.filter((c) => c && c.name).slice(0, 7).map((c) => ({
-        name: c.name,
-        score: Q.compare && Number.isFinite(Number(c.score))
-          ? Math.max(0, Math.min(100, Number(c.score)))
-          : (levelScore[c.level] || 0),
-      }));
-    }
-    return (autoEval().criteria || []).map((c) => ({ name: t(c.key), score: c.score }));
-  };
+  /* The radar uses the same automatic scores as the gauge, so the numbers agree. */
+  const criteriaScores = () => (autoEval().criteria || []).map((c) => ({ key: c.key, name: t(c.key), score: c.score }));
 
   const drawRadar = () => {
     const box = $('#qaRadar');
@@ -773,10 +847,12 @@
     items.forEach((it, i) => {
       const [x, y] = pt(i, Math.max(0.05, it.score / 100));
       svg.appendChild(svgEl('circle', { cx: x, cy: y, r: 3, fill: scoreColor(it.score) }));
-      const [lx, ly] = pt(i, 1.28);
-      const label = svgEl('text', { x: lx, y: ly, 'font-size': 8.5, fill: 'currentColor', opacity: 0.75, 'text-anchor': 'middle' });
+      const [lx, ly] = pt(i, 1.34);
+      const label = svgEl('text', { x: lx, y: ly - 3, 'font-size': 8, fill: 'currentColor', opacity: 0.8, 'text-anchor': 'middle' });
       label.textContent = it.name.length > 16 ? it.name.slice(0, 15) + '…' : it.name;
-      svg.appendChild(label);
+      const pctLabel = svgEl('text', { x: lx, y: ly + 7, 'font-size': 8, 'font-weight': 600, fill: 'currentColor', 'text-anchor': 'middle' });
+      pctLabel.textContent = Math.round(it.score) + '%';
+      svg.append(label, pctLabel);
     });
     box.appendChild(svg);
   };
@@ -829,6 +905,7 @@
   };
 
   const renderAnalytics = () => {
+    renderScores();
     drawGauge();
     drawRadar();
     drawKpiBars();
@@ -963,6 +1040,7 @@
 
   const renderAll = () => {
     if (window.UQISO && window.UQISO.sync(Q)) saveQuality();
+    renderScores();
     renderStatic();
     renderIdentity();
     renderKpis();
@@ -1292,7 +1370,8 @@
         const n = mergeExtract(json.data, file.name);
         if (!n) throw new Error('empty');
         commit(`${t('uploadTitle')}: ${file.name}`, 'quality');
-        showToast(t('uploadOk'));
+        const now = Math.round(Number(autoEval().application) || 0);
+        showToast(`${t('uploadOk')} · ${t('isoApply')}: ${now}%`);
       } catch (e) {
         showToast(t('uploadFail'));
       } finally {

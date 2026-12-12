@@ -86,7 +86,7 @@
       cfmUsageT: 'تصفير كل الاستخدام؟', cfmUsageB: 'ستُحذف إحصاءات الاستخدام لكل الحسابات نهائيًا.',
       cfmQualityT: 'حذف كل سجلات الجودة؟', cfmQualityB: 'ستُحذف المؤشرات والرضا والمخاطر والإجراءات لكل الحسابات نهائيًا.',
       cfmAllT: 'حذف كل الحسابات والبيانات؟', cfmAllB: 'ستُحذف كل الحسابات والجلسة والاستخدام والجودة وسجل الإدارة من هذا المتصفح. لا يمكن التراجع.',
-      done: 'تم تنفيذ الإجراء.', saved: 'تم الحفظ.', exported: 'تم تصدير الملف.',
+      done: 'تم تنفيذ الإجراء.', saved: 'تم الحفظ.', savedLocal: 'تم الحفظ في هذا المتصفح. الخادم لم يقبل التغيير.', exported: 'تم تصدير الملف.', saveError: 'تعذّر الحفظ في المتصفح.',
       badBackup: 'ملف النسخة غير صالح.', importOk: 'تمت استعادة النسخة.', noBackupData: 'لا توجد بيانات للتصدير.',
       eventAccount: 'الحساب', adminAction: 'إجراء إداري',
       actBlock: 'حجب حساب', actUnblock: 'رفع حجب', actPlan: 'تغيير خطة', actDelete: 'حذف حساب', actReset: 'تصفير بيانات حساب',
@@ -163,7 +163,7 @@
       cfmUsageT: 'Reset all usage?', cfmUsageB: 'Usage statistics for every account will be permanently deleted.',
       cfmQualityT: 'Delete all quality records?', cfmQualityB: 'Indicators, satisfaction, risks and actions for every account will be permanently deleted.',
       cfmAllT: 'Delete all accounts and data?', cfmAllB: 'All accounts, session, usage, quality and the admin log will be deleted from this browser. This cannot be undone.',
-      done: 'Action completed.', saved: 'Saved.', exported: 'File exported.',
+      done: 'Action completed.', saved: 'Saved.', savedLocal: 'Saved in this browser. The server did not accept the change.', exported: 'File exported.', saveError: 'Could not save in this browser.',
       badBackup: 'Invalid backup file.', importOk: 'Backup restored.', noBackupData: 'Nothing to export.',
       eventAccount: 'Account', adminAction: 'Admin action',
       actBlock: 'Account blocked', actUnblock: 'Account unblocked', actPlan: 'Plan changed', actDelete: 'Account deleted', actReset: 'Account data reset',
@@ -240,10 +240,11 @@
       cfmUsageT: 'Remettre à zéro l’usage ?', cfmUsageB: 'L’usage de tous les comptes sera supprimé de la base.',
       cfmQualityT: 'Supprimer tous les dossiers qualité ?', cfmQualityB: 'Indicateurs, satisfaction, risques et actions seront supprimés de la base.',
       cfmAllT: 'Supprimer tous les comptes ?', cfmAllB: 'Tous les comptes et toutes les données seront supprimés de la base. Action irréversible.',
-      done: 'Action terminée.', saved: 'Enregistré.', exported: 'Fichier exporté.',
+      done: 'Action terminée.', saved: 'Enregistré.', savedLocal: 'Enregistré dans ce navigateur. Le serveur a refusé le changement.', exported: 'Fichier exporté.', saveError: 'Impossible d’enregistrer dans ce navigateur.',
       badBackup: 'Fichier de sauvegarde invalide.', importOk: 'Sauvegarde restaurée.', noBackupData: 'Rien à exporter.',
       eventAccount: 'Compte', adminAction: 'Action admin',
-      actBlock: 'Compte bloqué', actUnblock: 'Compte débloqué', actPlan: 'Formule changée', actDelete: 'Compte supprimé', actReset: 'Données remises à zéro',
+      actBlock: 'Compte bloqué', actUnblock: 'Compte débloqué', actPlan: 'Formule changée', actDelete: 'Compte supprimé',       actApprove: 'Compte approuvé', actReject: 'Compte refusé',
+      actReset: 'Données remises à zéro',
       actImport: 'Sauvegarde restaurée', actWipeUsage: 'Usage remis à zéro', actWipeQuality: 'Dossiers qualité supprimés', actWipeAll: 'Toutes les données supprimées',
       actClear: 'Journal admin effacé', actLogin: 'Connexion admin', actLogout: 'Déconnexion admin',
       selected: 'Sélection', backupName: 'sauvegarde-uniqual', logsName: 'journal-uniqual',
@@ -300,22 +301,22 @@
     if (!iso) return t('noData');
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return t('noData');
-    return d.toLocaleDateString(lang === 'ar' ? 'ar-DZ' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
   };
   const fmtDateTime = (ts) => {
     if (!ts) return '—';
-    return new Date(ts).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
   const ago = (ts) => {
     if (!ts) return t('never');
     const s = Math.round((Date.now() - ts) / 1000);
-    if (s < 60) return lang === 'ar' ? 'الآن' : 'now';
+    if (s < 60) return lang === 'ar' ? 'الآن' : lang === 'fr' ? 'à l’instant' : 'now';
     const m = Math.round(s / 60);
-    if (m < 60) return lang === 'ar' ? `قبل ${m} د` : `${m}m ago`;
+    if (m < 60) return lang === 'ar' ? `قبل ${m} د` : lang === 'fr' ? `il y a ${m} min` : `${m}m ago`;
     const h = Math.round(m / 60);
-    if (h < 24) return lang === 'ar' ? `قبل ${h} س` : `${h}h ago`;
+    if (h < 24) return lang === 'ar' ? `قبل ${h} س` : lang === 'fr' ? `il y a ${h} h` : `${h}h ago`;
     const d = Math.round(h / 24);
-    return lang === 'ar' ? `قبل ${d} يوم` : `${d}d ago`;
+    return lang === 'ar' ? `قبل ${d} يوم` : lang === 'fr' ? `il y a ${d} j` : `${d}d ago`;
   };
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const roleName = (key) => {
@@ -352,7 +353,7 @@
     const fromDays = days ? new Date(days + 'T12:00:00').getTime() : 0;
     return Math.max(fromEvents, fromDays);
   };
-  const saveUsers = () => { if (!UQ.saveUsers(users)) toast(t('saved')); };
+  const saveUsers = () => { if (!UQ.saveUsers(users)) toast(t('saveError')); };
   const toastEl = $('#admToast');
   let toastTimer = null;
   const toast = (msg) => {
@@ -795,16 +796,16 @@
         if (!ok) return;
         const idx = users.findIndex((x) => x.email === u.email);
         if (idx < 0) return;
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
-          method: 'PATCH', body: JSON.stringify({ status: next }),
-        });
-        if (!res) return toast(t('loginNet'));
         users[idx].status = next;
         saveUsers();
         logAdmin(next === 'approved' ? 'approve' : 'reject', u.email, '');
         renderAccounts();
         renderOverview();
         toast(t('saved'));
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ status: next }),
+        });
+        if (!res) toast(t('savedLocal'));
       };
 
       const approveBtn = document.createElement('button');
@@ -832,16 +833,16 @@
         const idx = users.findIndex((x) => x.email === u.email);
         if (idx < 0) return;
         const nextBlocked = !users[idx].blocked;
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
-          method: 'PATCH', body: JSON.stringify({ blocked: nextBlocked }),
-        });
-        if (!res) return toast(t('loginNet'));
         users[idx].blocked = nextBlocked;
         saveUsers();
         logAdmin(nextBlocked ? 'block' : 'unblock', u.email, '');
         renderAccounts();
         renderOverview();
         toast(t('saved'));
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, {
+          method: 'PATCH', body: JSON.stringify({ blocked: nextBlocked }),
+        });
+        if (!res) toast(t('savedLocal'));
       });
 
       const resetBtn = document.createElement('button');
@@ -851,15 +852,16 @@
       resetBtn.addEventListener('click', async () => {
         const ok = await ask(t('cfmResetT'), t('cfmResetB').replace('{name}', u.name || u.email));
         if (!ok) return;
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}/data`, { method: 'DELETE' });
-        if (!res) return toast(t('loginNet'));
         delete usage[u.email];
         delete quality[u.email];
         writeJSON(USAGE_KEY, usage);
         writeJSON(QUALITY_KEY, quality);
+        if (dbUsage) delete dbUsage[u.email];
         logAdmin('reset', u.email, '');
         renderAll();
         toast(t('done'));
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}/data`, { method: 'DELETE' });
+        if (!res) toast(t('savedLocal'));
       });
 
       const delBtn = document.createElement('button');
@@ -869,11 +871,10 @@
       delBtn.addEventListener('click', async () => {
         const ok = await ask(t('cfmDelT'), t('cfmDelB').replace('{name}', u.name || u.email));
         if (!ok) return;
-        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, { method: 'DELETE' });
-        if (!res) return toast(t('loginNet'));
         users = users.filter((x) => x.email !== u.email);
         delete usage[u.email];
         delete quality[u.email];
+        if (dbUsage) delete dbUsage[u.email];
         saveUsers();
         writeJSON(USAGE_KEY, usage);
         writeJSON(QUALITY_KEY, quality);
@@ -884,6 +885,8 @@
         logAdmin('delete', u.email, u.name || '');
         renderAll();
         toast(t('done'));
+        const res = await adminApi(`/api/admin/users/${encodeURIComponent(u.email)}`, { method: 'DELETE' });
+        if (!res) toast(t('savedLocal'));
       });
 
       if (accStatus !== 'approved') acts.append(approveBtn);
@@ -1183,7 +1186,14 @@
   const loadDbData = async () => {
     const list = await adminApi('/api/admin/users');
     if (list && list.ok && Array.isArray(list.users)) {
-      users = list.users.slice();
+      /* Keep browser-only accounts visible so block, reset and delete reach them. */
+      const merged = list.users.slice();
+      const emails = new Set(merged.map((u) => String(u.email || '').toLowerCase()));
+      (UQ.getUsers() || []).forEach((local) => {
+        const mail = String(local && local.email || '').toLowerCase();
+        if (mail && !emails.has(mail)) { merged.push(local); emails.add(mail); }
+      });
+      users = merged;
       saveUsers();
     }
     const stats = await adminApi('/api/admin/stats');

@@ -641,9 +641,15 @@ html[lang='ar'] .serif { font-family: var(--font-serif); font-style: normal; }
 .send:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 .send:not(:disabled):hover { transform: translateY(-1px) scale(1.04); }
 
+.attach-list {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0 18px 10px;
+}
+.attach-list[hidden] { display: none; }
+
 .attach-chip {
   display: inline-flex; align-items: center; gap: 7px;
-  margin: 0 18px 10px; padding: 5px 8px 5px 12px;
+  padding: 5px 8px 5px 12px;
   border-radius: var(--r-pill); font-size: 0.72rem; color: var(--teal);
   background: color-mix(in oklch, var(--teal) 10%, transparent);
   border: 1px solid color-mix(in oklch, var(--teal) 26%, transparent);

@@ -150,6 +150,8 @@
     'auth.localNote': 'This account is stored locally in your browser only — nothing is sent to a server.',
     'auth.logout': 'Sign out', 'auth.dashboard': 'Dashboard',
     'palette.ph': 'Search a section or command…', 'palette.nav': 'navigate', 'palette.open': 'open',
+    'mock.q': 'How many requirements lack evidence?',
+    'mock.a': '6 requirements · 2 need an audit',
   };
 
   /* French: keys that are not listed fall back to English */
@@ -259,6 +261,8 @@
     'auth.localNote': 'Ce compte est enregistré dans la base et gardé en copie dans votre navigateur.',
     'auth.logout': 'Déconnexion', 'auth.dashboard': 'Tableau de bord',
     'palette.ph': 'Chercher une section ou une commande…', 'palette.nav': 'naviguer', 'palette.open': 'ouvrir',
+    'mock.q': 'Combien d’exigences manquent de preuve ?',
+    'mock.a': '6 exigences · 2 méritent un audit',
   };
 
   const LANG_KEY = 'uq-lang';
@@ -306,6 +310,7 @@
         el.setAttribute('placeholder', lang === 'ar' ? (AR_ATTR.get(k) ?? '') : (dict()[k] ?? AR_ATTR.get(k) ?? ''));
       });
       if (langCode) langCode.textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
+      if (themeBtn) themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تبديل الوضع الليلي والنهاري' : lang === 'fr' ? 'Changer de thème' : 'Toggle theme');
       if (footerLang) {
         const span = footerLang.querySelector('[data-i18n]') || footerLang;
         span.textContent = lang === 'ar' ? 'English' : lang === 'en' ? 'Français' : 'العربية';
@@ -495,14 +500,14 @@
   const chatMic = $('#chatMic');
   const chatAttach = $('#chatAttach');
   const chatFile = $('#chatFile');
-  const attachChip = $('#attachChip');
-  const attachName = $('#attachName');
-  const attachRemove = $('#attachRemove');
+  const attachList = $('#attachList');
   const newChatBtn = $('#newChat');
   const chatSuggestions = $('#chatSuggestions');
   const chatMode = $('#chatMode');
 
-  let attachedFile = null; // { name, text, chars }
+  let attachedFiles = []; // [{ name, text, chars }]
+  const MAX_FILES = 5;
+  const MAX_TOTAL_CHARS = 42000;
   let busy = false;
   const chatHistory = [];
   let aiEnabled = null;
@@ -510,7 +515,6 @@
   const MAX_FILE_CHARS = 14000;
   const chatGate = $('#chatGate');
   const chatMetrics = $('#chatMetrics');
-  const attachMeta = $('#attachMeta');
 
   const readSession = () => {
     try { return JSON.parse(localStorage.getItem('uq-session') || 'null'); }
@@ -667,33 +671,63 @@
     throw new Error('unsupported');
   };
 
-  const attachFile = async (file) => {
+  const fileMsg = (ar, en, fr) => (lang === 'ar' ? ar : lang === 'fr' ? fr : en);
+
+  const renderAttachList = () => {
+    if (!attachList) return;
+    attachList.textContent = '';
+    attachList.hidden = attachedFiles.length === 0;
+    attachedFiles.forEach((f, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'attach-chip';
+      chip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const nm = document.createElement('span');
+      nm.textContent = f.name;
+      const mt = document.createElement('span');
+      mt.className = 'attach-meta';
+      mt.textContent = f.chars + fileMsg(' حرفًا', ' chars', ' car.');
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', fileMsg('إزالة الملف', 'Remove file', 'Retirer le fichier'));
+      rm.textContent = '×';
+      rm.addEventListener('click', () => { attachedFiles.splice(i, 1); renderAttachList(); });
+      chip.append(nm, mt, rm);
+      attachList.appendChild(chip);
+    });
+  };
+
+  /* Several files at once: read them all, then send without typing a message. */
+  const addFiles = async (list) => {
     if (!isLogged()) return goAuth();
-    if (!file) return;
-    if (file.size > 12 * 1024 * 1024) {
-      showToast(lang === 'ar' ? 'حجم الملف يتجاوز 12 ميغابايت.' : lang === 'fr' ? 'Fichier de plus de 12 Mo.' : 'File is larger than 12 MB.');
-      return;
+    const files = Array.from(list || []);
+    if (!files.length) return;
+    let added = 0;
+    for (const file of files) {
+      if (!file) continue;
+      if (attachedFiles.length >= MAX_FILES) {
+        showToast(fileMsg(`الحد الأقصى ${MAX_FILES} ملفات.`, `Up to ${MAX_FILES} files.`, `Maximum ${MAX_FILES} fichiers.`));
+        break;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        showToast(fileMsg('حجم الملف يتجاوز 12 ميغابايت.', 'File is larger than 12 MB.', 'Fichier de plus de 12 Mo.'));
+        continue;
+      }
+      try {
+        const text = stripFileText(await readFileText(file));
+        if (!text) throw new Error('empty');
+        attachedFiles.push({ name: file.name, text: text.slice(0, MAX_FILE_CHARS), chars: text.length });
+        added += 1;
+        trackUsage('file', file.name, { chars: text.length });
+      } catch (err) {
+        const unsupported = err.message === 'unsupported';
+        showToast(unsupported
+          ? fileMsg('صيغة غير مدعومة — استخدم PDF أو DOCX أو TXT أو MD أو CSV أو JSON.', 'Unsupported format — use PDF, DOCX, TXT, MD, CSV or JSON.', 'Format non pris en charge — PDF, DOCX, TXT, MD, CSV ou JSON.')
+          : fileMsg('تعذّر قراءة هذا الملف.', 'Could not read that file.', 'Lecture du fichier impossible.'));
+      }
     }
-    if (attachName) attachName.textContent = file.name;
-    if (attachMeta) attachMeta.textContent = lang === 'ar' ? 'جارٍ القراءة…' : lang === 'fr' ? 'lecture…' : 'reading…';
-    if (attachChip) attachChip.hidden = false;
-    try {
-      const text = stripFileText(await readFileText(file));
-      if (!text) throw new Error('empty');
-      attachedFile = { name: file.name, text: text.slice(0, MAX_FILE_CHARS), chars: text.length };
-      if (attachMeta) attachMeta.textContent = text.length + (lang === 'ar' ? ' حرفًا' : lang === 'fr' ? ' caractères' : ' chars');
-      trackUsage('file', file.name, { chars: text.length });
-      renderChatMetrics();
-    } catch (err) {
-      attachedFile = null;
-      if (attachChip) attachChip.hidden = true;
-      if (attachMeta) attachMeta.textContent = '';
-      chatFile.value = '';
-      const unsupported = err.message === 'unsupported';
-      showToast(unsupported
-        ? (lang === 'ar' ? 'صيغة غير مدعومة — استخدم PDF أو DOCX أو TXT أو MD أو CSV أو JSON.' : lang === 'fr' ? 'Format non pris en charge — PDF, DOCX, TXT, MD, CSV ou JSON.' : 'Unsupported format — use PDF, DOCX, TXT, MD, CSV or JSON.')
-        : (lang === 'ar' ? 'تعذّر قراءة هذا الملف.' : lang === 'fr' ? 'Lecture du fichier impossible.' : 'Could not read that file.'));
-    }
+    renderAttachList();
+    renderChatMetrics();
+    if (added && !busy && chatForm) chatForm.requestSubmit();
   };
 
   // Ask the server-side AI proxy (key never reaches the browser).
@@ -870,6 +904,15 @@
       n += advice.recommendations.length;
     }
 
+    /* The local ISO 19011 score is the reference: it grows with every new file. */
+    if (window.UQISO) {
+      try {
+        window.UQISO.sync(Q);
+        const score = window.UQISO.evaluate(Q).application;
+        if (advice) { advice.application = score; Q.advice = advice; }
+      } catch (e) {}
+    }
+
     if (!n) return { filled: 0, records: 0, advice: null };
     Q.sat = Q.sat.slice(0, 20);
     Q.kpis = Q.kpis.slice(0, 20);
@@ -905,15 +948,32 @@
     }
   };
 
+  /* Several files: merge each one, keep the newest advice and the total records. */
+  const analyzeFiles = async (files) => {
+    let records = 0;
+    let filled = 0;
+    let advice = null;
+    for (const f of files) {
+      const r = await analyzeFile(f);
+      records += r.records || 0;
+      filled += r.filled || 0;
+      if (r.advice) advice = r.advice;
+    }
+    return { filled, records, advice };
+  };
+
   /* ---- ISO 19011 advice shown in the chat after a file is read ---- */
   const LEVEL_AR = { strong: 'مطبّق', partial: 'جزئي', missing: 'غائب' };
   const LEVEL_EN = { strong: 'Applied', partial: 'Partial', missing: 'Missing' };
+  const LEVEL_FR = { strong: 'Appliqué', partial: 'Partiel', missing: 'Absent' };
   const PRIO_AR = { high: 'أولوية عالية', medium: 'أولوية متوسطة', low: 'أولوية منخفضة' };
   const PRIO_EN = { high: 'High priority', medium: 'Medium priority', low: 'Low priority' };
+  const PRIO_FR = { high: 'Priorité haute', medium: 'Priorité moyenne', low: 'Priorité basse' };
+  const LEVELS = () => (lang === 'ar' ? LEVEL_AR : lang === 'fr' ? LEVEL_FR : LEVEL_EN);
+  const PRIOS = () => (lang === 'ar' ? PRIO_AR : lang === 'fr' ? PRIO_FR : PRIO_EN);
 
   const addAdvice = (advice) => {
     if (!advice || !advice.recommendations.length) return;
-    const en = lang === 'en';
     const el = document.createElement('div');
     el.className = 'msg ai';
     const inner = document.createElement('div');
@@ -925,22 +985,28 @@
     body.className = 'ai-body';
 
     const head = document.createElement('p');
-    head.textContent = en
-      ? `ISO 19011 recommendations — application level: ${advice.application}%`
-      : `توصيات ISO 19011 — نسبة التطبيق: ${advice.application}%`;
+    head.textContent = fileMsg(
+      `توصيات ISO 19011 — نسبة التطبيق: ${advice.application}%`,
+      `ISO 19011 recommendations — application level: ${advice.application}%`,
+      `Recommandations ISO 19011 — score d’application : ${advice.application} %`
+    );
     body.appendChild(head);
 
     if (advice.criteria.length) {
       const crit = document.createElement('p');
       crit.textContent = advice.criteria
-        .map((c) => `${c.name}: ${(en ? LEVEL_EN : LEVEL_AR)[c.level]}`)
+        .map((c) => `${c.name}: ${LEVELS()[c.level]}`)
         .join(' · ');
       body.appendChild(crit);
     }
 
+    const stepsTitle = document.createElement('p');
+    stepsTitle.textContent = fileMsg('خطوات رفع النسبة:', 'Steps to raise the score:', 'Étapes pour augmenter le score :');
+    body.appendChild(stepsTitle);
+
     advice.recommendations.forEach((r, i) => {
       const p = document.createElement('p');
-      const tag = (en ? PRIO_EN : PRIO_AR)[r.priority] || '';
+      const tag = PRIOS()[r.priority] || '';
       p.textContent = `${i + 1}. ${r.title}${r.criterion ? ` (${r.criterion})` : ''}${r.why ? ` — ${r.why}` : ''}${tag ? ` · ${tag}` : ''}`;
       body.appendChild(p);
     });
@@ -1132,31 +1198,32 @@
       if (!isLogged()) return goAuth();
 
       const value = chatInput.value.trim();
-      const file = attachedFile;
-      if (!value && !file) return;
+      const files = attachedFiles.slice();
+      if (!value && !files.length) return;
       if (busy) return;
 
-      const question = value || (lang === 'ar' ? 'لخّص لي هذا الملف من فضلك.' : lang === 'fr' ? 'Résume ce fichier pour moi.' : 'Summarise this file for me.');
+      const question = value || (files.length > 1
+        ? fileMsg('حلّل لي هذه الملفات وحدّث نسبة التطبيق.', 'Analyse these files and update the application score.', 'Analyse ces fichiers et mets à jour le score d’application.')
+        : fileMsg('لخّص لي هذا الملف من فضلك.', 'Summarise this file for me.', 'Résume ce fichier pour moi.'));
 
       busy = true;
       setChatting(true);
-      addUser((file ? `📎 ${file.name}\n` : '') + question);
+      addUser((files.length ? files.map((f) => `📎 ${f.name}`).join('\n') + '\n' : '') + question);
       chatInput.value = '';
       chatSend.disabled = true;
-      attachedFile = null;
-      attachChip.hidden = true;
-      attachMeta.textContent = '';
+      attachedFiles = [];
+      renderAttachList();
       chatFile.value = '';
 
-      const withFile = file
-        ? `${question}\n\n[ملف مرفق: ${file.name}]\n${file.text}`.slice(0, MAX_FILE_CHARS + 2000)
+      const withFile = files.length
+        ? `${question}\n\n[ملفات مرفقة]\n${files.map((f) => `### ${f.name}\n${f.text}`).join('\n\n')}`.slice(0, MAX_TOTAL_CHARS)
         : question;
       chatHistory.push({ role: 'user', content: withFile });
       if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
 
       trackUsage('message', question);
 
-      const fileTask = file ? analyzeFile(file) : null;
+      const fileTask = files.length ? analyzeFiles(files) : null;
       const typing = addTyping();
       const ai = await askAI(question);
       if (!ai) await sleep(reduceMotion ? 80 : 320);
@@ -1181,24 +1248,25 @@
         const body = document.createElement('div');
         body.className = 'ai-body';
         const line = document.createElement('p');
-        const en = lang === 'en';
+        const names = files.map((f) => `«${f.name}»`).join(' · ');
+        const after = result.advice ? Math.max(0, Math.min(100, Math.round(Number(result.advice.application) || 0))) : null;
         line.textContent = records
-          ? (en
-            ? `Quality dashboard updated from «${file.name}»: ${records} record(s).${recs ? ` ${recs} ISO 19011 recommendation(s) added.` : ''}`
-            : `تم تحديث لوحة الجودة من «${file.name}»: ${records} سجلًا.${recs ? ` وأُضيفت ${recs} توصية ISO 19011.` : ''}`)
+          ? fileMsg(
+            `تم تحديث لوحة الجودة من ${names}: ${records} سجلًا.${recs ? ` وأُضيفت ${recs} توصية ISO 19011.` : ''}${after !== null ? ` نسبة التطبيق الآن ${after}%.` : ''}`,
+            `Quality dashboard updated from ${names}: ${records} record(s).${recs ? ` ${recs} ISO 19011 recommendation(s) added.` : ''}${after !== null ? ` Application score is now ${after}%.` : ''}`,
+            `Tableau qualité mis à jour depuis ${names} : ${records} enregistrement(s).${recs ? ` ${recs} recommandation(s) ISO 19011 ajoutée(s).` : ''}${after !== null ? ` Score d’application : ${after} %.` : ''}`)
           : recs
-            ? (en
-              ? `The file has no quality numbers to record, but I added ${recs} ISO 19011 recommendation(s).`
-              : `الملف لا يحتوي أرقام جودة تُسجَّل، لكن أضفت ${recs} توصية ISO 19011.`)
-            : (en
-              ? 'The file is read, but it has no quality data to add to the dashboard.'
-              : 'قُرئ الملف، لكنه لا يحتوي بيانات جودة تُضاف إلى اللوحة.');
+            ? fileMsg(
+              `الملف لا يحتوي أرقام جودة تُسجَّل، لكن أضفت ${recs} توصية ISO 19011${after !== null ? ` ونسبة التطبيق الآن ${after}%` : ''}.`,
+              `The file has no quality numbers to record, but I added ${recs} ISO 19011 recommendation(s)${after !== null ? ` — application score is now ${after}%` : ''}.`,
+              `Le fichier n’a pas de chiffres qualité, mais j’ai ajouté ${recs} recommandation(s) ISO 19011${after !== null ? ` — score d’application : ${after} %` : ''}.`)
+            : fileMsg('قُرئ الملف، لكنه لا يحتوي بيانات جودة تُضاف إلى اللوحة.', 'The file is read, but it has no quality data to add to the dashboard.', 'Le fichier est lu, mais il n’a pas de données qualité à ajouter.');
         body.appendChild(line);
         inner.append(avatar, body);
         note.appendChild(inner);
         chatThread.appendChild(note);
         scrollThread();
-        if (records || recs) showToast(lang === 'ar' ? 'تم تحديث لوحة الجودة' : lang === 'fr' ? 'Tableau qualité mis à jour' : 'Dashboard updated');
+        if (records || recs) showToast(fileMsg('تم تحديث لوحة الجودة', 'Dashboard updated', 'Tableau qualité mis à jour'));
         addAdvice(result.advice);
       }
 
@@ -1221,8 +1289,8 @@
 
     newChatBtn.addEventListener('click', () => {
       chatHistory.length = 0;
-      attachedFile = null;
-      attachChip.hidden = true;
+      attachedFiles = [];
+      renderAttachList();
       chatThread.innerHTML = '';
       setChatting(false);
       chatInput.value = '';
@@ -1248,14 +1316,9 @@
       chatFile.click();
     });
     chatFile.addEventListener('change', () => {
-      const f = chatFile.files && chatFile.files[0];
-      if (f) attachFile(f);
-    });
-    attachRemove.addEventListener('click', () => {
-      attachedFile = null;
+      const list = chatFile.files ? Array.from(chatFile.files) : [];
       chatFile.value = '';
-      attachChip.hidden = true;
-      attachMeta.textContent = '';
+      if (list.length) addFiles(list);
     });
 
     chatMode.addEventListener('change', () => {
@@ -1351,7 +1414,7 @@
         if (!tip) return;
         $('#gtType').textContent = (n.type === 'req' ? 'REQUIREMENT' : n.type === 'ev' ? 'EVIDENCE' : n.type === 'kpi' ? 'INDICATOR' : 'GAP');
         $('#gtTitle').textContent = name;
-        $('#gtBody').textContent = lang === 'en' ? n.ten : n.tar;
+        $('#gtBody').textContent = lang === 'ar' ? n.tar : n.ten;
         tip.hidden = false;
         const rect = graph.getBoundingClientRect();
         const left = (n.x / 640) * rect.width;
@@ -1438,14 +1501,14 @@
       const dot = document.createElement('span');
       dot.className = 'rt-dot';
       btn.appendChild(dot);
-      btn.appendChild(document.createTextNode(lang === 'en' ? role.en : role.ar));
+      btn.appendChild(document.createTextNode(lang === 'ar' ? role.ar : role.en));
       roleTabs.appendChild(btn);
     });
 
     const role = ROLE_DATA[roleIndex];
     $('#rdEyebrow').textContent = role.eye;
-    $('#rdTitle').textContent = lang === 'en' ? role.en : role.ar;
-    $('#rdPanelTitle').textContent = lang === 'en' ? 'This week’s tasks' : 'مهام هذا الأسبوع';
+    $('#rdTitle').textContent = lang === 'ar' ? role.ar : role.en;
+    $('#rdPanelTitle').textContent = lang === 'ar' ? 'مهام هذا الأسبوع' : lang === 'fr' ? 'Tâches de la semaine' : 'This week’s tasks';
 
     const stats = $('#rdStats');
     stats.textContent = '';
@@ -1453,7 +1516,7 @@
       const d = document.createElement('div');
       d.className = 'rd-stat';
       const s = document.createElement('span');
-      s.textContent = lang === 'en' ? enL : arL;
+      s.textContent = lang === 'ar' ? arL : enL;
       const strong = document.createElement('strong');
       strong.textContent = val;
       d.appendChild(s); d.appendChild(strong);
@@ -1464,7 +1527,7 @@
     list.textContent = '';
     role.tasks.forEach(([arT, enT], i) => {
       const li = document.createElement('li');
-      li.textContent = lang === 'en' ? enT : arT;
+      li.textContent = lang === 'ar' ? arT : enT;
       const em = document.createElement('em');
       em.textContent = ['09:00', '11:30', '14:00'][i] || '';
       li.appendChild(em);
@@ -1530,7 +1593,7 @@
     if (!src.length) {
       const empty = document.createElement('li');
       empty.className = 'palette-empty';
-      empty.textContent = lang === 'en' ? 'No results' : 'لا توجد نتائج';
+      empty.textContent = lang === 'ar' ? 'لا توجد نتائج' : lang === 'fr' ? 'Aucun résultat' : 'No results';
       paletteList.appendChild(empty);
       return;
     }
@@ -1631,7 +1694,7 @@
   const roleLabel = (key) => {
     const role = ROLE_DATA.find((r) => r.en === key);
     if (!role) return key || '';
-    return lang === 'en' ? role.en : role.ar;
+    return lang === 'ar' ? role.ar : role.en;
   };
 
   const profileLine = (profile) => {
@@ -1694,7 +1757,7 @@
       removeLS(AUTH_KEYS.session);
       closeMenu();
       renderAuth();
-      showToast(lang === 'en' ? 'Signed out' : 'تم تسجيل الخروج');
+      showToast(lang === 'ar' ? 'تم تسجيل الخروج' : lang === 'fr' ? 'Déconnecté' : 'Signed out');
     });
   }
 

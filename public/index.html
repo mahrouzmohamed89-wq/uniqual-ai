@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=26" />
+<link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body>
 
@@ -173,7 +173,7 @@
           </div>
 
           <form class="chat-dock" id="chatForm" autocomplete="off">
-            <input type="file" id="chatFile" accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.rtf" hidden />
+            <input type="file" id="chatFile" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.rtf" hidden />
             <button type="button" class="dock-btn" id="chatAttach" aria-label="إرفاق ملف">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
             </button>
@@ -199,12 +199,7 @@
             </div>
           </form>
 
-          <div class="attach-chip" id="attachChip" hidden>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.6"/></svg>
-            <span id="attachName"></span>
-            <span class="attach-meta" id="attachMeta"></span>
-            <button type="button" id="attachRemove" aria-label="إزالة الملف">×</button>
-          </div>
+          <div class="attach-list" id="attachList" hidden aria-live="polite"></div>
 
           <div class="chat-metrics" id="chatMetrics" hidden>
             <span><i class="cm-dot"></i> <span data-i18n="chat.mMessages">رسائلك</span>: <strong id="cmMessages">0</strong></span>
@@ -491,8 +486,8 @@
           <h3>UniQual AI Assistant</h3>
           <p data-i18n="modules.assistant">مساعد ذكي لمدير الجودة والمدقق، مسنود بالمصادر، ويجيب بالعربية والإنجليزية.</p>
           <div class="mini mini-chat" aria-hidden="true">
-            <span class="mc-q">كم متطلبًا يفتقد دليلًا؟</span>
-            <span class="mc-a">6 متطلبات · 2 منها تستحق تدقيقًا</span>
+            <span class="mc-q" data-i18n="mock.q">كم متطلبًا يفتقد دليلًا؟</span>
+            <span class="mc-a" data-i18n="mock.a">6 متطلبات · 2 منها تستحق تدقيقًا</span>
           </div>
         </article>
       </div>
@@ -729,6 +724,7 @@
   </div>
 </dialog>
 
-<script src="app.js?v=29"></script>
+<script src="iso-auto.js?v=2"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
