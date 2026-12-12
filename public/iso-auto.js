@@ -85,7 +85,13 @@ window.UQISO = (function () {
     const topRisk = risks.length ? Math.max(...risks.map((r) => (Number(r.prob) || 1) * (Number(r.impact) || 1))) : 0;
     const riskCtl = risks.length ? pct(100 - Math.min(100, topRisk * 4)) : 0;
     const records = sat.length + kpis.length + actions.length + risks.length + reqs.filter((r) => r && r.evidence).length;
-    const depth = pct(records * 10);
+    /* Count every uploaded file, so a new upload always moves the score. */
+    const srcs = new Set();
+    ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => arr(Q[k]).forEach((it) => {
+      if (it && it.src) srcs.add(String(it.src));
+    }));
+    const files = Math.max(srcs.size, arr(Q.files).length);
+    const depth = pct(100 * (1 - Math.exp(-(records + files * 5) / 12)));
     const analysis = Q.advice || Q.compare ? 100 : 0;
 
     return { kpiScore, coverage, satScore, closure, riskCtl, depth, analysis };

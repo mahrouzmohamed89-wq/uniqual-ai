@@ -530,6 +530,21 @@
 .qual-auto strong { font-size: 0.78rem; }
 .qual-auto span { font-size: 0.7rem; color: var(--muted); line-height: 1.75; }
 
+/* one row per analysed file */
+.qual-files {
+  display: flex; flex-direction: column; gap: 6px;
+  margin: 4px 0 10px; padding: 11px 13px; border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in oklch, var(--text) 1.5%, transparent);
+}
+.qual-files[hidden] { display: none; }
+.qf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.qf-head .mono { font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.qf-row { display: flex; align-items: center; gap: 10px; padding-top: 6px; border-top: 1px dashed color-mix(in oklch, var(--text) 10%, transparent); }
+.qf-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qf-name { font-size: 0.74rem; font-weight: 600; overflow-wrap: anywhere; }
+.qf-main .qc-meta { font-size: 0.66rem; color: var(--muted); }
+
 .qual-scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 2px 0 6px; }
 .score-card {
   display: flex; flex-direction: column; gap: 8px;

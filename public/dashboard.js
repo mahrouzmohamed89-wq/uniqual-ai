@@ -95,6 +95,7 @@
       autoTag: 'تلقائي',       isoNoAdvice2: 'التوصيات الذكية تظهر بعد رفع تقرير أو الضغط على «قارن بالمعايير». النسبة أعلاه محسوبة من بياناتك.',
       allStrong: 'كل المعايير فوق 80% — حافظ على الأدلة محدّثة.',
       uploadTitle: 'رفع تقرير PDF', uploadHint: 'PDF أو DOCX أو TXT أو CSV — يُقرأ ويُملأ وحده', uploadReading: 'جارٍ قراءة التقرير…',
+      filesTitle: 'الملفات المحلَّلة', filesCount: 'ملف', filesRecords: 'سجل مستخرج', filesSat: 'تقييم', filesKpi: 'مؤشر', filesReq: 'متطلب', filesAction: 'إجراء', filesRisk: 'خطر',
       uploadOk: 'تمت إضافة نتائج التقرير إلى اللوحة.', uploadFail: 'تعذّرت قراءة هذا التقرير.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
       qaGauge: 'تطبيق ISO 19011', qaRadar: 'المعايير السبعة', qaBars: 'المؤشرات مقابل الهدف',
@@ -184,6 +185,7 @@
       autoTag: 'automatic', isoNoAdvice2: 'Smart recommendations appear after you upload a report or press “Compare with the criteria”. The level above comes from your data.',
       allStrong: 'Every criterion is above 80% — keep your evidence current.',
       uploadTitle: 'Upload a PDF report', uploadHint: 'PDF, DOCX, TXT or CSV — read and filled automatically', uploadReading: 'Reading the report…',
+      filesTitle: 'Analysed files', filesCount: 'file(s)', filesRecords: 'records extracted', filesSat: 'rating', filesKpi: 'KPI', filesReq: 'requirement', filesAction: 'action', filesRisk: 'risk',
       uploadOk: 'The report results were added to the board.', uploadFail: 'Could not read that report.',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
       qaGauge: 'ISO 19011 application', qaRadar: 'The seven criteria', qaBars: 'Indicators vs target',
@@ -273,6 +275,7 @@
       autoTag: 'automatique', isoNoAdvice2: 'Les recommandations arrivent après un rapport ou « Comparer aux critères ». Le niveau ci-dessus vient de vos données.',
       allStrong: 'Tous les critères sont au-dessus de 80 % — gardez les preuves à jour.',
       uploadTitle: 'Importer un rapport PDF', uploadHint: 'PDF, DOCX, TXT ou CSV — lu et rempli automatiquement', uploadReading: 'Lecture du rapport…',
+      filesTitle: 'Fichiers analysés', filesCount: 'fichier(s)', filesRecords: 'enregistrements extraits', filesSat: 'note', filesKpi: 'indicateur', filesReq: 'exigence', filesAction: 'action', filesRisk: 'risque',
       uploadOk: 'Les résultats du rapport sont ajoutés au tableau.', uploadFail: 'Impossible de lire ce rapport.',
       isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
       lvlStrong: 'Appliqué', lvlPartial: 'Partiel', lvlMissing: 'Absent',
@@ -601,6 +604,54 @@
     return tag;
   };
 
+  /* One row for every analysed file, counted from the records themselves. */
+  const fileRows = () => {
+    const keys = ['sat', 'kpis', 'actions', 'risks', 'reqs'];
+    const rows = new Map();
+    keys.forEach((k) => (Q[k] || []).forEach((it) => {
+      const name = it && it.src ? String(it.src) : '';
+      if (!name) return;
+      const row = rows.get(name) || { name, sat: 0, kpis: 0, actions: 0, risks: 0, reqs: 0 };
+      row[k] += 1;
+      rows.set(name, row);
+    }));
+    (Array.isArray(Q.files) ? Q.files : []).forEach((f) => {
+      if (!f || !f.name) return;
+      const row = rows.get(f.name) || { name: f.name, sat: 0, kpis: 0, actions: 0, risks: 0, reqs: 0 };
+      keys.forEach((k) => { if (Number(f[k]) > row[k]) row[k] = Number(f[k]); });
+      rows.set(f.name, row);
+    });
+    const sum = (r) => r.sat + r.kpis + r.actions + r.risks + r.reqs;
+    return [...rows.values()].sort((a, b) => sum(b) - sum(a));
+  };
+
+  const renderFiles = () => {
+    const box = $('#qualFiles');
+    if (!box) return;
+    box.textContent = '';
+    const rows = fileRows();
+    if (!rows.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const total = rows.reduce((s, r) => s + r.sat + r.kpis + r.actions + r.risks + r.reqs, 0);
+    const head = mkEl('div', 'qf-head');
+    head.append(mkEl('span', 'mono', t('filesTitle')), mkEl('span', 'qc-meta', `${rows.length} ${t('filesCount')} · ${total} ${t('filesRecords')}`));
+    box.appendChild(head);
+    rows.forEach((r) => {
+      const row = mkEl('div', 'qf-row');
+      const main = mkEl('div', 'qf-main');
+      main.append(mkEl('span', 'qf-name', r.name));
+      const parts = [];
+      if (r.sat) parts.push(`${r.sat} ${t('filesSat')}`);
+      if (r.kpis) parts.push(`${r.kpis} ${t('filesKpi')}`);
+      if (r.reqs) parts.push(`${r.reqs} ${t('filesReq')}`);
+      if (r.actions) parts.push(`${r.actions} ${t('filesAction')}`);
+      if (r.risks) parts.push(`${r.risks} ${t('filesRisk')}`);
+      main.append(mkEl('span', 'qc-meta', parts.join(' · ')));
+      row.appendChild(main);
+      box.appendChild(row);
+    });
+  };
+
   const renderQuality = () => {
     const kpis = $('#qualKpis');
     kpis.textContent = '';
@@ -707,6 +758,7 @@
       li.append(main, pill, delBtn('reqs', item.id));
       reqList.appendChild(li);
     });
+    renderFiles();
   };
 
   const autoEval = () => (window.UQISO ? window.UQISO.evaluate(Q) : { application: 0, criteria: [] });
@@ -1810,6 +1862,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     const src = String(fileName || '').slice(0, 90);
     const keyOf = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
     let n = 0;
+    const counts = { sat: 0, kpis: 0, actions: 0, risks: 0, reqs: 0 };
 
     if (data.satisfaction && data.satisfaction.rating) {
       Q.sat.unshift({
@@ -1818,7 +1871,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
         audience: ['students', 'faculty', 'staff', 'beneficiaries'].includes(data.satisfaction.audience) ? data.satisfaction.audience : 'students',
         note: String(data.satisfaction.note || '').slice(0, 90), src, ts: Date.now(),
       });
-      n += 1;
+      n += 1; counts.sat += 1;
     }
     (Array.isArray(data.kpis) ? data.kpis : []).forEach((k) => {
       const name = String(k && k.name || '').trim().slice(0, 60);
@@ -1828,7 +1881,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       const found = Q.kpis.find((x) => keyOf(x.name) === keyOf(name));
       if (found) { found.value = value; if (target > 0) found.target = target; found.src = src; }
       else Q.kpis.push({ id: newId(), name, value, target: target > 0 ? target : 100, src });
-      n += 1;
+      n += 1; counts.kpis += 1;
     });
     (Array.isArray(data.actions) ? data.actions : []).forEach((a) => {
       const title = String(a && a.title || '').trim().slice(0, 80);
@@ -1837,7 +1890,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       const found = Q.actions.find((x) => keyOf(x.title) === keyOf(title));
       if (found) { found.status = status; found.src = src; }
       else Q.actions.push({ id: newId(), title, status, src });
-      n += 1;
+      n += 1; counts.actions += 1;
     });
     (Array.isArray(data.risks) ? data.risks : []).forEach((r) => {
       const title = String(r && r.title || '').trim().slice(0, 80);
@@ -1847,7 +1900,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       const found = Q.risks.find((x) => keyOf(x.title) === keyOf(title));
       if (found) { found.prob = prob; found.impact = impact; found.src = src; }
       else Q.risks.push({ id: newId(), title, prob, impact, src });
-      n += 1;
+      n += 1; counts.risks += 1;
     });
     (Array.isArray(data.requirements) ? data.requirements : []).forEach((r) => {
       const name = String(r && r.name || '').trim().slice(0, 90);
@@ -1855,7 +1908,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       const found = Q.reqs.find((x) => !x.key && keyOf(x.name) === keyOf(name));
       if (found) { if (r.evidence) found.evidence = true; found.src = src; }
       else Q.reqs.push({ id: newId(), name, evidence: !!r.evidence, src });
-      n += 1;
+      n += 1; counts.reqs += 1;
     });
     if (data.advice && ((Array.isArray(data.advice.recommendations) && data.advice.recommendations.length) || (Array.isArray(data.advice.criteria) && data.advice.criteria.length))) {
       Q.advice = {
@@ -1875,6 +1928,13 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       };
       n += Q.advice.recommendations.length || 1;
     }
+
+    /* Every uploaded file keeps its own record counts, so the dashboard shows all of them. */
+    if (!Array.isArray(Q.files)) Q.files = [];
+    const rec = Q.files.find((f) => f && keyOf(f.name) === keyOf(src));
+    if (rec) Object.assign(rec, counts, { ts: Date.now() });
+    else Q.files.unshift(Object.assign({ id: newId(), name: src, ts: Date.now() }, counts));
+    Q.files = Q.files.slice(0, 12);
 
     Q.sat = Q.sat.slice(0, 20);
     Q.kpis = Q.kpis.slice(0, 20);
@@ -1917,7 +1977,8 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
         if (!n) throw new Error('noData');
         commit(`${t('uploadTitle')}: ${file.name}`, 'quality');
         const now = Math.round(Number(autoEval().application) || 0);
-        showToast(`${t('uploadOk')} · ${t('isoApply')}: ${now}%`);
+        const nFiles = fileRows().length;
+        showToast(`${t('uploadOk')} · ${t('isoApply')}: ${now}% · ${nFiles} ${t('filesCount')}`);
       } catch (e) {
         const why = String(e && e.message);
         showToast(why === 'unsupported'

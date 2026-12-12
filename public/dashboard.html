@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=26" />
-<link rel="stylesheet" href="dashboard.css?v=39" />
+<link rel="stylesheet" href="dashboard.css?v=40" />
 </head>
 <body class="dash-page">
 
@@ -185,9 +185,11 @@
           </div>
           <a class="btn btn-primary btn-sm" href="index.html#chat" data-i18n="qualityAutoBtn">أرفق ملفًا في المحادثة</a>
           <button class="btn btn-ghost btn-sm" id="uploadBtn" type="button" data-i18n="uploadTitle">رفع تقرير PDF</button>
-          <input id="uploadFile" type="file" accept=".pdf,.txt,.csv,.md,.json" hidden />
+          <input id="uploadFile" type="file" accept=".pdf,.docx,.txt,.csv,.md,.json,.rtf" hidden />
           <button class="btn btn-ghost btn-sm" id="manualToggle" type="button" aria-pressed="false" data-i18n="manualToggle">إدخال يدوي</button>
         </div>
+
+        <div class="qual-files" id="qualFiles" hidden></div>
 
         <div class="qual-scores" id="qualScores"></div>
 
@@ -440,7 +442,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="auth-store.js?v=22"></script>
-<script src="iso-auto.js?v=2"></script>
-<script src="dashboard.js?v=49"></script>
+  <script src="iso-auto.js?v=3"></script>
+  <script src="dashboard.js?v=50"></script>
 </body>
 </html>
