@@ -37,15 +37,19 @@
   if (Q.advice && !Array.isArray(Q.advice.recommendations)) Q.advice = null;
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+  /* The stored copy is read before anything can be written: an empty page
+     state must never overwrite the account records. */
+  let dbLoaded = false;
+  const canSave = () => !dbOnly || dbLoaded;
   const saveQuality = () => {
     if (window.UQISO) window.UQISO.sync(Q);
     qualityAll[session.email] = Q;
     if (!dbOnly) { try { localStorage.setItem(QUALITY_KEY, JSON.stringify(qualityAll)); } catch (e) {} }
-    if (UQ && UQ.pushData) UQ.pushData('quality', session.email, Q);
+    if (UQ && UQ.pushData && canSave()) UQ.pushData('quality', session.email, Q);
   };
   const persistQuality = async () => {
     saveQuality();
-    if (!UQ || !UQ.pushData) return true;
+    if (!UQ || !UQ.pushData || !canSave()) return false;
     const ok = await UQ.pushData('quality', session.email, Q);
     if (!ok) showToast(t('saveFailed'));
     return ok;
@@ -57,7 +61,7 @@
     u.days[day] = (u.days[day] || 0) + 1;
     usageAll[session.email] = u;
     if (!dbOnly) { try { localStorage.setItem(USAGE_KEY, JSON.stringify(usageAll)); } catch (e) {} }
-    if (UQ && UQ.pushData) UQ.pushData('usage', session.email, u);
+    if (UQ && UQ.pushData && canSave()) UQ.pushData('usage', session.email, u);
   };
   const userRecord = ((UQ.getUsers() || []).find((x) => x.email === session.email) || {});
   const currentPlanId = ['free', 'pro', 'enterprise'].includes(userRecord.plan) ? userRecord.plan : 'free';
@@ -107,6 +111,13 @@
       uploadTitle: 'رفع تقرير PDF', uploadHint: 'PDF أو DOCX أو TXT أو CSV — يُقرأ ويُملأ وحده', uploadReading: 'جارٍ قراءة التقرير…',
       filesTitle: 'الملفات المحلَّلة', filesCount: 'ملف', filesRecords: 'سجل مستخرج', filesSat: 'تقييم', filesKpi: 'مؤشر', filesReq: 'متطلب', filesAction: 'إجراء', filesRisk: 'خطر',
       uploadOk: 'تمت إضافة نتائج التقرير إلى اللوحة.', uploadFail: 'تعذّرت قراءة هذا التقرير.',
+      findingsKicker: 'RESULTS · RISKS · PLAN', findingsTitle: 'النتائج والملاحظات والخطة',
+      findingsSub: 'من أحدث ملف: ما توصلت إليه، أسباب المخاطر، الإجراءات والملاحظات، ثم الخطة المقترحة.',
+      findingsResults: 'النتائج المتوصل إليها', findingsRisks: 'المخاطر وأسبابها', findingsNotes: 'ملاحظات مهنية', findingsPlan: 'الخطة المقترحة',
+      findingsEmpty: 'أرفق ملفًا ليظهر هنا ما توصلت إليه، والمخاطر وأسبابها، والملاحظات، والخطة.',
+      findingsWhen: 'المدة', findingsOwner: 'المسؤول', findingsCount: 'المخاطر بأسبابها',
+      causeLabel: 'السبب', effectLabel: 'الأثر', treatmentLabel: 'المعالجة', ownerShort: 'المسؤول', dueShort: 'الموعد',
+      aiAttach: 'أرفق ملفًا للتحليل', aiAnalysing: 'يقرأ الملف ويحدّث اللوحة…',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
       qaGauge: 'تطبيق ISO 19011', qaRadar: 'المعايير السبعة', qaBars: 'المؤشرات مقابل الهدف',
       qaMatrix: 'مصفوفة المخاطر', qaNoData: 'أرفق ملفًا في المحادثة ليبدأ التحليل.', qaEmpty: 'لا بيانات',
@@ -199,6 +210,13 @@
       uploadTitle: 'Upload a PDF report', uploadHint: 'PDF, DOCX, TXT or CSV — read and filled automatically', uploadReading: 'Reading the report…',
       filesTitle: 'Analysed files', filesCount: 'file(s)', filesRecords: 'records extracted', filesSat: 'rating', filesKpi: 'KPI', filesReq: 'requirement', filesAction: 'action', filesRisk: 'risk',
       uploadOk: 'The report results were added to the board.', uploadFail: 'Could not read that report.',
+      findingsKicker: 'RESULTS · RISKS · PLAN', findingsTitle: 'Results, risks and plan',
+      findingsSub: 'From the latest file: what it reached, the causes of risk, the actions and notes, then the suggested plan.',
+      findingsResults: 'Results reached', findingsRisks: 'Risks and their causes', findingsNotes: 'Professional notes', findingsPlan: 'Suggested plan',
+      findingsEmpty: 'Attach a file and its results, risk causes, notes and plan appear here.',
+      findingsWhen: 'Timing', findingsOwner: 'Owner', findingsCount: 'Risks with a cause',
+      causeLabel: 'Cause', effectLabel: 'Effect', treatmentLabel: 'Treatment', ownerShort: 'Owner', dueShort: 'Due',
+      aiAttach: 'Attach a file to analyse', aiAnalysing: 'Reading the file and updating the board…',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
       qaGauge: 'ISO 19011 application', qaRadar: 'The seven criteria', qaBars: 'Indicators vs target',
       qaMatrix: 'Risk matrix', qaNoData: 'Attach a file in the chat to start the analysis.', qaEmpty: 'No data',
@@ -291,6 +309,13 @@
       uploadTitle: 'Importer un rapport PDF', uploadHint: 'PDF, DOCX, TXT ou CSV — lu et rempli automatiquement', uploadReading: 'Lecture du rapport…',
       filesTitle: 'Fichiers analysés', filesCount: 'fichier(s)', filesRecords: 'enregistrements extraits', filesSat: 'note', filesKpi: 'indicateur', filesReq: 'exigence', filesAction: 'action', filesRisk: 'risque',
       uploadOk: 'Les résultats du rapport sont ajoutés au tableau.', uploadFail: 'Impossible de lire ce rapport.',
+      findingsKicker: 'RÉSULTATS · RISQUES · PLAN', findingsTitle: 'Résultats, risques et plan',
+      findingsSub: 'Depuis le dernier fichier : les résultats, les causes des risques, les actions, les notes et le plan proposé.',
+      findingsResults: 'Résultats atteints', findingsRisks: 'Risques et causes', findingsNotes: 'Notes professionnelles', findingsPlan: 'Plan proposé',
+      findingsEmpty: 'Joignez un fichier : ses résultats, causes de risque, notes et plan s’affichent ici.',
+      findingsWhen: 'Délai', findingsOwner: 'Responsable', findingsCount: 'Risques avec cause',
+      causeLabel: 'Cause', effectLabel: 'Effet', treatmentLabel: 'Traitement', ownerShort: 'Responsable', dueShort: 'Échéance',
+      aiAttach: 'Joindre un fichier à analyser', aiAnalysing: 'Lecture du fichier et mise à jour…',
       isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
       lvlStrong: 'Appliqué', lvlPartial: 'Partiel', lvlMissing: 'Absent',
       prioHigh: 'Élevée', prioMedium: 'Moyenne', prioLow: 'Faible', priority: 'Priorité',
@@ -539,7 +564,7 @@
       [t('accOrg'), orgLine() || '—'],
       [t('accCreated'), userRecord.createdAt ? new Date(userRecord.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB') : '—'],
       [t('accSession'), t('activeNow')],
-      [t('accStorage'), t('browserLocal')],
+      [t('accStorage'), dbOnly ? 'MongoDB' : t('browserLocal')],
       [t('accSecurity'), t('hashed')],
     ];
     const grid = $('#accountRows');
@@ -723,7 +748,9 @@
       const fill = mkEl('i', '');
       fill.style.width = pct + '%';
       bar.appendChild(fill);
-      li.append(head, bar, delBtn('kpis', item.id));
+      li.append(head, bar);
+      if (item.note) li.appendChild(mkEl('span', 'qc-note', item.note));
+      li.appendChild(delBtn('kpis', item.id));
       li.classList.add('has-del');
       kpiList.appendChild(li);
     });
@@ -741,7 +768,11 @@
       main.append(mkEl('span', 'qc-title', item.title), status);
       const actTag = aiTag(item);
       if (actTag) main.appendChild(actTag);
-      li.append(main, delBtn('actions', item.id));
+      const actMeta = [item.owner && `${t('ownerShort')}: ${item.owner}`, item.due && `${t('dueShort')}: ${item.due}`].filter(Boolean).join(' · ');
+      if (actMeta) main.appendChild(mkEl('span', 'qc-meta', actMeta));
+      li.append(main);
+      if (item.note) li.appendChild(mkEl('span', 'qc-note', item.note));
+      li.appendChild(delBtn('actions', item.id));
       actionList.appendChild(li);
     });
 
@@ -756,7 +787,11 @@
       main.append(mkEl('span', 'qc-title', item.title), mkEl('span', 'qc-risk r-' + level, `${score} · ${t(level)}`));
       const riskTag = aiTag(item);
       if (riskTag) main.appendChild(riskTag);
-      li.append(main, delBtn('risks', item.id));
+      li.append(main);
+      if (item.cause) li.appendChild(mkEl('span', 'qc-note', `${t('causeLabel')}: ${item.cause}`));
+      if (item.effect) li.appendChild(mkEl('span', 'qc-note', `${t('effectLabel')}: ${item.effect}`));
+      if (item.treatment) li.appendChild(mkEl('span', 'qc-note fd-treat', `${t('treatmentLabel')}: ${item.treatment}`));
+      li.appendChild(delBtn('risks', item.id));
       riskList.appendChild(li);
     });
 
@@ -785,6 +820,72 @@
       reqList.appendChild(li);
     });
     renderFiles();
+    renderFindings();
+  };
+
+  /* Results, risks with their causes, notes and the plan: one readable block. */
+  const renderFindings = () => {
+    const box = $('#findingsBody');
+    if (!box) return;
+    box.textContent = '';
+    const risks = (Q.risks || []).filter((r) => r && (r.cause || r.treatment)).slice()
+      .sort((a, b) => (Number(b.prob) * Number(b.impact)) - (Number(a.prob) * Number(a.impact)));
+    const notes = Array.isArray(Q.notes) ? Q.notes : [];
+    const plan = Array.isArray(Q.plan) ? Q.plan : [];
+    if (!Q.summary && !risks.length && !notes.length && !plan.length) {
+      box.appendChild(mkEl('p', 'qc-empty', t('findingsEmpty')));
+      return;
+    }
+
+    if (Q.summary) {
+      const block = mkEl('div', 'fd-block');
+      block.append(mkEl('span', 'mono qc-sub', t('findingsResults')), mkEl('p', 'fd-summary', Q.summary));
+      box.appendChild(block);
+    }
+
+    if (risks.length) {
+      const block = mkEl('div', 'fd-block');
+      block.append(mkEl('span', 'mono qc-sub', `${t('findingsRisks')} · ${risks.length}`));
+      const ul = mkEl('ul', 'fd-list');
+      risks.slice(0, 4).forEach((r) => {
+        const score = Number(r.prob) * Number(r.impact);
+        const level = score >= 15 ? 'high' : score >= 7 ? 'mid' : 'low';
+        const li = mkEl('li', 'fd-item');
+        const head = mkEl('div', 'fd-head');
+        head.append(mkEl('span', 'qc-title', r.title), mkEl('span', 'qc-risk r-' + level, `${score}/25`));
+        li.appendChild(head);
+        if (r.cause) li.appendChild(mkEl('span', 'fd-line', `${t('causeLabel')}: ${r.cause}`));
+        if (r.effect) li.appendChild(mkEl('span', 'fd-line', `${t('effectLabel')}: ${r.effect}`));
+        if (r.treatment) li.appendChild(mkEl('span', 'fd-line fd-treat', `${t('treatmentLabel')}: ${r.treatment}`));
+        ul.appendChild(li);
+      });
+      block.appendChild(ul);
+      box.appendChild(block);
+    }
+
+    if (notes.length) {
+      const block = mkEl('div', 'fd-block');
+      block.appendChild(mkEl('span', 'mono qc-sub', t('findingsNotes')));
+      const ul = mkEl('ul', 'fd-notes');
+      notes.slice(0, 6).forEach((item) => ul.appendChild(mkEl('li', 'fd-line', item.text)));
+      block.appendChild(ul);
+      box.appendChild(block);
+    }
+
+    if (plan.length) {
+      const block = mkEl('div', 'fd-block');
+      block.appendChild(mkEl('span', 'mono qc-sub', t('findingsPlan')));
+      const ol = mkEl('ol', 'fd-plan');
+      plan.slice(0, 5).forEach((item) => {
+        const li = mkEl('li', 'fd-item');
+        li.appendChild(mkEl('strong', 'fd-step', item.step));
+        const meta = [item.when && `${t('findingsWhen')}: ${item.when}`, item.owner && `${t('findingsOwner')}: ${item.owner}`].filter(Boolean).join(' · ');
+        if (meta) li.appendChild(mkEl('span', 'fd-meta', meta));
+        ol.appendChild(li);
+      });
+      block.appendChild(ol);
+      box.appendChild(block);
+    }
   };
 
   const autoEval = () => (window.UQISO ? window.UQISO.evaluate(Q) : { application: 0, criteria: [] });
@@ -1061,6 +1162,8 @@
     const box = $('#aiInsightBody');
     const btn = $('#aiInsightBtn');
     if (insightBusy.v) return;
+    /* The database copy may still be on its way: read it before analysing. */
+    if (dbOnly && !dbLoaded) await pullDbQuality();
     if (!hasQuality()) {
       if (force) showToast(ti('empty'));
       return;
@@ -1317,6 +1420,7 @@
 
   const askCompare = async () => {
     if (cmpBusy.value) return;
+    if (dbOnly && !dbLoaded) await pullDbQuality();
     const hasData = ['sat', 'kpis', 'actions', 'risks', 'reqs'].some((k) => Array.isArray(Q[k]) && Q[k].length);
     if (!hasData) return showToast(t('cmpNotEnough'));
     cmpBusy.value = true;
@@ -1934,18 +2038,24 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       const value = Number(k && k.value);
       if (!name || !Number.isFinite(value)) return;
       const target = Number(k && k.target);
+      const note = String(k && k.note || '').slice(0, 90);
       const found = Q.kpis.find((x) => keyOf(x.name) === keyOf(name));
-      if (found) { found.value = value; if (target > 0) found.target = target; found.src = src; }
-      else Q.kpis.push({ id: newId(), name, value, target: target > 0 ? target : 100, src });
+      if (found) { found.value = value; if (target > 0) found.target = target; if (note) found.note = note; found.src = src; }
+      else Q.kpis.push({ id: newId(), name, value, target: target > 0 ? target : 100, note, src });
       n += 1; counts.kpis += 1;
     });
     (Array.isArray(data.actions) ? data.actions : []).forEach((a) => {
       const title = String(a && a.title || '').trim().slice(0, 80);
       if (!title) return;
       const status = ['open', 'progress', 'closed'].includes(a && a.status) ? a.status : 'open';
+      const extra = {
+        owner: String(a && a.owner || '').slice(0, 40),
+        due: String(a && a.due || '').slice(0, 40),
+        note: String(a && a.note || '').slice(0, 90),
+      };
       const found = Q.actions.find((x) => keyOf(x.title) === keyOf(title));
-      if (found) { found.status = status; found.src = src; }
-      else Q.actions.push({ id: newId(), title, status, src });
+      if (found) { found.status = status; Object.assign(found, extra); found.src = src; }
+      else Q.actions.push(Object.assign({ id: newId(), title, status, src }, extra));
       n += 1; counts.actions += 1;
     });
     (Array.isArray(data.risks) ? data.risks : []).forEach((r) => {
@@ -1953,17 +2063,23 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       if (!title) return;
       const prob = Number(r && r.probability) || 1;
       const impact = Number(r && r.impact) || 1;
+      const extra = {
+        cause: String(r && r.cause || '').slice(0, 140),
+        effect: String(r && r.effect || '').slice(0, 120),
+        treatment: String(r && r.treatment || '').slice(0, 140),
+      };
       const found = Q.risks.find((x) => keyOf(x.title) === keyOf(title));
-      if (found) { found.prob = prob; found.impact = impact; found.src = src; }
-      else Q.risks.push({ id: newId(), title, prob, impact, src });
+      if (found) { found.prob = prob; found.impact = impact; Object.assign(found, extra); found.src = src; }
+      else Q.risks.push(Object.assign({ id: newId(), title, prob, impact, src }, extra));
       n += 1; counts.risks += 1;
     });
     (Array.isArray(data.requirements) ? data.requirements : []).forEach((r) => {
       const name = String(r && r.name || '').trim().slice(0, 90);
       if (!name) return;
+      const note = String(r && r.note || '').slice(0, 90);
       const found = Q.reqs.find((x) => !x.key && keyOf(x.name) === keyOf(name));
-      if (found) { if (r.evidence) found.evidence = true; found.src = src; }
-      else Q.reqs.push({ id: newId(), name, evidence: !!r.evidence, src });
+      if (found) { if (r.evidence) found.evidence = true; if (note) found.note = note; found.src = src; }
+      else Q.reqs.push({ id: newId(), name, evidence: !!r.evidence, note, src });
       n += 1; counts.reqs += 1;
     });
     if (data.advice && ((Array.isArray(data.advice.recommendations) && data.advice.recommendations.length) || (Array.isArray(data.advice.criteria) && data.advice.criteria.length))) {
@@ -1984,6 +2100,35 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       };
       n += Q.advice.recommendations.length || 1;
     }
+
+    /* The analysis stays readable after the file is closed. */
+    const summary = typeof data.summary === 'string' ? data.summary.trim().slice(0, 320) : '';
+    if (summary) Q.summary = summary;
+    if (!Array.isArray(Q.notes)) Q.notes = [];
+    (Array.isArray(data.notes) ? data.notes : []).forEach((item) => {
+      const text = String((item && item.text) || (typeof item === 'string' ? item : '')).trim();
+      if (!text) return;
+      if (Q.notes.some((x) => keyOf(x.text) === keyOf(text))) return;
+      Q.notes.unshift({ id: newId(), text: text.slice(0, 120), src, ts: Date.now() });
+      n += 1;
+    });
+    Q.notes = Q.notes.slice(0, 12);
+    if (!Array.isArray(Q.plan)) Q.plan = [];
+    (Array.isArray(data.plan) ? data.plan : []).forEach((item) => {
+      const step = String(item && item.step || '').trim();
+      if (!step) return;
+      if (Q.plan.some((x) => keyOf(x.step) === keyOf(step))) return;
+      Q.plan.push({
+        id: newId(), step: step.slice(0, 90),
+        when: String(item && item.when || '').slice(0, 40),
+        owner: String(item && item.owner || '').slice(0, 40),
+        src,
+      });
+      n += 1;
+    });
+    Q.plan = Q.plan.slice(0, 8);
+    /* New numbers make the old AI brief stale: it is generated again. */
+    if (n) Q.insight = null;
 
     /* Every uploaded file keeps its own record counts, so the dashboard shows all of them. */
     if (!Array.isArray(Q.files)) Q.files = [];
@@ -2006,6 +2151,45 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     promise,
     new Promise((_, reject) => { setTimeout(() => reject(new Error(reason || 'timeout')), ms); }),
   ]);
+  /* One path for every upload: the PDF button and the assistant attach button
+     both read the file, fill the board and keep a readable analysis. */
+  const analyseToBoard = async (file) => {
+    const text = await withLimit(window.UQISO.read(file), 60000, 'readTimeout');
+    if (!text) throw new Error('empty');
+    const res = await withLimit(fetch('/api/ai-extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, name: file.name, lang }),
+    }), 120000, 'aiTimeout');
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json || !json.data) throw new Error('bad');
+    const n = mergeExtract(json.data, file.name);
+    if (!n) throw new Error('noData');
+    commit(`${t('uploadTitle')}: ${file.name}`, 'quality');
+    return { n, data: json.data };
+  };
+
+  /* The prompt the assistant answers from: the extracted values, not the raw file. */
+  const extractPrompt = (name, data) => {
+    const lines = [];
+    if (data.summary) lines.push(`${pickMsg('النتائج', 'Results', 'Résultats')}: ${data.summary}`);
+    const group = (title, list, fmt) => {
+      const items = (Array.isArray(list) ? list : []).slice(0, 5);
+      if (items.length) lines.push(`${title}: ` + items.map(fmt).join(' | '));
+    };
+    group(pickMsg('المؤشرات', 'Indicators', 'Indicateurs'), data.kpis, (k) => `${k.name} ${k.value}/${k.target || 100}`);
+    group(pickMsg('المخاطر', 'Risks', 'Risques'), data.risks, (r) => `${r.title}${r.cause ? ` (${r.cause})` : ''} ${r.probability}×${r.impact}`);
+    group(pickMsg('الإجراءات', 'Actions', 'Actions'), data.actions, (a) => `${a.title} [${a.status}]`);
+    const adv = data.advice;
+    if (adv && Array.isArray(adv.criteria) && adv.criteria.length) {
+      lines.push(`${pickMsg('المعايير', 'Criteria', 'Critères')}: ` + adv.criteria.map((c) => `${c.name} ${c.level}`).join(' | '));
+    }
+    return pickMsg(
+      `حلّل تقرير «${name}» باحترافية في 4 أقسام قصيرة: (1) أهم 3 نتائج بالأرقام. (2) المخاطر وأسبابها وأثرها. (3) الإجراءات والخطة المقترحة بالمسؤول والمدة. (4) ملاحظتان مهنيتان على جودة الأدلة.\n${lines.join('\n')}`,
+      `Analyse the report “${name}” professionally in 4 short parts: (1) the top 3 results with numbers. (2) The risks, their causes and effect. (3) The actions and the plan with owner and timing. (4) Two professional notes on evidence quality.\n${lines.join('\n')}`,
+      `Analysez le rapport « ${name} » en 4 parties courtes : (1) les 3 résultats chiffrés. (2) Les risques, leurs causes et effets. (3) Les actions et le plan avec responsable et délai. (4) Deux notes professionnelles sur la qualité des preuves.\n${lines.join('\n')}`);
+  };
+
   let uploadBusy = false;
   const uploadBtn = $('#uploadBtn');
   const uploadFile = $('#uploadFile');
@@ -2020,18 +2204,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       uploadBtn.disabled = true;
       uploadBtn.textContent = t('uploadReading');
       try {
-        const text = await withLimit(window.UQISO.read(file), 60000, 'readTimeout');
-        if (!text) throw new Error('empty');
-        const res = await withLimit(fetch('/api/ai-extract', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, name: file.name, lang }),
-        }), 120000, 'aiTimeout');
-        const json = await res.json().catch(() => null);
-        if (!res.ok || !json || !json.data) throw new Error('bad');
-        const n = mergeExtract(json.data, file.name);
-        if (!n) throw new Error('noData');
-        commit(`${t('uploadTitle')}: ${file.name}`, 'quality');
+        await analyseToBoard(file);
         const now = Math.round(Number(autoEval().application) || 0);
         const nFiles = fileRows().length;
         showToast(`${t('uploadOk')} · ${t('isoApply')}: ${now}% · ${nFiles} ${t('filesCount')}`);
@@ -2054,7 +2227,39 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     });
   }
 
-  const reloadQuality = () => {
+  /* The dashboard assistant also reads files, so both chats do the same job. */
+  const aiAttachBtn = $('#aiAttach');
+  const aiFileInput = $('#aiFile');
+  if (aiAttachBtn && aiFileInput) {
+    aiAttachBtn.addEventListener('click', () => aiFileInput.click());
+    aiFileInput.addEventListener('change', async () => {
+      const file = aiFileInput.files && aiFileInput.files[0];
+      aiFileInput.value = '';
+      if (!file || aiBusy) return;
+      if (file.size > 12 * 1024 * 1024) return showToast(t('uploadFail'));
+      aiBusy = true;
+      aiSend.disabled = true;
+      aiAttachBtn.disabled = true;
+      renderWaiting();
+      try {
+        const r = await analyseToBoard(file);
+        const now = Math.round(Number(autoEval().application) || 0);
+        showToast(`${t('uploadOk')} · ${t('isoApply')}: ${now}%`);
+        aiBusy = false;
+        await ask(extractPrompt(file.name, r.data));
+      } catch (e) {
+        aiBusy = false;
+        renderError();
+        showToast(t('uploadFail'));
+      } finally {
+        aiBusy = false;
+        aiSend.disabled = false;
+        aiAttachBtn.disabled = false;
+      }
+    });
+  }
+
+  const reloadQuality = async () => {
     if (!dbOnly) {
       let all = {};
       try { all = JSON.parse(readLS(QUALITY_KEY) || '{}') || {}; } catch (e) { return; }
@@ -2064,6 +2269,13 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       });
       Q.advice = fresh.advice && Array.isArray(fresh.advice.recommendations) && fresh.advice.recommendations.length ? fresh.advice : null;
       Q.compare = fresh.compare && Array.isArray(fresh.compare.criteria) && fresh.compare.criteria.length ? fresh.compare : null;
+      Q.summary = fresh.summary || '';
+      Q.notes = Array.isArray(fresh.notes) ? fresh.notes : [];
+      Q.plan = Array.isArray(fresh.plan) ? fresh.plan : [];
+    } else {
+      /* The chat writes to MongoDB: pull the fresh copy when this tab comes back. */
+      await pullDbQuality();
+      return;
     }
     renderQuality();
     renderAdvice();
@@ -2079,12 +2291,17 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
   const pullDbQuality = async () => {
     if (!UQ || !UQ.pullData) return;
     const remote = await UQ.pullData('quality', session.email);
-    if (!remote || typeof remote !== 'object') return;
+    /* The read failed: keep the current state and allow no overwrite. */
+    if (remote === undefined) { renderAll(); return; }
+    if (!remote || typeof remote !== 'object') { dbLoaded = true; renderAll(); return; }
     ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => { Q[k] = Array.isArray(remote[k]) ? remote[k] : []; });
     Q.advice = remote.advice || null;
     Q.compare = remote.compare || null;
     Q.insight = remote.insight || null;
-    Q.files = remote.files || null;
+    Q.files = Array.isArray(remote.files) ? remote.files : null;
+    Q.summary = remote.summary || '';
+    Q.notes = Array.isArray(remote.notes) ? remote.notes : [];
+    Q.plan = Array.isArray(remote.plan) ? remote.plan : [];
     const usage = await UQ.pullData('usage', session.email);
     if (usage && typeof usage === 'object') {
       u.messages = usage.messages || 0;
@@ -2094,11 +2311,20 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       u.days = usage.days && typeof usage.days === 'object' ? usage.days : {};
       u.events = Array.isArray(usage.events) ? usage.events : [];
     }
+    dbLoaded = true;
     renderAll();
   };
-  pullDbQuality();
 
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reloadQuality(); });
+  /* A fresh pull on return, but not on every click, so typing is not interrupted. */
+  let lastPull = 0;
+  const pullQuietly = () => {
+    if (Date.now() - lastPull < 20000) return;
+    lastPull = Date.now();
+    reloadQuality();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullQuietly(); });
+  window.addEventListener('pageshow', pullQuietly);
+  window.addEventListener('focus', pullQuietly);
 
   /* ---------------- chrome ---------------- */
   $('#themeBtn').addEventListener('click', () => {
@@ -2179,6 +2405,8 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     }
   }).catch(() => {});
 
+  /* Read the stored copy first, then draw: the first draw must never save. */
+  if (dbOnly) await pullDbQuality();
   renderAll();
   };
   boot();

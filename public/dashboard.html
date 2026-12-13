@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=26" />
-<link rel="stylesheet" href="dashboard.css?v=41" />
+<link rel="stylesheet" href="styles.css?v=27" />
+<link rel="stylesheet" href="dashboard.css?v=42" />
 </head>
 <body class="dash-page">
 
@@ -209,6 +209,17 @@
         <div class="qual-summary">
           <div class="qo-card" id="qualOverview"></div>
           <div class="qo-card qo-alert-card" id="qualAlerts"></div>
+        </div>
+
+        <div class="findings-card" id="findingsCard">
+          <div class="fc-head">
+            <div>
+              <span class="mono dc-kicker" data-i18n="findingsKicker">RESULTS · RISKS · PLAN</span>
+              <h4 data-i18n="findingsTitle">النتائج والملاحظات والخطة</h4>
+              <p class="fc-sub" data-i18n="findingsSub">من أحدث ملف: ما توصلت إليه، أسباب المخاطر، الإجراءات والملاحظات، ثم الخطة المقترحة.</p>
+            </div>
+          </div>
+          <div class="fc-body" id="findingsBody"></div>
         </div>
 
         <div class="ai-insight" id="aiInsightCard">
@@ -431,6 +442,8 @@
         <form class="ai-form" id="aiForm">
           <label class="sr-only" for="aiInput" data-i18n="aiLabel">اسأل عن حسابك</label>
           <input id="aiInput" type="text" data-i18n-ph="aiPh" placeholder="اسأل عن استخدامك أو خطتك…" />
+          <button class="btn btn-ghost btn-sm" type="button" id="aiAttach" title="أرفق ملفًا للتحليل" aria-label="أرفق ملفًا للتحليل" data-i18n="aiAttach">+</button>
+          <input id="aiFile" type="file" accept=".pdf,.docx,.txt,.csv,.md,.json,.rtf" hidden />
           <button class="btn btn-primary btn-sm" type="submit" id="aiSend" data-i18n="aiSend">اسأل</button>
         </form>
       </section>
@@ -454,8 +467,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="auth-store.js?v=25"></script>
-  <script src="iso-auto.js?v=3"></script>
-  <script src="dashboard.js?v=53"></script>
+<script src="auth-store.js?v=26"></script>
+  <script src="iso-auto.js?v=4"></script>
+  <script src="dashboard.js?v=58"></script>
 </body>
 </html>

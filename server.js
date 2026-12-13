@@ -78,22 +78,24 @@ const aiCooldown = new Map(); /* model → time when its daily quota may be back
 const estimateTokens = (messages, maxTokens) => Math.ceil(
   messages.reduce((n, m) => n + String(m.content || '').length, 0) / 3 + maxTokens + 200,
 );
+const AI_DEBUG = !!process.env.AI_DEBUG;
 const tpmGate = async (model, tokens, capMs) => {
   const started = Date.now();
   const cap = Number(capMs) > 0 ? Number(capMs) : 45000;
+  if (AI_DEBUG) console.log('[tpm] ask', model, tokens);
   for (;;) {
     const now = Date.now();
     const list = (tpmWindows.get(model) || []).filter((e) => now - e.t < 60000);
     tpmWindows.set(model, list);
     if (!list.length) {
       list.push({ t: now, tokens });
-      return;
+      return list[list.length - 1];
     }
     const spent = list.reduce((n, e) => n + e.tokens, 0);
     const over = spent + tokens - AI_TPM;
     if (over <= 0 || now - started > cap) {
       list.push({ t: now, tokens });
-      return;
+      return list[list.length - 1];
     }
     /* Wait only for the tokens that must expire, not for the whole minute. */
     let need = over;
@@ -105,6 +107,7 @@ const tpmGate = async (model, tokens, capMs) => {
         break;
       }
     }
+    if (AI_DEBUG) console.log('[tpm] wait', model, wait);
     await sleep(Math.min(15000, wait));
   }
 };
@@ -122,6 +125,16 @@ const waitFromError = (text, headers) => {
   return Math.min(20000, Math.round(ms) + 300);
 };
 
+/* Each model has its own per-minute budget, so the model with the most room
+   goes first. A second file then uses the other model instead of waiting. */
+const tpmLeft = (model) => {
+  const now = Date.now();
+  const spent = (tpmWindows.get(model) || []).filter((e) => now - e.t < 60000)
+    .reduce((n, e) => n + e.tokens, 0);
+  return AI_TPM - spent;
+};
+const modelOrder = () => AI_MODELS.slice().sort((a, b) => tpmLeft(b) - tpmLeft(a));
+
 /* A busy or slow provider is normal: try twice per model, then the next model. */
 async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeoutMs = 55000, label = 'ai', totalMs = 100000 }) {
   let last = null;
@@ -129,12 +142,15 @@ async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeou
   const deadline = Date.now() + Math.max(15000, Number(totalMs) || 100000);
   /* Every model out of quota today: answer at once instead of waiting long. */
   if (!AI_MODELS.some((m) => (aiCooldown.get(m) || 0) <= Date.now())) throw aiError('ai_quota');
-  for (let mi = 0; mi < AI_MODELS.length; mi += 1) {
-    const model = AI_MODELS[mi];
+  const order = modelOrder();
+  for (let mi = 0; mi < order.length; mi += 1) {
+    const model = order[mi];
     let nextModel = false;
     if ((aiCooldown.get(model) || 0) > Date.now()) continue; /* daily quota empty */
     for (let attempt = 0; attempt < 3 && !nextModel && Date.now() < deadline; attempt += 1) {
-      await tpmGate(model, estimateTokens(messages, maxTokens), Math.min(20000, deadline - Date.now()));
+      /* The estimate is pessimistic; the real usage from the answer replaces it,
+         so a second file does not wait for tokens that were never spent. */
+      const gateEntry = await tpmGate(model, estimateTokens(messages, maxTokens), Math.min(20000, deadline - Date.now()));
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       let wait = 1200 * (attempt + 1);
@@ -158,6 +174,8 @@ async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeou
           const text = payload && payload.choices && payload.choices[0] && payload.choices[0].message
             ? String(payload.choices[0].message.content || '').trim()
             : '';
+          const used = Number(payload && payload.usage && payload.usage.total_tokens);
+          if (gateEntry && used > 0) gateEntry.tokens = used;
           if (text) return { text, model: (payload && payload.model) || model };
           last = aiError('ai_empty');
         } else {
@@ -200,11 +218,12 @@ async function aiStreamRequest({ messages, temperature = 0.35, maxTokens = 1200,
   let last = null;
   const deadline = Date.now() + Math.max(15000, Number(totalMs) || 60000);
   if (!AI_MODELS.some((m) => (aiCooldown.get(m) || 0) <= Date.now())) throw aiError('ai_quota');
-  for (let mi = 0; mi < AI_MODELS.length; mi += 1) {
-    const model = AI_MODELS[mi];
+  const order = modelOrder();
+  for (let mi = 0; mi < order.length; mi += 1) {
+    const model = order[mi];
     if ((aiCooldown.get(model) || 0) > Date.now()) continue;
     for (let attempt = 0; attempt < 2 && Date.now() < deadline; attempt += 1) {
-      await tpmGate(model, estimateTokens(messages, maxTokens), Math.min(8000, deadline - Date.now()));
+      const gateEntry = await tpmGate(model, estimateTokens(messages, maxTokens), Math.min(8000, deadline - Date.now()));
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       const wait = 900 * (attempt + 1);
@@ -218,7 +237,7 @@ async function aiStreamRequest({ messages, temperature = 0.35, maxTokens = 1200,
             temperature,
             max_tokens: maxTokens,
             stream: true,
-            ...(AI_PROVIDER === 'groq' ? { reasoning_effort: process.env.AI_REASONING || 'low' } : {}),
+            ...(AI_PROVIDER === 'groq' ? { reasoning_effort: process.env.AI_REASONING || 'low', stream_options: { include_usage: true } } : {}),
             messages,
           }),
           signal: controller.signal,
@@ -255,6 +274,8 @@ async function aiStreamRequest({ messages, temperature = 0.35, maxTokens = 1200,
             if (!chunk || chunk === '[DONE]') continue;
             let parsed = null;
             try { parsed = JSON.parse(chunk); } catch (e) { parsed = null; }
+            const used = Number(parsed && parsed.usage && parsed.usage.total_tokens);
+            if (used > 0 && gateEntry) gateEntry.tokens = used;
             const delta = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].delta;
             const piece = delta && typeof delta.content === 'string' ? delta.content : '';
             if (piece) { text += piece; onDelta(piece); }
@@ -594,20 +615,26 @@ ${lang === 'fr' ? '- اكتب كل النصوص الحرة في advice (note, wh
     "criteria": [{ "name": "", "level": "strong|partial|missing", "note": "" }],
     "recommendations": [{ "title": "", "why": "", "priority": "high|medium|low", "criterion": "" }]
   },
-  "kpis": [{ "name": "", "value": 0, "target": 0 }],
-  "actions": [{ "title": "", "status": "open|progress|closed" }],
-  "risks": [{ "title": "", "probability": 1, "impact": 1 }],
-  "requirements": [{ "name": "", "evidence": true }]
+  "summary": "",
+  "kpis": [{ "name": "", "value": 0, "target": 0, "note": "" }],
+  "actions": [{ "title": "", "status": "open|progress|closed", "owner": "", "due": "", "note": "" }],
+  "risks": [{ "title": "", "cause": "", "effect": "", "treatment": "", "probability": 1, "impact": 1 }],
+  "requirements": [{ "name": "", "evidence": true, "note": "" }],
+  "notes": [{ "text": "", "file": "" }],
+  "plan": [{ "step": "", "when": "", "owner": "" }]
 }
 
 القواعد:
 - أعد مخرجات مضغوطة: عنوان كل عنصر أقل من 8 كلمات، بلا شرح، وحد أقصى 4 عناصر لكل مصفوفة. الأولوية لإكمال JSON كاملًا مغلقًا قبل التفصيل.
 - كائن JSON واحد فقط بلا صفيف جذر، و satisfaction كائن مفرد لا قائمة، ولا تكرر نفس المفاتيح.
 - استخدم ما في الملف فقط. لا تخترع أرقامًا أو نسبًا أو أهدافًا.
-- kpis: كل مؤشر مذكور مع قيمته وهدفه. إذا ذكر الرقم دون هدف فاجعل الهدف 100.
-- actions: كل حالة عدم مطابقة أو إجراء تصحيحي أو ملاحظة أو ضعف أو نقص مذكور في الملف، والحالة open أو progress أو closed. الصيغة: عنوان قصير يبدأ بالمشكلة (مثال: «غياب قائمة تحقق موثقة»).
-- risks: المخاطر المذكورة صراحة أو المستنتجة من ضعف أو تأخر أو نقص مذكور (مثال: نقص الأدلة ← خطر عدم اجتياز التدقيق). probability و impact من المجموعة 1 أو 3 أو 5 فقط.
-- requirements: كل بند أو متطلب مذكور. إذا ذكر الملف المتطلب بعنوانه بلا رقم بند فاستخدم العنوان ابحث عن المتطلب الضمني أيضًا (مثال: «تكوين المدققين»). evidence = true فقط إذا ذكر الملف دليلًا أو وثيقة له، وإلا false.
+- summary إلزامي: جملتان قصيرتان — أهم نتيجة متوصل إليها في الملف (برقم إن وُجد)، ثم الفجوة الأساسية.
+- kpis: كل مؤشر مذكور مع قيمته وهدفه. إذا ذكر الرقم دون هدف فاجعل الهدف 100. note = تعليق قصير على المؤشر (أقل من 8 كلمات) أو "".
+- actions: كل حالة عدم مطابقة أو إجراء تصحيحي أو ملاحظة أو ضعف أو نقص مذكور في الملف، والحالة open أو progress أو closed. الصيغة: عنوان قصير يبدأ بالمشكلة (مثال: «غياب قائمة تحقق موثقة»). owner و due فقط إذا ذُكرا في الملف وإلا "". note = ما يطلبه الإجراء (أقل من 8 كلمات).
+- risks: المخاطر المذكورة صراحة أو المستنتجة من ضعف أو تأخر أو نقص مذكور (مثال: نقص الأدلة ← خطر عدم اجتياز التدقيق). probability و impact من المجموعة 1 أو 3 أو 5 فقط. cause = السبب المباشر من الملف (أقل من 10 كلمات، واكتب «غير موثق في الملف» إذا لم يذكر). effect = النتيجة إن تحقق الخطر. treatment = إجراء التخفيف المقترح.
+- requirements: كل بند أو متطلب مذكور. إذا ذكر الملف المتطلب بعنوانه بلا رقم بند فاستخدم العنوان ابحث عن المتطلب الضمني أيضًا (مثال: «تكوين المدققين»). evidence = true فقط إذا ذكر الملف دليلًا أو وثيقة له، وإلا false. note = الدليل الموجود أو الناقص (أقل من 8 كلمات).
+- notes: من 2 إلى 3 ملاحظات مهنية قصيرة على جودة البيانات والأدلة (أقل من 12 كلمة لكل ملاحظة).
+- plan: من 2 إلى 3 خطوات تنفيذية مرتبة بالأثر. step = إجراء محدد (أقل من 10 كلمات)، when = مهلة مقترحة (مثل «أسبوعان»)، owner = المسؤول المقترح.
 - املأ المصفوفات من مضمون الملف ولا تتركها فارغة إذا كان الملف تقريرًا أو محضرًا أو نتائج تدقيق أو تقييمًا.
 - advice إلزامي في كل ملف: قيّم المعايير السبعة واكتب 3 توصيات على الأقل، حتى لو كان الملف مختصرًا. أعد الأقسام الكبيرة بعد advice فقط.
 - satisfaction: فقط إذا ذكر الملف تقييم رضا أو نسبة رضا. حوّل النسبة المئوية إلى تقدير من 1 إلى 5.
@@ -702,9 +729,28 @@ const cleanAdvice = (raw) => {
   return { application, criteria, recommendations };
 };
 
+/* A model sometimes sends the summary as a list or an object: keep the text. */
+const textOf = (v) => {
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.map(textOf).filter(Boolean).join(' ');
+  if (v && typeof v === 'object') return textOf(v.text || v.summary || v.value || v.note || '');
+  return '';
+};
+
 const cleanExtract = (data) => {
-  const out = { satisfaction: null, kpis: [], actions: [], risks: [], requirements: [], advice: null };
+  const out = { summary: '', satisfaction: null, kpis: [], actions: [], risks: [], requirements: [], notes: [], plan: [], advice: null };
   if (!data || typeof data !== 'object') return out;
+  out.summary = clipText(textOf(data.summary), 320);
+  out.notes = (Array.isArray(data.notes) ? data.notes : []).map((n) => {
+    const text = clipText(typeof n === 'string' ? n : n && n.text, 120);
+    if (!text) return null;
+    return { text, file: clipText(n && n.file, 80) };
+  }).filter(Boolean).slice(0, 4);
+  out.plan = (Array.isArray(data.plan) ? data.plan : []).map((p) => {
+    const step = clipText(p && p.step, 90);
+    if (!step) return null;
+    return { step, when: clipText(p && p.when, 40), owner: clipText(p && p.owner, 40) };
+  }).filter(Boolean).slice(0, 4);
 
   /* Some models return satisfaction as a one-item list: accept both shapes. */
   const sat = Array.isArray(data.satisfaction) ? data.satisfaction[0] : data.satisfaction;
@@ -721,26 +767,41 @@ const cleanExtract = (data) => {
     const value = clampNum(k && k.value);
     if (!name || value === null) return null;
     const target = clampNum(k && k.target);
-    return { name, value, target: target && target > 0 ? target : 100, file: clipText(k && k.file, 80) };
+    return { name, value, target: target && target > 0 ? target : 100, note: clipText(k && k.note, 90), file: clipText(k && k.file, 80) };
   }).filter(Boolean).slice(0, 10);
 
   out.actions = (Array.isArray(data.actions) ? data.actions : []).map((a) => {
     const title = clipText(a && a.title, 80);
     if (!title) return null;
     const status = ['open', 'progress', 'closed'].includes(a && a.status) ? a.status : 'open';
-    return { title, status, file: clipText(a && a.file, 80) };
+    return {
+      title,
+      status,
+      owner: clipText(a && a.owner, 40),
+      due: clipText(a && a.due, 40),
+      note: clipText(a && a.note, 90),
+      file: clipText(a && a.file, 80),
+    };
   }).filter(Boolean).slice(0, 10);
 
   out.risks = (Array.isArray(data.risks) ? data.risks : []).map((r) => {
     const title = clipText(r && r.title, 80);
     if (!title) return null;
-    return { title, probability: pickRisk(r.probability), impact: pickRisk(r.impact), file: clipText(r && r.file, 80) };
+    return {
+      title,
+      cause: clipText(r && r.cause, 140),
+      effect: clipText(r && r.effect, 120),
+      treatment: clipText(r && r.treatment, 140),
+      probability: pickRisk(r && r.probability),
+      impact: pickRisk(r && r.impact),
+      file: clipText(r && r.file, 80),
+    };
   }).filter(Boolean).slice(0, 8);
 
   out.requirements = (Array.isArray(data.requirements) ? data.requirements : []).map((r) => {
     const name = clipText(r && r.name, 90);
     if (!name) return null;
-    return { name, evidence: !!(r && r.evidence), file: clipText(r && r.file, 80) };
+    return { name, evidence: !!(r && r.evidence), note: clipText(r && r.note, 90), file: clipText(r && r.file, 80) };
   }).filter(Boolean).slice(0, 14);
 
   out.advice = cleanAdvice(data.advice);
@@ -757,7 +818,7 @@ app.post('/api/ai-extract', async (req, res) => {
     return res.status(429).json({ error: 'rate_limited' });
   }
 
-  const text = String((req.body && req.body.text) || '').slice(0, 5000).trim();
+  const text = String((req.body && req.body.text) || '').slice(0, 5200).trim();
   const fileName = clipText(req.body && req.body.name, 120);
   const langRaw = req.body && req.body.lang;
   const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'ar';
@@ -769,13 +830,14 @@ app.post('/api/ai-extract', async (req, res) => {
       system: EXTRACT_PROMPT(lang),
       user: `اسم الملف: ${fileName || '—'}\n\nنص الملف:\n${text}`,
       temperature: 0.1,
-      maxTokens: 2400,
+      /* The free Groq plan allows 8000 tokens a minute: two files must fit inside it. */
+      maxTokens: 2100,
       timeoutMs: 45000,
       totalMs: 85000,
       clean: (raw) => {
         const d = cleanExtract(raw);
         const n = d.kpis.length + d.actions.length + d.risks.length + d.requirements.length
-          + (d.satisfaction ? 1 : 0) + (d.advice ? 1 : 0);
+          + (d.satisfaction ? 1 : 0) + (d.advice ? 1 : 0) + (d.notes.length ? 1 : 0) + (d.plan.length ? 1 : 0);
         return n ? d : null;
       },
     });
@@ -799,7 +861,7 @@ app.post('/api/ai-extract-batch', async (req, res) => {
   const langRaw = req.body && req.body.lang;
   const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'ar';
   const files = (Array.isArray(req.body && req.body.files) ? req.body.files : []).slice(0, 5)
-    .map((f) => ({ name: clipText(f && f.name, 80) || 'file', text: String(f && f.text || '').slice(0, 4000) }))
+    .map((f) => ({ name: clipText(f && f.name, 80) || 'file', text: String(f && f.text || '').slice(0, 3000) }))
     .filter((f) => f.text.length >= 20);
   if (!files.length) return res.status(400).json({ error: 'bad_request', message: 'files[] is required.' });
 
@@ -809,16 +871,16 @@ app.post('/api/ai-extract-batch', async (req, res) => {
   try {
     const out = await aiJSON({
       label: 'extract-batch',
-      system: EXTRACT_PROMPT(lang) + '\n- الملفات متعددة في رسالة واحدة: ادمج كل النتائج في كائن JSON واحد، وأضف لكل عنصر حقل "file" باسم الملف الذي جاء منه بالضبط. لا تكرر العنصر نفسه مرتين، وأبقِ satisfaction كائنًا مفردًا بلا حقل file.\n- رتب المفاتيح هكذا: satisfaction ثم advice ثم kpis ثم actions ثم risks ثم requirements. إذا ضاقت المساحة فاجعل 2 عناصر فقط في kpis وactions وrisks وrequirements، ولا تحذف advice أبدًا.',
+      system: EXTRACT_PROMPT(lang) + '\n- الملفات متعددة في رسالة واحدة: ادمج كل النتائج في كائن JSON واحد، وأضف لكل عنصر حقل "file" باسم الملف الذي جاء منه بالضبط. لا تكرر العنصر نفسه مرتين، وأبقِ satisfaction كائنًا مفردًا بلا حقل file.\n- في summary اكتب سطرًا قصيرًا لكل ملف يبدأ باسمه ثم أهم نتيجة فيه.\n- اكتب في notes ملاحظة أو ملاحظتين لكل ملف مع حقل file.\n- رتب المفاتيح هكذا: summary ثم advice ثم kpis ثم actions ثم risks ثم requirements ثم notes ثم plan. إذا ضاقت المساحة فاجعل 2 عناصر فقط في kpis وactions وrisks وrequirements، ولا تحذف advice أبدًا.',
       user,
       temperature: 0.1,
-      maxTokens: 3000,
+      maxTokens: 3200,
       timeoutMs: 50000,
       totalMs: 95000,
       clean: (raw) => {
         const d = cleanExtract(raw);
         const n = d.kpis.length + d.actions.length + d.risks.length + d.requirements.length
-          + (d.satisfaction ? 1 : 0) + (d.advice ? 1 : 0);
+          + (d.satisfaction ? 1 : 0) + (d.advice ? 1 : 0) + (d.notes.length ? 1 : 0) + (d.plan.length ? 1 : 0);
         return n ? d : null;
       },
     });

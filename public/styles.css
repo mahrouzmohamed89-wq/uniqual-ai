@@ -527,6 +527,8 @@ html[lang='ar'] .serif { font-family: var(--font-serif); font-style: normal; }
 .ai-body { min-width: 0; font-size: 0.88rem; line-height: 1.85; color: var(--text-soft); }
 .ai-body p + p { margin-top: 8px; }
 .ai-body strong { color: var(--text); font-weight: 600; }
+.ai-summary { padding-inline-start: 10px; border-inline-start: 2px solid color-mix(in oklch, var(--teal) 55%, transparent); color: var(--text); }
+.ai-link a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; font-size: 0.8rem; }
 .ai-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .ai-sources span {
   font-family: var(--font-mono); font-size: 0.63rem;

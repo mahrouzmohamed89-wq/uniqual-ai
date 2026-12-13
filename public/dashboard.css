@@ -1007,6 +1007,33 @@ section[id="overview"], section[id="account"], section[id="quality"], section[id
   .hero-ring { width: 98px; height: 98px; }
 }
 
+/* Results, risks, notes and plan read from the latest uploaded file */
+.findings-card {
+  margin-top: 16px; padding: 18px 18px 16px;
+  border: 1px solid color-mix(in oklch, var(--teal) 26%, var(--line));
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--teal) 9%, transparent), transparent 70%),
+    var(--panel);
+}
+.fc-head h4 { margin: 4px 0 0; font-size: 1.02rem; }
+.fc-sub { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); max-width: 70ch; line-height: 1.7; }
+.fc-body { display: grid; gap: 14px; margin-top: 14px; }
+.fd-block { display: grid; gap: 8px; }
+.fd-summary {
+  margin: 0; padding-inline-start: 12px; font-size: 0.86rem; line-height: 1.8; color: var(--text-soft);
+  border-inline-start: 2px solid color-mix(in oklch, var(--teal) 55%, transparent);
+}
+.fd-list, .fd-notes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fd-notes { padding-inline-start: 16px; list-style: disc; }
+.fd-item { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in oklch, var(--bg-2) 70%, transparent); }
+.fd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.fd-line { font-size: 0.72rem; color: var(--muted); line-height: 1.65; }
+.fd-treat { color: var(--teal); }
+.fd-plan { display: grid; gap: 10px; margin: 0; padding-inline-start: 18px; }
+.fd-step { display: block; font-size: 0.84rem; color: var(--text); }
+.fd-meta { font-size: 0.7rem; color: var(--muted-2); }
+
 @media (prefers-reduced-motion: reduce) {
   .score-card, .qo-card, .ai-insight, .ai-insight-point { animation: none !important; }
   .score-ico, .ai-insight-orb { animation: none !important; }

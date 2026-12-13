@@ -182,9 +182,12 @@ window.UQAuth = (function () {
   const dbLookup = (email) => api('/api/auth/lookup', { method: 'POST', body: JSON.stringify({ email }) });
   const dbLogin = (email, hash) => api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, hash }) });
   const dbUsers = () => api('/api/admin/users');
+  /* null = the account has no data yet; undefined = the read failed.
+     A failed read must never look like an empty account. */
   const pullData = async (kind, email) => {
     const r = await api(`/api/user-data/${kind}?email=${encodeURIComponent(email)}`);
-    return r && r.ok ? r.value : null;
+    if (!r || !r.ok) return undefined;
+    return r.value === undefined ? null : r.value;
   };
   const pushData = async (kind, email, value) => {
     for (let attempt = 0; attempt < 2; attempt += 1) {

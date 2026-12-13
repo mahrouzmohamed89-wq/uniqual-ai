@@ -816,25 +816,28 @@
   const QUALITY_KEY = 'uq-quality';
 
   /* MongoDB account copy is the master: pull it before each file merge */
+  /* Returns 'ok' (data read), 'empty' (no data yet) or 'fail' (could not read).
+     On 'fail' the merge stops, so a lost download never overwrites the account. */
   const syncRemoteQuality = async (email) => {
-    if (!email) return;
+    if (!email) return 'fail';
     try {
       const res = await fetch(`/api/user-data/quality?email=${encodeURIComponent(email)}`, { cache: 'no-store' });
-      if (!res.ok) return;
+      if (!res.ok) return 'fail';
       const payload = await res.json().catch(() => null);
       const remote = payload && payload.value;
-      if (!remote || typeof remote !== 'object') return;
+      if (!remote || typeof remote !== 'object') return 'empty';
       if (isDbOnly()) {
         const cache = window.UQAuth._qualityCache || {};
         cache[email] = remote;
         window.UQAuth._qualityCache = cache;
-        return;
+        return 'ok';
       }
       let all = {};
       try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; }
       all[email] = remote;
       try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {}
-    } catch (e) {}
+      return 'ok';
+    } catch (e) { return 'fail'; }
   };
   const dbSave = async (kind, email, value) => {
     for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -866,7 +869,14 @@
 
   const mergeQuality = async (data, fileName) => {
     const s = readSession();
-    if (!s || !s.email || !data) return { filled: 0, records: 0, advice: null };
+    if (!s || !s.email || !data) return { filled: 0, records: 0, advice: null, before: 0, after: 0 };
+    if (isDbOnly()) {
+      const state = await syncRemoteQuality(s.email);
+      if (state === 'fail') {
+        showToast(fileMsg('تعذّر قراءة نتائج حسابك من قاعدة البيانات، فلم أُضف الملف. أعد المحاولة.', 'Could not read your saved results from the database, so the file was not added. Try again.', 'Lecture des résultats du compte impossible : le fichier n’a pas été ajouté. Réessayez.'));
+        return { filled: 0, records: 0, advice: null, failed: 1, before: 0, after: 0 };
+      }
+    }
     /* The cache is keyed by account, so records never mix between users. */
     const dbCache = (window.UQAuth._qualityCache = window.UQAuth._qualityCache || {});
     const Q = isDbOnly() ? (dbCache[s.email] || {}) : (() => { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } return all[s.email] || {}; })();
@@ -877,6 +887,15 @@
     const source = String(fileName || '').slice(0, 90);
     /* A batch answer names the file of each record; single answers use the source. */
     const srcOf = (item) => String((item && item.file) || source).slice(0, 90);
+    /* The score before and after the merge shows the user what this file changed. */
+    const scoreNow = () => {
+      try { return window.UQISO ? Math.round(Number(window.UQISO.evaluate(Q).application) || 0) : 0; } catch (e) { return 0; }
+    };
+    const before = scoreNow();
+    const names = new Set([source]);
+    [data.kpis, data.actions, data.risks, data.requirements].forEach((list) => {
+      (Array.isArray(list) ? list : []).forEach((it) => names.add(srcOf(it)));
+    });
 
     if (data.satisfaction && data.satisfaction.rating) {
       Q.sat.unshift({
@@ -896,14 +915,16 @@
       const value = Number(item && item.value);
       if (!name || !Number.isFinite(value)) return;
       const target = Number(item && item.target);
+      const note = String(item && item.note || '').slice(0, 90);
       const key = qualityKey(name);
       const found = Q.kpis.find((x) => qualityKey(x.name) === key);
       if (found) {
         found.value = value;
         if (target > 0) found.target = target;
+        if (note) found.note = note;
         found.src = srcOf(item);
       } else {
-        Q.kpis.push({ id: qualityId(), name, value, target: target > 0 ? target : 100, src: srcOf(item) });
+        Q.kpis.push({ id: qualityId(), name, value, target: target > 0 ? target : 100, note, src: srcOf(item) });
       }
       n += 1;
       records += 1;
@@ -913,10 +934,18 @@
       const title = String(item && item.title || '').trim().slice(0, 80);
       if (!title) return;
       const status = ['open', 'progress', 'closed'].includes(item && item.status) ? item.status : 'open';
+      const owner = String(item && item.owner || '').slice(0, 40);
+      const due = String(item && item.due || '').slice(0, 40);
+      const note = String(item && item.note || '').slice(0, 90);
       const key = qualityKey(title);
       const found = Q.actions.find((x) => qualityKey(x.title) === key);
-      if (found) { found.status = status; found.src = srcOf(item); }
-      else Q.actions.push({ id: qualityId(), title, status, src: srcOf(item) });
+      if (found) {
+        found.status = status;
+        if (owner) found.owner = owner;
+        if (due) found.due = due;
+        if (note) found.note = note;
+        found.src = srcOf(item);
+      } else Q.actions.push({ id: qualityId(), title, status, owner, due, note, src: srcOf(item) });
       n += 1;
       records += 1;
     });
@@ -926,10 +955,19 @@
       if (!title) return;
       const prob = Number(item && item.probability) || 1;
       const impact = Number(item && item.impact) || 1;
+      const cause = String(item && item.cause || '').slice(0, 140);
+      const effect = String(item && item.effect || '').slice(0, 120);
+      const treatment = String(item && item.treatment || '').slice(0, 140);
       const key = qualityKey(title);
       const found = Q.risks.find((x) => qualityKey(x.title) === key);
-      if (found) { found.prob = prob; found.impact = impact; found.src = srcOf(item); }
-      else Q.risks.push({ id: qualityId(), title, prob, impact, src: srcOf(item) });
+      if (found) {
+        found.prob = prob;
+        found.impact = impact;
+        if (cause) found.cause = cause;
+        if (effect) found.effect = effect;
+        if (treatment) found.treatment = treatment;
+        found.src = srcOf(item);
+      } else Q.risks.push({ id: qualityId(), title, prob, impact, cause, effect, treatment, src: srcOf(item) });
       n += 1;
       records += 1;
     });
@@ -937,13 +975,15 @@
     (Array.isArray(data.requirements) ? data.requirements : []).forEach((item) => {
       const name = String(item && item.name || '').trim().slice(0, 90);
       if (!name) return;
+      const note = String(item && item.note || '').slice(0, 90);
       const key = qualityKey(name);
       const found = Q.reqs.find((x) => qualityKey(x.name) === key);
       if (found) {
         if (item.evidence) found.evidence = true;
+        if (note) found.note = note;
         found.src = srcOf(item);
       } else {
-        Q.reqs.push({ id: qualityId(), name, evidence: !!item.evidence, src: srcOf(item) });
+        Q.reqs.push({ id: qualityId(), name, evidence: !!item.evidence, note, src: srcOf(item) });
       }
       n += 1;
       records += 1;
@@ -974,6 +1014,35 @@
       n += advice.recommendations.length;
     }
 
+    /* Results, notes and plan: the analysis stays readable after the file is closed. */
+    const summary = typeof data.summary === 'string' ? data.summary.trim().slice(0, 320) : '';
+    if (summary) Q.summary = summary;
+    if (!Array.isArray(Q.notes)) Q.notes = [];
+    (Array.isArray(data.notes) ? data.notes : []).forEach((item) => {
+      const text = typeof item === 'string' ? item : String(item && item.text || '');
+      if (!text.trim()) return;
+      const src = String((item && item.file) || source).slice(0, 90);
+      if (Q.notes.some((x) => qualityKey(x.text) === qualityKey(text))) return;
+      Q.notes.unshift({ id: qualityId(), text: text.slice(0, 120), src, ts: Date.now() });
+      n += 1;
+    });
+    Q.notes = Q.notes.slice(0, 12);
+    if (!Array.isArray(Q.plan)) Q.plan = [];
+    (Array.isArray(data.plan) ? data.plan : []).forEach((item) => {
+      const step = String(item && item.step || '').trim();
+      if (!step) return;
+      if (Q.plan.some((x) => qualityKey(x.step) === qualityKey(step))) return;
+      Q.plan.push({
+        id: qualityId(),
+        step: step.slice(0, 90),
+        when: String(item && item.when || '').slice(0, 40),
+        owner: String(item && item.owner || '').slice(0, 40),
+        src: source,
+      });
+      n += 1;
+    });
+    Q.plan = Q.plan.slice(0, 8);
+
     /* The local ISO 19011 score is the reference: it grows with every new file. */
     if (window.UQISO) {
       try {
@@ -983,23 +1052,62 @@
       } catch (e) {}
     }
 
-    if (!n) return { filled: 0, records: 0, advice: null };
+    if (!n) return { filled: 0, records: 0, advice: null, before, after: before };
     Q.sat = Q.sat.slice(0, 20);
     Q.kpis = Q.kpis.slice(0, 20);
     Q.actions = Q.actions.slice(0, 20);
     Q.risks = Q.risks.slice(0, 20);
     Q.reqs = Q.reqs.slice(0, 50);
+
+    /* One row per analysed file, counted from the records, so the board lists them. */
+    if (!Array.isArray(Q.files)) Q.files = [];
+    names.forEach((name) => {
+      const counts = { sat: 0, kpis: 0, actions: 0, risks: 0, reqs: 0 };
+      ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((kind) => {
+        counts[kind] = Q[kind].filter((it) => it && String(it.src || '') === name).length;
+      });
+      if (!Object.values(counts).some(Boolean)) return;
+      const rec = Q.files.find((f) => f && qualityKey(f.name) === qualityKey(name));
+      if (rec) Object.assign(rec, counts, { ts: Date.now() });
+      else Q.files.unshift(Object.assign({ id: qualityId(), name, ts: Date.now() }, counts));
+    });
+    Q.files = Q.files.slice(0, 12);
+
     if (isDbOnly()) dbCache[s.email] = Q;
     else { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } all[s.email] = Q; try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {} }
     const saved = await pushRemoteQuality(s.email, Q);
     trackUsage('quality', source || 'file');
-    return { filled: n, records, advice, saved };
+    const after = scoreNow();
+    return { filled: n, records, advice, saved, before, after, summary };
+  };
+
+  /* A compact text of the extracted results. The assistant answers from this
+     instead of the raw file, so each request stays small and answers fast. */
+  const fileDigest = (files, result) => {
+    const data = (result && result.data) || {};
+    const names = (files || []).map((f) => f.name).join(' · ');
+    const lines = [`${fileMsg('الملفات', 'Files', 'Fichiers')}: ${names}`];
+    if (data.summary) lines.push(`${fileMsg('النتائج', 'Results', 'Résultats')}: ${data.summary}`);
+    const group = (title, list, fmt) => {
+      const items = (Array.isArray(list) ? list : []).slice(0, 5);
+      if (items.length) lines.push(`${title}: ` + items.map(fmt).join(' | '));
+    };
+    group(fileMsg('المؤشرات', 'Indicators', 'Indicateurs'), data.kpis, (k) => `${k.name} ${k.value}/${k.target || 100}`);
+    group(fileMsg('المخاطر', 'Risks', 'Risques'), data.risks, (r) => `${r.title}${r.cause ? ` (${r.cause})` : ''} ${r.probability}×${r.impact}`);
+    group(fileMsg('الإجراءات', 'Actions', 'Actions'), data.actions, (a) => `${a.title} [${a.status}]`);
+    group(fileMsg('المتطلبات', 'Requirements', 'Exigences'), data.requirements, (r) => `${r.name}${r.evidence ? ' ✓' : ' ✗'}`);
+    const adv = data.advice;
+    if (adv && Array.isArray(adv.criteria) && adv.criteria.length) {
+      lines.push(`${fileMsg('المعايير', 'Criteria', 'Critères')}: ` + adv.criteria.map((c) => `${c.name} ${c.level}`).join(' | '));
+    }
+    if (adv && Array.isArray(adv.recommendations) && adv.recommendations.length) {
+      lines.push(`${fileMsg('التوصيات', 'Recommendations', 'Recommandations')}: ` + adv.recommendations.slice(0, 4).map((r) => r.title).join(' | '));
+    }
+    return lines.join('\n');
   };
 
   const analyzeFile = async (file, attempt = 0) => {
     if (!file || !file.text) return { filled: 0, records: 0, advice: null, failed: 1 };
-    const sess = readSession();
-    await syncRemoteQuality(sess && sess.email);
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 200000);
@@ -1017,7 +1125,8 @@
       }
       if (!res.ok) return { filled: 0, records: 0, advice: null, failed: 1 };
       const payload = await res.json();
-      return await mergeQuality(payload && payload.data, file.name);
+      const merged = await mergeQuality(payload && payload.data, file.name);
+      return Object.assign({}, merged, { data: payload && payload.data });
     } catch (e) {
       if (attempt < 1) {
         await sleep(1200);
@@ -1058,13 +1167,15 @@
     }
 
     if (payload && payload.data) {
-      const sess = readSession();
-      await syncRemoteQuality(sess && sess.email);
       const merged = await mergeQuality(payload.data, list.map((f) => f.name).join(' · '));
       return {
         filled: merged.filled || 0,
         records: merged.records || 0,
         advice: merged.advice || null,
+        before: merged.before || 0,
+        after: merged.after || 0,
+        summary: merged.summary || '',
+        data: payload.data,
         failed: 0,
       };
     }
@@ -1340,22 +1451,27 @@
       renderAttachList();
       chatFile.value = '';
 
-      /* Every file keeps a fair share of the budget, so no file is dropped. */
-      const perFile = files.length ? Math.max(2500, Math.floor(MAX_TOTAL_CHARS / files.length) - 120) : MAX_TOTAL_CHARS;
-      const filesBlock = files.map((f, i) => `### ملف ${i + 1}/${files.length}: ${f.name}\n${f.text.slice(0, perFile)}`).join('\n\n');
+      trackUsage('message', question);
+
+      /* Read the files first: one extraction call fills the dashboard, then the
+         assistant answers from those results. Each call stays small, so the second
+         file is as quick as the first and the board always matches the last file. */
+      const typing = addTyping();
+      let result = null;
+      let digest = '';
+      if (files.length) {
+        showToast(fileMsg(
+          `جارٍ تحليل ${files.length} ملف…`,
+          `Analysing ${files.length} file(s)…`,
+          `Analyse de ${files.length} fichier(s)…`));
+        result = await analyzeFiles(files);
+        digest = fileDigest(files, result);
+      }
       const withFile = files.length
-        ? `${question}\n\n[ملفات مرفقة] عدد: ${files.length}\n${filesBlock}\n\n(حلّل كل ملف باسمه، ثم قارن بينها.)`.slice(0, MAX_TOTAL_CHARS)
+        ? `${question}\n\n[ملفات مرفقة] عدد: ${files.length}\n${digest}\n\n(النتائج أعلاه مستخرجة من الملفات وأضيفت إلى لوحة الجودة. استخدمها فقط، واذكر اسم كل ملف.)`.slice(0, 6000)
         : question;
       chatHistory.push({ role: 'user', content: withFile });
       if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
-
-      trackUsage('message', question);
-
-      if (files.length > 1) {
-        showToast(fileMsg(`جارٍ تحليل ${files.length} ملفات…`, `Analysing ${files.length} files…`, `Analyse de ${files.length} fichiers…`));
-      }
-      const fileTask = files.length ? analyzeFiles(files) : null;
-      const typing = addTyping();
       /* The live bubble fills while the model writes: no long empty wait. */
       let live = null;
       const onDelta = (full) => {
@@ -1396,8 +1512,8 @@
         trackUsage('reply', ans.src.join(' · '));
       }
 
-      if (fileTask) {
-        const result = await fileTask;
+      if (files.length) {
+        result = result || {};
         const records = result.records || 0;
         const recs = result.advice ? result.advice.recommendations.length : 0;
         const note = document.createElement('p');
@@ -1411,12 +1527,17 @@
         body.className = 'ai-body';
         const line = document.createElement('p');
         const names = files.map((f) => `«${f.name}»`).join(' · ');
-        const after = result.advice ? Math.max(0, Math.min(100, Math.round(Number(result.advice.application) || 0))) : null;
+        const advicePct = result.advice ? Math.max(0, Math.min(100, Math.round(Number(result.advice.application) || 0))) : null;
+        const after = records && Number.isFinite(Number(result.after)) ? Math.round(Number(result.after)) : advicePct;
+        const delta = after !== null ? after - (Number(result.before) || 0) : 0;
+        const scoreMsg = after === null ? '' : delta
+          ? fileMsg(` نسبة التطبيق الآن ${after}% (${delta > 0 ? '+' : ''}${delta}).`, ` Application score is now ${after}% (${delta > 0 ? '+' : ''}${delta}).`, ` Score d’application : ${after} % (${delta > 0 ? '+' : ''}${delta}).`)
+          : fileMsg(` نسبة التطبيق ${after}%.`, ` Application score is ${after}%.`, ` Score d’application : ${after} %.`);
         line.textContent = records
           ? fileMsg(
-            `تم تحديث لوحة الجودة من ${names}: ${records} سجلًا.${recs ? ` وأُضيفت ${recs} توصية ISO 19011.` : ''}${after !== null ? ` نسبة التطبيق الآن ${after}%.` : ''}`,
-            `Quality dashboard updated from ${names}: ${records} record(s).${recs ? ` ${recs} ISO 19011 recommendation(s) added.` : ''}${after !== null ? ` Application score is now ${after}%.` : ''}`,
-            `Tableau qualité mis à jour depuis ${names} : ${records} enregistrement(s).${recs ? ` ${recs} recommandation(s) ISO 19011 ajoutée(s).` : ''}${after !== null ? ` Score d’application : ${after} %.` : ''}`)
+            `تم تحديث لوحة الجودة من ${names}: ${records} سجلًا جديدًا.${recs ? ` وأُضيفت ${recs} توصية ISO 19011.` : ''}${scoreMsg}`,
+            `Quality dashboard updated from ${names}: ${records} new record(s).${recs ? ` ${recs} ISO 19011 recommendation(s) added.` : ''}${scoreMsg}`,
+            `Tableau qualité mis à jour depuis ${names} : ${records} nouvel(s) enregistrement(s).${recs ? ` ${recs} recommandation(s) ISO 19011 ajoutée(s).` : ''}${scoreMsg}`)
           : recs
             ? fileMsg(
               `الملف لا يحتوي أرقام جودة تُسجَّل، لكن أضفت ${recs} توصية ISO 19011${after !== null ? ` ونسبة التطبيق الآن ${after}%` : ''}.`,
@@ -1430,6 +1551,19 @@
             ` ${result.failed} fichier(s) n’ont pas pu être analysés après une nouvelle tentative — renvoyez-les.`);
         }
         body.appendChild(line);
+        if (result.summary) {
+          const sum = document.createElement('p');
+          sum.className = 'ai-summary';
+          sum.textContent = result.summary;
+          body.appendChild(sum);
+        }
+        const more = document.createElement('p');
+        more.className = 'ai-link';
+        const link = document.createElement('a');
+        link.href = 'dashboard.html#quality';
+        link.textContent = fileMsg('افتح لوحة تحكم الجودة', 'Open the quality dashboard', 'Ouvrir le tableau qualité');
+        more.appendChild(link);
+        body.appendChild(more);
         inner.append(avatar, body);
         note.appendChild(inner);
         chatThread.appendChild(note);
