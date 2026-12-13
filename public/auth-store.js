@@ -8,17 +8,28 @@ window.UQAuth = (function () {
   const SESSION_KEY = 'uq-session';
   let dbOnly = false;
   let dbOnlyPromise = null;
-  const loadDbOnly = () => {
-    if (!dbOnlyPromise) {
-      dbOnlyPromise = fetch('/api/config', { cache: 'no-store' })
-        .then((r) => r.json())
-        .then((d) => {
-          dbOnly = !!(d && d.dbOnly);
-          if (dbOnly) clearDbData();
-          return dbOnly;
-        })
-        .catch(() => false);
-    }
+  /* The server is the source of truth. A network error must never make a
+     deployed site fall back to localStorage, so the check retries and then
+     treats "no answer" as "database only" on any non-local host. */
+  const isLocalHost = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(location.hostname || ''));
+  const readConfig = (attempt) => fetch('/api/config', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((d) => {
+      if (!d || typeof d.dbOnly !== 'boolean') throw new Error('bad_config');
+      dbOnly = !!d.dbOnly;
+      if (dbOnly) clearDbData();
+      return dbOnly;
+    })
+    .catch(() => {
+      if (attempt < 3) {
+        return new Promise((ok) => setTimeout(ok, 600 * (attempt + 1))).then(() => readConfig(attempt + 1));
+      }
+      dbOnly = !isLocalHost();
+      if (dbOnly) clearDbData();
+      return dbOnly;
+    });
+  const loadDbOnly = (refresh) => {
+    if (!dbOnlyPromise || refresh) dbOnlyPromise = readConfig(0);
     return dbOnlyPromise;
   };
   const isDbOnly = () => dbOnly;
@@ -199,6 +210,7 @@ window.UQAuth = (function () {
     pullData,
     pushData,
     loadDbOnly,
+    refreshDbOnly: () => loadDbOnly(true),
     isDbOnly,
     clearDbData,
     _usageCache: usageCache,

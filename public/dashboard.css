@@ -954,6 +954,59 @@
 .ai-insight-loading i:nth-child(3) { animation-delay: 0.3s; }
 .ai-insight-at { font-size: 0.58rem; color: var(--muted-2); margin: 0; }
 
+/* ---------- hero panel: summary, quick actions, live score ---------- */
+.dash-hero {
+  position: relative; overflow: hidden;
+  align-items: center; gap: 20px;
+  padding: 20px 22px; border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in oklch, var(--indigo) 18%, transparent), transparent 58%),
+    radial-gradient(90% 120% at 0% 100%, color-mix(in oklch, var(--teal) 12%, transparent), transparent 60%),
+    color-mix(in oklch, var(--surface) 44%, transparent);
+}
+.dash-hero-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 340px; }
+.dash-hero-side { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
+.dash-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.dash-quick-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 11px; font-family: inherit; font-size: 0.76rem;
+  color: var(--text-soft); text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in oklch, var(--text) 4%, transparent);
+  transition: color var(--dur-1), border-color var(--dur-1), background var(--dur-1), transform var(--dur-1);
+}
+.dash-quick-btn:hover { color: var(--text); border-color: color-mix(in oklch, var(--teal) 42%, transparent); transform: translateY(-1px); }
+.dash-quick-btn.is-primary {
+  color: #04120f; font-weight: 600; border-color: transparent;
+  background: linear-gradient(135deg, var(--teal), var(--indigo-2));
+  box-shadow: 0 10px 30px -18px color-mix(in oklch, var(--teal) 80%, transparent);
+}
+.dash-quick-btn.is-primary:hover { color: #04120f; filter: brightness(1.05); }
+.hero-ring {
+  --p: 0;
+  width: 116px; height: 116px; border-radius: 50%; flex: 0 0 auto;
+  display: grid; place-items: center; position: relative;
+  background:
+    radial-gradient(closest-side, color-mix(in oklch, var(--bg) 88%, transparent) 74%, transparent 75%),
+    conic-gradient(var(--teal) calc(var(--p) * 1%), color-mix(in oklch, var(--text) 9%, transparent) 0);
+}
+.hero-ring::after {
+  content: ''; position: absolute; inset: 7px; border-radius: 50%;
+  border: 1px solid var(--line-soft); pointer-events: none;
+}
+.hero-ring-in { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; padding: 0 8px; }
+.hero-ring-in strong { font-family: var(--font-display); font-size: 1.32rem; font-weight: 700; line-height: 1; }
+.hero-ring-in em { font-style: normal; font-size: 0.52rem; letter-spacing: 0.06em; color: var(--muted-2); }
+.dash-lock.is-local { color: var(--gold); border-color: color-mix(in oklch, var(--gold) 34%, transparent); }
+.dash-card { box-shadow: 0 30px 70px -62px oklch(0 0 0 / 0.9); scroll-margin-top: 84px; }
+section[id="overview"], section[id="account"], section[id="quality"], section[id="subscription"], section[id="insights"] { scroll-margin-top: 84px; }
+
+@media (max-width: 900px) {
+  .dash-hero-side { justify-content: flex-start; }
+  .hero-ring { width: 98px; height: 98px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .score-card, .qo-card, .ai-insight, .ai-insight-point { animation: none !important; }
   .score-ico, .ai-insight-orb { animation: none !important; }

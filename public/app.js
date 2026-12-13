@@ -738,11 +738,19 @@
     if (added && !busy && chatForm) chatForm.requestSubmit();
   };
 
+  const tidyAnswer = (answer) => String(answer)
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/^#{1,4}\s*/gm, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .split(/\r?\n+/).map((p) => p.trim().replace(/^[-*•]\s+/, '• ')).filter(Boolean);
+
   // Ask the server-side AI proxy (key never reaches the browser).
-  const askAI = async (text) => {
+  // With onDelta the answer is streamed, so it appears as the model writes it.
+  const askAI = async (text, onDelta) => {
+    const canStream = typeof onDelta === 'function' && typeof ReadableStream !== 'undefined';
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 65000);
+      const timer = setTimeout(() => controller.abort(), canStream ? 90000 : 65000);
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -750,23 +758,53 @@
           messages: chatHistory.slice(-8),
           lang,
           role: (typeof session !== 'undefined' && session && session.role) || '',
+          stream: canStream,
         }),
         signal: controller.signal,
       });
+      if (!res.ok) {
+        clearTimeout(timer);
+        throw new Error('AI ' + res.status);
+      }
+      const type = String(res.headers.get('content-type') || '');
+      let answer = '';
+      let streamed = false;
+
+      if (canStream && type.includes('text/event-stream') && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        let failure = null;
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const parts = buf.split('\n\n');
+          buf = parts.pop() || '';
+          for (const part of parts) {
+            const line = part.split('\n').find((l) => l.trim().startsWith('data:'));
+            if (!line) continue;
+            let msg = null;
+            try { msg = JSON.parse(line.trim().slice(5).trim()); } catch (e) { continue; }
+            if (msg.delta) {
+              answer += msg.delta;
+              streamed = true;
+              onDelta(answer);
+            } else if (msg.error && !answer) {
+              failure = msg.error;
+            }
+          }
+        }
+        if (failure && !answer) throw new Error(failure);
+      } else {
+        const data = await res.json();
+        answer = data && data.answer ? String(data.answer) : '';
+      }
       clearTimeout(timer);
-      if (!res.ok) throw new Error('AI ' + res.status);
-      const data = await res.json();
-      const answer = (data && data.answer ? String(data.answer) : '').trim();
+      answer = answer.trim();
       if (!answer) throw new Error('AI empty');
       aiEnabled = true;
-      const cleaned = answer
-        .replace(/\*\*(.+?)\*\*/g, '$1')
-        .replace(/^#{1,4}\s*/gm, '')
-        .replace(/`([^`]+)`/g, '$1');
-      return {
-        text: cleaned.split(/\r?\n+/).map((p) => p.trim().replace(/^[-*•]\s+/, '• ')).filter(Boolean),
-        src: ['UniQual AI · live'],
-      };
+      return { text: tidyAnswer(answer), src: ['UniQual AI · live'], streamed };
     } catch (err) {
       aiEnabled = false;
       if (window.console) console.warn('[chat] AI unavailable, using local engine:', err.message);
@@ -787,7 +825,9 @@
       const remote = payload && payload.value;
       if (!remote || typeof remote !== 'object') return;
       if (isDbOnly()) {
-        window.UQAuth._qualityCache = remote;
+        const cache = window.UQAuth._qualityCache || {};
+        cache[email] = remote;
+        window.UQAuth._qualityCache = cache;
         return;
       }
       let all = {};
@@ -827,7 +867,9 @@
   const mergeQuality = async (data, fileName) => {
     const s = readSession();
     if (!s || !s.email || !data) return { filled: 0, records: 0, advice: null };
-    const Q = isDbOnly() ? (window.UQAuth._qualityCache || {}) : (() => { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } return all[s.email] || {}; })();
+    /* The cache is keyed by account, so records never mix between users. */
+    const dbCache = (window.UQAuth._qualityCache = window.UQAuth._qualityCache || {});
+    const Q = isDbOnly() ? (dbCache[s.email] || {}) : (() => { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } return all[s.email] || {}; })();
     ['sat', 'kpis', 'actions', 'risks', 'reqs'].forEach((k) => { if (!Array.isArray(Q[k])) Q[k] = []; });
 
     let n = 0;
@@ -947,7 +989,7 @@
     Q.actions = Q.actions.slice(0, 20);
     Q.risks = Q.risks.slice(0, 20);
     Q.reqs = Q.reqs.slice(0, 50);
-    if (isDbOnly()) window.UQAuth._qualityCache = Q;
+    if (isDbOnly()) dbCache[s.email] = Q;
     else { let all = {}; try { all = JSON.parse(localStorage.getItem(QUALITY_KEY) || '{}') || {}; } catch (e) { all = {}; } all[s.email] = Q; try { localStorage.setItem(QUALITY_KEY, JSON.stringify(all)); } catch (e) {} }
     const saved = await pushRemoteQuality(s.email, Q);
     trackUsage('quality', source || 'file');
@@ -1314,14 +1356,45 @@
       }
       const fileTask = files.length ? analyzeFiles(files) : null;
       const typing = addTyping();
-      const ai = await askAI(question);
+      /* The live bubble fills while the model writes: no long empty wait. */
+      let live = null;
+      const onDelta = (full) => {
+        if (!live) {
+          typing.remove();
+          const el = document.createElement('div');
+          el.className = 'msg ai';
+          el.innerHTML = '<div class="ai-inner"><span class="ai-avatar">U</span><div class="ai-body"><p class="ai-live-p"></p></div></div>';
+          live = { el, body: el.querySelector('.ai-body'), p: el.querySelector('.ai-live-p') };
+          chatThread.appendChild(el);
+        }
+        live.p.textContent = full;
+        scrollThread();
+      };
+      const ai = await askAI(question, onDelta);
       if (!ai) await sleep(reduceMotion ? 80 : 320);
       typing.remove();
 
-      const ans = ai || findAnswer(question);
-      await streamAI(ans.text, ans.src);
-      chatHistory.push({ role: 'assistant', content: ans.text.join('\n') });
-      trackUsage('reply', ans.src.join(' · '));
+      if (ai && ai.streamed && live) {
+        live.body.textContent = '';
+        ai.text.forEach((str) => {
+          const p = document.createElement('p');
+          p.textContent = str;
+          live.body.appendChild(p);
+        });
+        const srcWrap = document.createElement('div');
+        srcWrap.className = 'ai-sources';
+        ai.src.forEach((s) => { const span = document.createElement('span'); span.textContent = s; srcWrap.appendChild(span); });
+        live.body.appendChild(srcWrap);
+        scrollThread();
+        chatHistory.push({ role: 'assistant', content: ai.text.join('\n') });
+        trackUsage('reply', ai.src.join(' · '));
+      } else {
+        if (live) { live.el.remove(); live = null; }
+        const ans = ai || findAnswer(question);
+        await streamAI(ans.text, ans.src);
+        chatHistory.push({ role: 'assistant', content: ans.text.join('\n') });
+        trackUsage('reply', ans.src.join(' · '));
+      }
 
       if (fileTask) {
         const result = await fileTask;
@@ -1423,6 +1496,23 @@
     });
 
     renderChatAccess();
+    /* MongoDB is the only store: load this account's stats once, so the chat
+       panel and the dashboard show the same numbers. */
+    (async () => {
+      if (!window.UQAuth) return;
+      /* Wait for the store mode, so the first check is not done too early. */
+      if (window.UQAuth.loadDbOnly) await window.UQAuth.loadDbOnly();
+      if (!isDbOnly() || !window.UQAuth.pullData) return;
+      const s = readSession();
+      if (!s || !s.email) return;
+      if (!window.UQAuth._usageCache) window.UQAuth._usageCache = {};
+      if (window.UQAuth._usageCache[s.email]) return;
+      const remote = await window.UQAuth.pullData('usage', s.email);
+      if (remote && typeof remote === 'object') {
+        window.UQAuth._usageCache[s.email] = remote;
+        renderChatMetrics();
+      }
+    })();
     window.addEventListener('storage', (e) => {
       if (e.key === 'uq-session' || e.key === USAGE_KEY) renderChatAccess();
     });
@@ -1810,11 +1900,11 @@
       return;
     }
     const name = session.name || session.email || '';
-    const initials = name.trim().split(/s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'U';
+    const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'U';
     const elInitials = $('#userInitials');
     const elName = $('#userName');
     if (elInitials) elInitials.textContent = initials.slice(0, 2);
-    if (elName) elName.textContent = name.split(/s+/)[0];
+    if (elName) elName.textContent = name.split(/\s+/)[0];
     const mName = $('#userMenuName');
     const mMail = $('#userMenuMail');
     if (mName) mName.textContent = name;

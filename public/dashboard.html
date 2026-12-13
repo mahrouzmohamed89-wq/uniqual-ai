@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=26" />
-<link rel="stylesheet" href="dashboard.css?v=40" />
+<link rel="stylesheet" href="dashboard.css?v=41" />
 </head>
 <body class="dash-page">
 
@@ -111,12 +111,24 @@
 
     <div class="dash-body">
       <section class="dash-hero" id="overview">
-        <div>
+        <div class="dash-hero-main">
           <span class="mono dash-eyebrow" id="dashEyebrow">—</span>
           <h2 id="dashWelcome">مرحبًا</h2>
-          <p class="dash-sub" data-i18n="heroSub">كل رقم هنا مسجّل من استخدامك الفعلي لهذا الحساب على هذا الجهاز.</p>
+          <p class="dash-sub" data-i18n="heroSub">كل رقم هنا مسجّل من استخدامك الفعلي، ومحفوظ في قاعدة البيانات.</p>
+          <div class="dash-quick">
+            <a class="dash-quick-btn is-primary" href="index.html#chat" data-i18n="quickUpload">تحليل ملف جديد</a>
+            <button class="dash-quick-btn" id="quickExport" type="button" data-i18n="quickExport">تصدير التقرير</button>
+            <button class="dash-quick-btn" id="quickCompare" type="button" data-i18n="quickCompare">قارن بالمعايير</button>
+          </div>
         </div>
-        <div class="dash-hero-badges">
+        <div class="dash-hero-side">
+          <div class="hero-ring" id="heroRing" role="img" aria-label="نسبة تطبيق ISO 19011">
+            <span class="hero-ring-in">
+              <strong id="heroScore">0%</strong>
+              <em data-i18n="heroRingLabel">نسبة التطبيق</em>
+            </span>
+          </div>
+          <div class="dash-hero-badges">
           <span class="dash-badge">
             <span class="mono" data-i18n="planLabel">خطتك الحالية</span>
             <strong id="planBadge">—</strong>
@@ -125,6 +137,7 @@
             <span class="mono" data-i18n="messagesLabel">رسائلك</span>
             <strong id="messagesBadge">0</strong>
           </span>
+          </div>
         </div>
       </section>
 
@@ -159,10 +172,10 @@
             <span class="mono dc-kicker" data-i18n="accountKicker">ACCOUNT</span>
             <h3 data-i18n="accountTitle">معلومات الحساب</h3>
           </div>
-          <span class="dash-lock mono"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> <span data-i18n="localOnly">محلي</span></span>
+          <span class="dash-lock mono" id="dbChip"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> <span data-i18n="localOnly">MongoDB</span></span>
         </div>
         <div class="account-grid" id="accountRows"></div>
-        <p class="account-note" data-i18n="accountNote">كلمة المرور محفوظة كتجزئة SHA-256 مع salt، وكل البيانات في localStorage على هذا المتصفح فقط.</p>
+        <p class="account-note" data-i18n="accountNote">كلمة المرور محفوظة كتجزئة SHA-256 مع salt، والحساب وبيانات الجودة محفوظان في قاعدة البيانات وتظهران على كل الأجهزة.</p>
       </section>
 
       <section class="dash-card" id="quality">
@@ -424,7 +437,7 @@
 
       <footer class="dash-foot">
         <span class="mono">UNIQUAL AI · ISO 21001:2025</span>
-        <span class="mono" data-i18n="footNote">إحصاءات محلية تُسجَّل من استخدامك · لا تُرسل إلا رسائل المحادثة</span>
+        <span class="mono" data-i18n="footNote">الإحصاءات محفوظة في قاعدة البيانات · تُرسل رسائل المحادثة فقط للتحليل</span>
       </footer>
     </div>
   </main>
@@ -441,8 +454,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="auth-store.js?v=24"></script>
+<script src="auth-store.js?v=25"></script>
   <script src="iso-auto.js?v=3"></script>
-  <script src="dashboard.js?v=52"></script>
+  <script src="dashboard.js?v=53"></script>
 </body>
 </html>

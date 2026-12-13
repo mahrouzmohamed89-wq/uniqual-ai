@@ -193,6 +193,90 @@ async function aiRequest({ messages, temperature = 0.3, maxTokens = 1500, timeou
   throw last || aiError('ai_error');
 }
 
+/* Streaming chat: the browser shows the first words in about a second.
+   A partial answer is still useful, so an error after the first token ends
+   the answer instead of throwing it away. */
+async function aiStreamRequest({ messages, temperature = 0.35, maxTokens = 1200, timeoutMs = 45000, label = 'chat', onDelta, totalMs = 60000 }) {
+  let last = null;
+  const deadline = Date.now() + Math.max(15000, Number(totalMs) || 60000);
+  if (!AI_MODELS.some((m) => (aiCooldown.get(m) || 0) <= Date.now())) throw aiError('ai_quota');
+  for (let mi = 0; mi < AI_MODELS.length; mi += 1) {
+    const model = AI_MODELS[mi];
+    if ((aiCooldown.get(model) || 0) > Date.now()) continue;
+    for (let attempt = 0; attempt < 2 && Date.now() < deadline; attempt += 1) {
+      await tpmGate(model, estimateTokens(messages, maxTokens), Math.min(8000, deadline - Date.now()));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const wait = 900 * (attempt + 1);
+      let text = '';
+      try {
+        const upstream = await fetch(AI_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${AI_KEY}` },
+          body: JSON.stringify({
+            model,
+            temperature,
+            max_tokens: maxTokens,
+            stream: true,
+            ...(AI_PROVIDER === 'groq' ? { reasoning_effort: process.env.AI_REASONING || 'low' } : {}),
+            messages,
+          }),
+          signal: controller.signal,
+        });
+        if (!upstream.ok) {
+          const payload = await upstream.json().catch(() => null);
+          const detail = payload && payload.error && (payload.error.message || payload.error);
+          const errText = typeof detail === 'string' ? detail : '';
+          console.error(`[${label}]`, upstream.status, model, errText.slice(0, 200));
+          if (upstream.status === 401 || upstream.status === 403) throw aiError('ai_auth');
+          const dailyQuota = upstream.status === 429 && /per day|TPD/i.test(errText);
+          last = aiError(dailyQuota ? 'ai_quota' : upstream.status === 429 ? 'ai_busy' : 'ai_error');
+          if (dailyQuota) {
+            aiCooldown.set(model, Date.now() + 15 * 60 * 1000);
+            break;
+          }
+          if (!AI_RETRY.has(upstream.status)) break;
+          await sleep(waitFromError(errText, upstream.headers) || wait);
+          continue;
+        }
+        const reader = upstream.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            const s = line.trim();
+            if (!s.startsWith('data:')) continue;
+            const chunk = s.slice(5).trim();
+            if (!chunk || chunk === '[DONE]') continue;
+            let parsed = null;
+            try { parsed = JSON.parse(chunk); } catch (e) { parsed = null; }
+            const delta = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].delta;
+            const piece = delta && typeof delta.content === 'string' ? delta.content : '';
+            if (piece) { text += piece; onDelta(piece); }
+          }
+        }
+        if (text) return { text, model };
+        last = aiError('ai_empty');
+      } catch (err) {
+        if (err && err.code === 'ai_auth') throw err;
+        if (text) return { text, model }; /* keep what the user already sees */
+        const aborted = err && err.name === 'AbortError';
+        last = aiError(aborted ? 'ai_timeout' : 'ai_error');
+        console.error(`[${label}]`, aborted ? 'timeout' : (err && err.message), model);
+      } finally {
+        clearTimeout(timer);
+      }
+      if (text) return { text, model };
+    }
+  }
+  throw last || aiError('ai_error');
+}
+
 /* JSON routes: if the reply is not valid JSON (cut off, extra prose), ask once again. */
 async function aiJSON({ system, user, temperature = 0.2, maxTokens = 3000, timeoutMs = 45000, label = 'ai', clean, totalMs = 110000 }) {
   const deadline = Date.now() + Math.max(20000, Number(totalMs) || 110000);
@@ -306,7 +390,8 @@ app.get('/health', (_req, res) => res.json({ ok: true, app: 'UniQual AI', ai: !!
 
 app.get('/api/config', (_req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ ok: true, dbOnly: dbReady(), db: dbState });
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, dbOnly: dbReady(), db: dbState, dbConfigured: !!MONGODB_URI });
 });
 
 app.get('/api/db/status', (_req, res) => {
@@ -408,6 +493,7 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const { messages, lang, role } = req.body || {};
+  const wantsStream = !!(req.body && req.body.stream);
   if (!Array.isArray(messages)) {
     return res.status(400).json({ error: 'bad_request', message: 'messages[] is required.' });
   }
@@ -428,6 +514,45 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const hasFiles = /\[ملفات مرفقة\]|\[attached files\]|\[fichiers joints\]/i.test(clean[clean.length - 1].content);
+  const systemTurn = { role: 'system', content: SYSTEM_PROMPT(lang, typeof role === 'string' ? role.slice(0, 80) : '') };
+  const chatError = (err) => (err && err.code === 'ai_auth' ? 'ai_auth'
+    : err && err.code === 'ai_busy' ? 'ai_busy'
+      : err && err.code === 'ai_quota' ? 'ai_quota'
+        : err && err.code === 'ai_timeout' ? 'ai_timeout' : 'ai_error');
+
+  /* Streaming: the text arrives piece by piece, so the chat answers at once. */
+  if (wantsStream) {
+    res.status(200).set({
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    if (typeof res.flushHeaders === 'function') res.flushHeaders();
+    const send = (obj) => { try { res.write(`data: ${JSON.stringify(obj)}\n\n`); } catch (e) {} };
+    res.write(': open\n\n');
+    try {
+      const out = await aiStreamRequest({
+        label: 'chat',
+        temperature: 0.35,
+        maxTokens: hasFiles ? 1800 : 1000,
+        timeoutMs: 45000,
+        totalMs: 70000,
+        messages: [systemTurn, ...clean],
+        onDelta: (delta) => send({ delta }),
+      });
+      stats.chatOk += 1;
+      send({ done: true, model: out.model, provider: AI_PROVIDER });
+    } catch (err) {
+      stats.chatErr += 1;
+      const code = chatError(err);
+      console.error('[chat]', code);
+      send({ error: code });
+    }
+    res.end();
+    return;
+  }
+
   try {
     const out = await aiRequest({
       label: 'chat',
@@ -435,10 +560,7 @@ app.post('/api/chat', async (req, res) => {
       maxTokens: hasFiles ? 2000 : 1100,
       timeoutMs: 50000,
       totalMs: 85000,
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT(lang, typeof role === 'string' ? role.slice(0, 80) : '') },
-        ...clean,
-      ],
+      messages: [systemTurn, ...clean],
     });
 
     stats.chatOk += 1;
@@ -446,10 +568,7 @@ app.post('/api/chat', async (req, res) => {
     res.json({ answer: out.text, model: out.model, provider: AI_PROVIDER });
   } catch (err) {
     stats.chatErr += 1;
-    const code = err && err.code === 'ai_auth' ? 'ai_auth'
-      : err && err.code === 'ai_busy' ? 'ai_busy'
-        : err && err.code === 'ai_quota' ? 'ai_quota'
-          : err && err.code === 'ai_timeout' ? 'ai_timeout' : 'ai_error';
+    const code = chatError(err);
     console.error('[chat]', code);
     if (code === 'ai_busy') res.set('Retry-After', '20');
     if (code === 'ai_quota') return res.status(429).json({ error: 'ai_quota', message: 'The daily AI quota is used up. Try again later.' });

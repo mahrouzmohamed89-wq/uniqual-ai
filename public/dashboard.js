@@ -127,18 +127,19 @@
       exportFile: 'uniqual-report', reportTitle: 'تقرير حساب UniQual AI',
       needRating: 'اختر تقييمًا من 1 إلى 5 أولًا.', needTitle: 'أدخل وصفًا قصيرًا أولًا.', needValue: 'أدخل قيمة وهدفًا أكبر من صفر.', saved: 'تم الحفظ',
       saveFailed: 'تعذّر الحفظ في قاعدة البيانات. التغيير محفوظ في هذا الجهاز فقط — أعد المحاولة.',
-      heroSub: 'كل رقم هنا مسجّل من استخدامك الفعلي لهذا الحساب على هذا الجهاز.',
+      heroSub: 'كل رقم هنا مسجّل من استخدامك الفعلي، ومحفوظ في قاعدة البيانات.',
+      quickUpload: 'تحليل ملف جديد', quickExport: 'تصدير التقرير', quickCompare: 'قارن بالمعايير', heroRingLabel: 'نسبة التطبيق',
       planLabel: 'خطتك الحالية', messagesLabel: 'رسائلك',
       weekKicker: 'آخر 7 أيام', activityTitle: 'نشاطك هذا الأسبوع', recentKicker: 'السجل', recentTitle: 'أحدث النشاط',
-      accountKicker: 'ACCOUNT', accountTitle: 'معلومات الحساب', localOnly: 'محلي',
-      accountNote: 'كلمة المرور محفوظة كتجزئة SHA-256 مع salt، وكل البيانات في localStorage على هذا المتصفح فقط.',
+      accountKicker: 'ACCOUNT', accountTitle: 'معلومات الحساب', localOnly: 'MongoDB',
+      accountNote: 'كلمة المرور محفوظة كتجزئة SHA-256 مع salt، والحساب وبيانات الجودة محفوظان في قاعدة البيانات ويظهران على كل الأجهزة.',
       subKicker: 'SUBSCRIPTION', subTitle: 'الاشتراك واستخدام المساعد',
       payLockedTitle: 'الدفع غير متاح حاليًا', payLockedSub: 'الاشتراكات معروضة للمعاينة فقط، وسيُفتح الدفع في تحديث قادم.',
       freeUsage: 'استخدامك في الخطة المجانية',
       aiKicker: 'UNIQUAL AI · LIVE', aiTitle: 'تحليل ذكي لاستخدامك', aiSub: 'تحليل مبني على أرقامك الحقيقية: رسائلك، ملفاتك، ونشاطك.',
       aiOnline: 'متصل', aiOffline: 'غير متصل', chipSummary: 'قراءة استخدامي', chipQuality: 'كيف أحسّن جودة أدلتي؟', chipPlan: 'خطة أسبوع',
       aiLabel: 'اسأل عن حسابك', aiPh: 'اسأل عن استخدامك أو خطتك…', aiSend: 'اسأل',
-      footNote: 'إحصاءات محلية تُسجَّل من استخدامك · لا تُرسل إلا رسائل المحادثة',
+      footNote: 'الإحصاءات محفوظة في قاعدة البيانات · تُرسل رسائل المحادثة فقط للتحليل',
       greeting: 'مرحبًا، {name}', roleFallback: 'عضو',
       kMsg: 'رسائل مرسلة', kReplies: 'ردود المساعد', kFiles: 'ملفات قرأها المساعد', kDays: 'أيام نشاط',
       dayOne: 'نشاط',
@@ -218,18 +219,19 @@
       exportFile: 'uniqual-report', reportTitle: 'UniQual AI account report',
       needRating: 'Pick a rating from 1 to 5 first.', needTitle: 'Enter a short description first.', needValue: 'Enter a value and a target above zero.', saved: 'Saved',
       saveFailed: 'Could not save to the database. The change is kept on this device only — try again.',
-      heroSub: 'Every number here is recorded from your real usage of this account on this device.',
+      heroSub: 'Every number here comes from your real usage and is stored in the database.',
+      quickUpload: 'Analyse a new file', quickExport: 'Export report', quickCompare: 'Compare to the standard', heroRingLabel: 'Application score',
       planLabel: 'Current plan', messagesLabel: 'Your messages',
       weekKicker: 'LAST 7 DAYS', activityTitle: 'Your week', recentKicker: 'TIMELINE', recentTitle: 'Recent activity',
-      accountKicker: 'ACCOUNT', accountTitle: 'Account information', localOnly: 'Local',
-      accountNote: 'Your password is stored as a SHA-256 hash with a salt, and all data lives in localStorage in this browser only.',
+      accountKicker: 'ACCOUNT', accountTitle: 'Account information', localOnly: 'MongoDB',
+      accountNote: 'Your password is stored as a SHA-256 hash with a salt. The account and quality data live in the database and appear on every device.',
       subKicker: 'SUBSCRIPTION', subTitle: 'Subscription & assistant usage',
       payLockedTitle: 'Payments are locked for now', payLockedSub: 'Plans are shown for preview only; checkout will open in a later update.',
       freeUsage: 'Your usage on the free plan',
       aiKicker: 'UNIQUAL AI · LIVE', aiTitle: 'AI analysis of your usage', aiSub: 'Built on your real numbers: messages, files and activity.',
       aiOnline: 'Online', aiOffline: 'Offline', chipSummary: 'Read my usage', chipQuality: 'Improve my evidence', chipPlan: 'One-week plan',
       aiLabel: 'Ask about your account', aiPh: 'Ask about your usage or plan…', aiSend: 'Ask',
-      footNote: 'Local stats recorded from your usage · only chat messages leave the browser',
+      footNote: 'Stats are stored in the database · only chat messages are sent for analysis',
       greeting: 'Hello, {name}', roleFallback: 'Member',
       kMsg: 'Messages sent', kReplies: 'Assistant replies', kFiles: 'Files read by the assistant', kDays: 'Active days',
       dayOne: 'events',
@@ -300,18 +302,19 @@
       needRating: 'Choisissez d’abord une note de 1 à 5.', needTitle: 'Entrez une courte description.', needValue: 'Entrez une valeur et une cible.',
       saveFailed: 'Échec de l’enregistrement dans la base. Le changement reste sur cet appareil — réessayez.',
       saved: 'Enregistré',
-      heroSub: 'Chaque chiffre vient de votre usage réel de ce compte.',
+      heroSub: 'Chaque chiffre vient de votre usage réel et il est enregistré dans la base de données.',
+      quickUpload: 'Analyser un fichier', quickExport: 'Exporter le rapport', quickCompare: 'Comparer au référentiel', heroRingLabel: 'Taux d’application',
       planLabel: 'Formule actuelle', messagesLabel: 'Vos messages',
       weekKicker: '7 DERNIERS JOURS', activityTitle: 'Votre semaine', recentKicker: 'HISTORIQUE', recentTitle: 'Activité récente',
-      accountKicker: 'COMPTE', accountTitle: 'Informations du compte', localOnly: 'Local',
-      accountNote: 'Le mot de passe est stocké en SHA-256 avec un sel ; les données restent dans ce navigateur.',
+      accountKicker: 'COMPTE', accountTitle: 'Informations du compte', localOnly: 'MongoDB',
+      accountNote: 'Le mot de passe est stocké en SHA-256 avec un sel. Le compte et les données qualité sont dans la base de données et apparaissent sur chaque appareil.',
       subKicker: 'ABONNEMENT', subTitle: 'Abonnement et usage',
       payLockedTitle: 'Paiement indisponible', payLockedSub: 'Les formules sont montrées à titre d’aperçu.',
       freeUsage: 'Usage de la formule gratuite',
       aiKicker: 'UNIQUAL AI · DIRECT', aiTitle: 'Analyse IA de votre usage', aiSub: 'Basée sur vos chiffres réels.',
       aiOnline: 'En ligne', aiOffline: 'Hors ligne', chipSummary: 'Lire mon usage', chipQuality: 'Améliorer mes preuves', chipPlan: 'Plan d’une semaine',
       aiLabel: 'Demandez sur votre compte', aiPh: 'Question sur votre usage…', aiSend: 'Demander',
-      footNote: 'Statistiques locales · seuls les messages partent du navigateur',
+      footNote: 'Statistiques enregistrées dans la base · seuls les messages de chat sont analysés',
       greeting: 'Bonjour, {name}', roleFallback: 'Membre',
       kMsg: 'Messages envoyés', kReplies: 'Réponses', kFiles: 'Fichiers lus', kDays: 'Jours actifs',
       dayOne: 'événements',
@@ -438,6 +441,16 @@
     $('#usedMsgs').textContent = u.messages || 0;
     $('#freeLimit').textContent = FREE_LIMIT;
     $('#planBar').style.width = Math.min(100, Math.round(((u.messages || 0) / FREE_LIMIT) * 100)) + '%';
+  };
+
+  const renderHero = () => {
+    const ring = $('#heroRing');
+    const score = Math.max(0, Math.min(100, Math.round(Number(autoEval().application) || 0)));
+    if (ring) ring.style.setProperty('--p', score);
+    const out = $('#heroScore');
+    if (out) out.textContent = score + '%';
+    const chip = $('#dbChip');
+    if (chip) chip.classList.toggle('is-local', !dbOnly);
   };
 
   const renderKpis = () => {
@@ -1354,6 +1367,7 @@
     renderScores();
     renderStatic();
     renderIdentity();
+    renderHero();
     renderKpis();
     renderChart();
     renderActivity();
@@ -1419,12 +1433,41 @@
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], lang, role: session.role || '' }),
+        body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], lang, role: session.role || '', stream: true }),
       });
       if (!res.ok) throw new Error('AI ' + res.status);
-      const json = await res.json();
-      if (!json.answer) throw new Error('empty');
-      renderAnswer(json.answer);
+      const type = String(res.headers.get('content-type') || '');
+      let answer = '';
+      if (type.includes('text/event-stream') && res.body) {
+        /* The text shows while the model writes, so the card answers at once. */
+        aiAnswer.hidden = false;
+        aiAnswer.textContent = '';
+        const p = document.createElement('p');
+        aiAnswer.appendChild(p);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const parts = buf.split('\n\n');
+          buf = parts.pop() || '';
+          for (const part of parts) {
+            const line = part.split('\n').find((l) => l.trim().startsWith('data:'));
+            if (!line) continue;
+            let msg = null;
+            try { msg = JSON.parse(line.trim().slice(5).trim()); } catch (e) { continue; }
+            if (msg.delta) { answer += msg.delta; p.textContent = answer; }
+            else if (msg.error && !answer) throw new Error(msg.error);
+          }
+        }
+      } else {
+        const json = await res.json();
+        answer = json && json.answer ? String(json.answer) : '';
+      }
+      if (!answer) throw new Error('empty');
+      renderAnswer(answer);
     } catch (e) { renderError(); }
     finally { aiBusy = false; aiSend.disabled = false; }
   };
@@ -2086,10 +2129,21 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
       });
     });
   }
+  /* quick actions in the hero reuse the existing, already-wired buttons */
   const bellBtnTop = $('#dashBell');
   if (bellBtnTop) bellBtnTop.addEventListener('click', () => {
     const target = $('#qualAlerts');
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  const quickExport = $('#quickExport');
+  if (quickExport) quickExport.addEventListener('click', () => {
+    const btn = $('#exportBtn');
+    if (btn) btn.click(); else location.hash = '#quality';
+  });
+  const quickCompare = $('#quickCompare');
+  if (quickCompare) quickCompare.addEventListener('click', () => {
+    const btn = $('#compareBtn');
+    if (btn) { btn.click(); btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   });
 
   $('#dashLogout').addEventListener('click', () => {
