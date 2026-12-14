@@ -52,6 +52,7 @@
       errPending: 'حسابك بانتظار موافقة الإدارة. حاول بعد أن تُقبل الطلب.',
       errRejected: 'رُفض طلب إنشاء حسابك. تواصل مع ضمان الجودة.',
       errDbOff: 'تعذّر الوصول إلى قاعدة البيانات. لم يُنشأ الحساب — أعد المحاولة.',
+      okPending: 'أُنشئ حسابك وأُرسل طلبك إلى الإدارة. الحساب مغلق حتى توافق الإدارة عليه.',
       errGeneric: 'تعذّر حفظ الحساب في هذا المتصفح (التخزين المحلي معطّل؟).',
       errField: 'أدخل {field}.',
       signedInAs: 'أنت مسجّل الدخول باسم',
@@ -106,6 +107,7 @@
       errPending: 'Your account is waiting for administration approval. Try again once it is approved.',
       errRejected: 'Your sign-up request was rejected. Contact the quality office.',
       errDbOff: 'Could not reach the database. The account was not created — try again.',
+      okPending: 'Your account was created and your request was sent to the administration. It stays closed until they approve it.',
       errGeneric: 'Could not save the account (local storage unavailable).',
       errField: 'Enter {field}.',
       signedInAs: 'Signed in as',
@@ -160,6 +162,7 @@
       errPending: 'Votre compte attend l’approbation de l’administration. Réessayez après validation.',
       errRejected: 'Votre demande de compte a été refusée. Contactez le service qualité.',
       errDbOff: 'Base de données injoignable. Le compte n’a pas été créé — réessayez.',
+      okPending: 'Votre compte a été créé et votre demande a été envoyée à l’administration. Il reste fermé jusqu’à son approbation.',
       errGeneric: 'Impossible d’enregistrer le compte (stockage local indisponible).',
       errField: 'Entrez {field}.',
       signedInAs: 'Connecté en tant que',
@@ -236,8 +239,11 @@
   let mode = new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'login';
   let profileValues = {};
   let errorState = null;
+  let noticeState = null;
 
   const setError = (key, fieldName) => {
+    noticeState = null;
+    errorBox.classList.remove('is-ok');
     let msg = t(key);
     if (fieldName) {
       const role = UQ.roleByKey(roleSelect.value);
@@ -248,7 +254,21 @@
     errorBox.textContent = msg;
     errorBox.hidden = false;
   };
-  const clearError = () => { errorState = null; errorBox.hidden = true; errorBox.textContent = ''; };
+  /* A success note uses the same box with a green style. */
+  const setNotice = (key) => {
+    noticeState = { key };
+    errorState = null;
+    errorBox.classList.add('is-ok');
+    errorBox.textContent = t(key);
+    errorBox.hidden = false;
+  };
+  const clearError = () => {
+    errorState = null;
+    noticeState = null;
+    errorBox.classList.remove('is-ok');
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+  };
 
   /* ---- role select + extra fields ---- */
   const renderRoleOptions = () => {
@@ -424,8 +444,16 @@
            could never see or manage. */
         return setError('errDbOff');
       }
-      UQ.setSession({ name, email, role: roleKey, profile, ts: Date.now() });
-      location.assign('index.html');
+      /* A new account is saved as "pending". An administrator must approve
+         it, so no session is opened and the user stays on this page. */
+      UQ.clearSession();
+      mode = 'login';
+      syncMode();
+      if (location.search) history.replaceState(null, '', location.pathname);
+      emailInput.value = email;
+      passInput.value = '';
+      confirmInput.value = '';
+      setNotice('okPending');
       return;
     }
 
@@ -464,6 +492,8 @@
     const user = users.find((u) => u.email === email);
     if (!user) return setError(dbDown ? 'errDbOff' : 'errCreds');
     if (user.blocked) return setError('errBlocked');
+    if ((user.status || 'approved') === 'pending') return setError('errPending');
+    if (user.status === 'rejected') return setError('errRejected');
 
     const hash = await UQ.hashPassword(password, user.salt);
     submitBtn.disabled = false;
@@ -489,7 +519,8 @@
     renderSignedIn();
     const revealed = passInput.type === 'text';
     eyeBtn.setAttribute('aria-label', t(revealed ? 'eyeHide' : 'eyeShow'));
-    if (errorState) setError(errorState.key, errorState.fieldName);
+    if (noticeState) setNotice(noticeState.key);
+    else if (errorState) setError(errorState.key, errorState.fieldName);
   });
 
   /* ---- init ---- */

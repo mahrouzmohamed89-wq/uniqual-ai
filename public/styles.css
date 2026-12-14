@@ -1415,6 +1415,12 @@ html[lang='ar'] .auth-art h2 { font-size: 1.55rem; }
   border: 1px solid color-mix(in oklch, oklch(0.6 0.2 25) 30%, transparent);
 }
 [data-theme='light'] .auth-error { color: oklch(0.48 0.19 25); }
+.auth-error.is-ok {
+  color: oklch(0.82 0.13 155);
+  background: color-mix(in oklch, oklch(0.6 0.16 155) 14%, transparent);
+  border-color: color-mix(in oklch, oklch(0.6 0.16 155) 32%, transparent);
+}
+[data-theme='light'] .auth-error.is-ok { color: oklch(0.42 0.14 155); }
 .auth-note { font-size: 0.67rem; color: var(--muted-2); text-align: center; line-height: 1.7; }
 .auth-panel .btn { width: 100%; }
 
