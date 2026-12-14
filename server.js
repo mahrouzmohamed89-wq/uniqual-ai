@@ -330,6 +330,20 @@ async function aiJSON({ system, user, temperature = 0.2, maxTokens = 3000, timeo
 /* ---- senior management (admin) access: server-verified credentials ---- */
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || '';
+/* The admin password can also live in the database (uq_settings, key
+   "adminPass", stored as a salted SHA-256 hash). A value in the database
+   wins over ADMIN_PASS, so the password can be changed without a redeploy. */
+const hashAdminPass = (pass, salt) =>
+  crypto.createHash('sha256').update(salt + ':' + pass).digest('hex');
+const readAdminPass = async () => {
+  const col = dbCol('uq_settings');
+  if (!col) return null;
+  try {
+    return await col.findOne({ key: 'adminPass' });
+  } catch (e) {
+    return null;
+  }
+};
 const ADMIN_TTL = 8 * 60 * 60 * 1000;
 const adminSessions = new Map();
 const adminAttempts = new Map();
@@ -424,9 +438,11 @@ app.get('/api/db/status', (_req, res) => {
 });
 
 /* ---- admin auth ---- */
-app.post('/api/admin/login', (req, res) => {
+app.post('/api/admin/login', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  if (!ADMIN_PASS) return res.status(503).json({ error: 'admin_not_configured' });
+  const stored = await readAdminPass();
+  const hasStored = !!(stored && stored.salt && stored.hash);
+  if (!ADMIN_PASS && !hasStored) return res.status(503).json({ error: 'admin_not_configured' });
 
   const ip = req.ip || 'local';
   const now = Date.now();
@@ -437,7 +453,10 @@ app.post('/api/admin/login', (req, res) => {
 
   const username = String((req.body && req.body.username) || '').trim();
   const password = String((req.body && req.body.password) || '');
-  const ok = username.length > 0 && password.length > 0 && safeEqual(username, ADMIN_USER) && safeEqual(password, ADMIN_PASS);
+  const passOk = hasStored
+    ? safeEqual(hashAdminPass(password, stored.salt), stored.hash)
+    : safeEqual(password, ADMIN_PASS);
+  const ok = username.length > 0 && password.length > 0 && safeEqual(username, ADMIN_USER) && passOk;
 
   if (!ok) {
     const next = attempt && now < attempt.reset ? attempt : { count: 0, reset: now + 15 * 60 * 1000 };
