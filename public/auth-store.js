@@ -19,9 +19,10 @@ window.UQAuth = (function () {
     if (document.getElementById('uq-waking')) return;
     const d = document.createElement('div');
     d.id = 'uq-waking';
-    const lang = (() => { try { return localStorage.getItem('uq-lang') === 'fr' ? 'fr' : 'en'; } catch (e) { return 'en'; } })();
-    d.dir = 'ltr';
-    d.textContent = lang === 'fr' ? 'Démarrage du serveur… une minute au maximum.' : 'Starting the server… up to one minute.';
+    const lang = (() => { try { const v = localStorage.getItem('uq-lang'); return ['ar', 'en', 'fr'].includes(v) ? v : 'ar'; } catch (e) { return 'ar'; } })();
+    d.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    d.textContent = lang === 'ar' ? 'جارٍ تشغيل الخادم… دقيقة واحدة كحد أقصى.'
+      : lang === 'fr' ? 'Démarrage du serveur… une minute au maximum.' : 'Starting the server… up to one minute.';
     d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;' +
       'background:#0f172a;color:#fff;font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;' +
       'padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center';

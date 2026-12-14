@@ -23,8 +23,10 @@
       root.dataset.theme = theme;
       themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
       let tl = 'en';
-      try { tl = localStorage.getItem('uq-lang') === 'fr' ? 'fr' : 'en'; } catch (e) {}
-      themeBtn.setAttribute('aria-label', tl === 'fr'
+      try { const v = localStorage.getItem('uq-lang'); tl = ['ar', 'en', 'fr'].includes(v) ? v : 'ar'; } catch (e) {}
+      themeBtn.setAttribute('aria-label', tl === 'ar'
+        ? (theme === 'light' ? 'التبديل إلى الوضع الداكن' : 'التبديل إلى الوضع الفاتح')
+        : tl === 'fr'
         ? (theme === 'light' ? 'Passer au thème sombre' : 'Passer au thème clair')
         : (theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'));
     };
@@ -251,7 +253,7 @@
     'footer.desc': 'Une plateforme d’IA explicable pour la qualité dans l’enseignement supérieur.',
     'footer.status': 'Tous les systèmes fonctionnent', 'footer.platform': 'Plateforme',
     'footer.project': 'Projet', 'footer.contact': 'Contact', 'footer.request': 'Demander une démo',
-    'footer.copy': 'un concept de startup universitaire.', 'footer.theme': 'Thème', 'footer.lang': 'English',
+    'footer.copy': 'un concept de startup universitaire.', 'footer.theme': 'Thème', 'footer.lang': 'العربية',
 
     'auth.login': 'Connexion', 'auth.signup': 'Créer un compte', 'auth.kicker': 'COMPTE',
     'auth.artTitle': 'Une qualité prouvable.', 'auth.artSub': 'Un espace qui relie exigence, preuve et décision.',
@@ -269,60 +271,195 @@
     'mock.a': '6 exigences · 2 méritent un audit',
   };
 
-  const LANG_KEY = 'uq-lang';
-  const langBtn = $('#langBtn');
-  const langBtnLabel = () => langBtn.setAttribute('aria-label', lang === 'fr' ? 'Passer à l’anglais' : 'Switch to French');
-  const footerLang = $('#footerLang');
-  const langCode = $('#langCode');
-  const AR_TEXT = new Map();
-  const AR_ATTR = new Map();
-
-  const collectArabic = () => {
-    $$('[data-i18n]').forEach((el) => {
-      const k = el.dataset.i18n;
-      if (!AR_TEXT.has(k)) AR_TEXT.set(k, el.innerHTML);
-    });
-    $$('[data-i18n-ph]').forEach((el) => {
-      const k = el.dataset.i18nPh;
-      if (!AR_ATTR.has(k)) AR_ATTR.set(k, el.getAttribute('placeholder') || '');
-    });
+  /* Arabic: the source language of the product. */
+  const AR = {
+    "a11y.skip": "تخطَّ إلى المحتوى",
+    "nav.idea": "الفكرة",
+    "nav.engine": "المحرك",
+    "nav.modules": "الوحدات",
+    "nav.standards": "المعايير",
+    "nav.roles": "الأدوار",
+    "auth.login": "دخول",
+    "auth.dashboard": "لوحة التحكم",
+    "auth.logout": "تسجيل الخروج",
+    "nav.cta": "اطلب عرضًا",
+    "nav.roadmap": "الخطة",
+    "hero.badge": "مبني على ISO 21001:2025 · مدعوم بـ ISO 19011",
+    "hero.title1": "الجودة الجامعية،",
+    "hero.title2": "من الوثائق <em class=\"serif\">إلى القرار.</em>",
+    "hero.sub": "محرك ذكاء اصطناعي قابل للتفسير يربط كل متطلب جودة بالدليل والمؤشر والمسؤول، يكشف الفجوات والتناقضات، ويمنح لجنة الجودة قرارًا موثّقًا يمكن تدقيقه سطرًا بسطر.",
+    "chat.name": "مساعد UniQual",
+    "chat.online": "متصل · Evidence Engine",
+    "chat.mode": "المحرك الذكي",
+    "chat.gateTitle": "سجّل الدخول لبدء المحادثة",
+    "chat.gateSub": "المساعد الذكي متاح للحسابات المسجّلة فقط — الحساب محلي ومجاني.",
+    "auth.signup": "إنشاء حساب",
+    "chat.empty": "اسأل عن المواصفة، الأدلة، التدقيق أو الإجراءات التصحيحية.",
+    "chat.s1": "متطلبات ISO 21001",
+    "chat.s2": "كشف فجوة الأدلة",
+    "chat.s3": "إجراء غير مغلق",
+    "chat.label": "اكتب رسالتك",
+    "chat.mode1": "المحرك الذكي",
+    "chat.mode2": "المتحدث",
+    "chat.mode3": "المستندات",
+    "chat.mMessages": "رسائلك",
+    "chat.mFiles": "ملفات مقروءة",
+    "chat.mWeek": "هذا الأسبوع",
+    "hero.t1": "كل نتيجة لها مصدر ودليل",
+    "hero.t2": "عزل كامل لبيانات كل جامعة",
+    "hero.t3": "القرار النهائي يبقى للبشر",
+    "stats.1": "وحدات وظيفية متكاملة",
+    "stats.2": "أدوار بصلاحيات دقيقة",
+    "stats.3": "جدولًا في نموذج البيانات",
+    "stats.4": "قرارات قابلة للتفسير",
+    "idea.kicker": "لماذا UniQual AI",
+    "idea.title": "الجودة ليست ملفات متناثرة قبل الزيارة.",
+    "idea.lede": "في معظم المؤسسات تعيش السياسة في مجلد، والمؤشرات في جدول، والأدلة في بريد، وإجراءات التحسين في ذاكرة مسؤول واحد. النتيجة: تدقيق يستهلك أسابيع، وقرارات بلا أثر موثّق.",
+    "idea.cap": "من أرشيف وثائق… إلى عقل جودة مؤسسي.",
+    "idea.c1t": "أدلة بلا سياق",
+    "idea.c1d": "وثائق كثيرة، لكن لا أحد يعرف أي متطلب تُثبت، ولا من المسؤول عنها، ولا إن كانت سارية.",
+    "idea.c2t": "فجوات تُكتشف متأخرًا",
+    "idea.c2d": "عدم مطابقة يظهر يوم التدقيق فقط، لأن لا أحد ربط المؤشر بالدليل وبسجل التنفيذ.",
+    "idea.c3t": "قرارات بلا إثبات",
+    "idea.c3d": "خطط تحسين تُكتب ثم تُنسى، فلا يوجد أثر يثبت التنفيذ ولا التحقق من الفعالية.",
+    "engine.kicker": "العنصر الابتكاري",
+    "engine.title": "Evidence-to-Decision Intelligence",
+    "engine.lede": "المحرك لا يكتفي بالإجابة، بل يُظهر كيف وصل إليها. أربع قدرات تعمل معًا لتحويل الأدلة المتناثرة إلى حكم مهني موثّق.",
+    "engine.graphTag": "EVIDENCE GRAPH · LIVE",
+    "engine.hint": "مرّر على العقد لاستكشاف الروابط",
+    "engine.legend1": "متطلب",
+    "engine.legend2": "دليل",
+    "engine.legend3": "مؤشر",
+    "engine.legend4": "فجوة",
+    "engine.cap1t": "شبكة ترابط الأدلة والمعايير",
+    "engine.cap1d": "رسم معرفي يربط كل متطلب بالمؤشرات والوثائق والأشخاص والعمليات، ويكشف الروابط الناقصة أو المتناقضة.",
+    "engine.cap2t": "تحليل الأدلة متعددة الصيغ",
+    "engine.cap2d": "قراءة PDF والجداول والمحاضر واستخراج عناصر قابلة للمراجعة مع ربط كل عنصر بصفحه الأصلي.",
+    "engine.cap3t": "اكتشاف التناقضات",
+    "engine.cap3d": "تقرير يؤكد تنفيذ إجراء تصحيحي بينما سجل المتابعة لا يُظهر التحقق من فعاليته — يرفع النظام ملاحظة للمراجع.",
+    "engine.cap4t": "ذكاء قابل للتفسير",
+    "engine.cap4d": "كل نتيجة تعرض الأدلة المؤيدة والمفقودة، ومصدر المعلومة، ومستوى الثقة — بلا صندوق أسود.",
+    "modules.kicker": "المنصة",
+    "modules.title": "عشر وحدات… دورة جودة واحدة مكتملة.",
+    "modules.lede": "كل وحدة تُغذّي الأخرى: المتطلب يحتاج دليلًا، والدليل يُقاس بمؤشر، والمؤشر يكشف خطرًا، والخطر يولّد إجراءً يُتابع حتى الإغلاق.",
+    "modules.core": "المحرك",
+    "modules.evidence": "تحليل الأدلة وربطها بالمتطلبات مع كشف الفجوات وتحديد مستوى التغطية.",
+    "modules.doc": "إدارة الوثائق والإصدارات والموافقات وسجل التغيير.",
+    "modules.map": "خريطة العمليات والمتطلبات والمسؤوليات.",
+    "modules.kpi": "تتبع المؤشرات وأهدافها ومصادر بياناتها.",
+    "modules.survey": "تحليل استبيانات الطلبة والأساتذة والمستفيدين.",
+    "modules.audit": "تخطيط التدقيق وإدارة الجلسات والنتائج.",
+    "modules.risk": "تحليل المخاطر والفرص وربطها بالأهداف.",
+    "modules.ca": "متابعة عدم المطابقة حتى التحقق من الفعالية.",
+    "modules.review": "دعم مراجعة الإدارة بقرارات مبنية على البيانات.",
+    "modules.assistant": "مساعد ذكي لمدير الجودة والمدقق، مسنود بالمصادر، ويجيب بالعربية والإنجليزية.",
+    "mock.q": "كم متطلبًا يفتقد دليلًا؟",
+    "mock.a": "6 متطلبات · 2 منها تستحق تدقيقًا",
+    "std.kicker": "الأساس المعياري",
+    "std.title": "مبني على المواصفة… لا على تفسير شخصي لها.",
+    "std.mother": "المواصفة الأم",
+    "std.iso1": "أنظمة إدارة المؤسسات التعليمية — الطبعة الثانية، يوليو 2025.",
+    "std.tagAxes": "7 محاور",
+    "std.tagModules": "10 وحدات",
+    "std.audit": "مرجع التدقيق",
+    "std.iso2": "إرشادات تدقيق أنظمة الإدارة — الطبعة الرابعة، مايو 2026.",
+    "std.tag1": "برامج تدقيق",
+    "std.tag2": "نتائج",
+    "std.tag3": "متابعة",
+    "std.law": "الإطار القانوني",
+    "std.iso3": "حماية المعطيات ذات الطابع الشخصي في الجزائر.",
+    "std.tag4": "سياسة وصول",
+    "std.tag5": "تشفير",
+    "std.tag6": "سجلات",
+    "std.s1t": "عزل متعدد المؤسسات",
+    "std.s1d": "organization_id في معظم الجداول، وتحقق على مستوى الخدمة لا الواجهة.",
+    "std.s2t": "صلاحيات حسب الهيكل",
+    "std.s2d": "فصل على مستوى الجامعة والكلية والقسم، مع سجل لكل عملية حسّاسة.",
+    "std.s3t": "حماية من التصميم",
+    "std.s3d": "لا تُرسل وثائق حساسة لمزوّد خارجي دون أساس قانوني وتعاقدي.",
+    "roles.kicker": "من يستخدمها",
+    "roles.title": "لكل دور شاشته… ولكل صلاحية حدّها.",
+    "roles.live": "بيانات توضيحية",
+    "roles.chart": "COMPLIANCE TREND",
+    "road.kicker": "الطريق",
+    "road.title": "من تصور موثّق… إلى منصة تعمل.",
+    "road.p1": "المرحلة 1",
+    "road.t1": "دفتر الشروط",
+    "road.d1": "شاشات، أدوار، قاعدة بيانات، سير إجراءات ISO، ومعايير اختبار الذكاء الاصطناعي.",
+    "road.s1": "مُنجز جزئيًا",
+    "road.p2": "المرحلة 2",
+    "road.t2": "نموذج أولي مركّز",
+    "road.d2": "وحدة Smart Evidence + Audit Manager تثبت القيمة على بيانات جامعة واحدة.",
+    "road.s2": "الخطوة التالية",
+    "road.p3": "المرحلة 3",
+    "road.t3": "تجربة ميدانية",
+    "road.d3": "قياس دقة الربط ومعدل الإنذارات الكاذبة مع فريق جودة حقيقي، ثم التوسع.",
+    "road.s3": "قيد التخطيط",
+    "cta.kicker": "ابدأ اليوم",
+    "cta.title": "اجعل جودة جامعتك قابلة للإثبات.",
+    "cta.sub": "عرض تجريبي على بيانات كليتك، مع تقرير فجوات أولي وفق ISO 21001:2025.",
+    "cta.f1": "الجامعة / المؤسسة",
+    "cta.f2": "البريد المؤسسي",
+    "cta.send": "اطلب العرض",
+    "cta.note": "✓ تم تسجيل طلبك — هذه واجهة تجريبية.",
+    "footer.desc": "منصة ذكاء اصطناعي قابلة للتفسير لإدارة وضمان الجودة في مؤسسات التعليم العالي.",
+    "footer.status": "كل الأنظمة تعمل",
+    "footer.platform": "المنصة",
+    "footer.project": "المشروع",
+    "footer.contact": "تواصل",
+    "footer.request": "اطلب عرضًا",
+    "footer.copy": "تصور مشروع مؤسسة ناشئة جامعية.",
+    "footer.theme": "الوضع",
+    "footer.lang": "English",
+    "palette.nav": "تنقّل",
+    "palette.open": "فتح",
   };
 
-  const LANG_SEQ = ['en', 'fr'];
+  const AR_PH = {
+    "chat.ph": "اكتب سؤالك…",
+    "cta.ph1": "جامعة …",
+    "palette.ph": "ابحث عن قسم أو أمر…",
+  };
+
+  const LANG_KEY = 'uq-lang';
+  const langBtn = $('#langBtn');
+  const langBtnLabel = () => langBtn.setAttribute('aria-label', lang === 'ar'
+    ? 'التبديل إلى الإنجليزية'
+    : lang === 'fr' ? 'Passer à l’arabe' : 'Switch to French');
+  const footerLang = $('#footerLang');
+  const langCode = $('#langCode');
+  const LANG_SEQ = ['ar', 'en', 'fr'];
   let lang = (() => {
     try {
       const v = localStorage.getItem(LANG_KEY);
-      return LANG_SEQ.includes(v) ? v : 'en';
-    } catch (e) { return 'en'; }
+      return LANG_SEQ.includes(v) ? v : 'ar';
+    } catch (e) { return 'ar'; }
   })();
 
-  const dict = () => (lang === 'fr' ? FR : EN);
-  const t = (key) => (lang === 'ar'
-    ? (AR_TEXT.get(key) ?? key)
-    : (dict()[key] ?? AR_TEXT.get(key) ?? key));
+  const dict = () => (lang === 'ar' ? AR : lang === 'fr' ? FR : EN);
+  const t = (key) => (dict()[key] ?? EN[key] ?? key);
 
   const applyLang = (next, animate) => {
-    lang = LANG_SEQ.includes(next) ? next : 'en';
+    lang = LANG_SEQ.includes(next) ? next : 'ar';
     const set = () => {
       root.lang = lang;
       root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      $$('[data-i18n]').forEach((el) => {
-        const k = el.dataset.i18n;
-        el.innerHTML = lang === 'ar' ? (AR_TEXT.get(k) ?? el.innerHTML) : (dict()[k] ?? AR_TEXT.get(k) ?? el.innerHTML);
-      });
+      $$('[data-i18n]').forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
       $$('[data-i18n-ph]').forEach((el) => {
         const k = el.dataset.i18nPh;
-        el.setAttribute('placeholder', lang === 'ar' ? (AR_ATTR.get(k) ?? '') : (dict()[k] ?? AR_ATTR.get(k) ?? ''));
+        el.setAttribute('placeholder', (lang === 'ar' ? AR_PH[k] : dict()[k]) || AR_PH[k] || el.getAttribute('placeholder') || '');
       });
-      document.title = lang === 'fr'
+      document.title = lang === 'ar'
+        ? 'UniQual AI — محرك ذكاء اصطناعي لضمان الجودة الجامعية'
+        : lang === 'fr'
         ? 'UniQual AI — une plateforme d’IA pour la qualité universitaire'
         : 'UniQual AI — an AI platform for university quality assurance';
       langBtnLabel();
-      if (langCode) langCode.textContent = lang === 'en' ? 'FR' : 'EN';
-      if (themeBtn) themeBtn.setAttribute('aria-label', lang === 'fr' ? 'Changer de thème' : 'Toggle theme');
+      if (langCode) langCode.textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
+      if (themeBtn) themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تبديل الوضع الليلي والنهاري' : lang === 'fr' ? 'Changer de thème' : 'Toggle theme');
       if (footerLang) {
         const span = footerLang.querySelector('[data-i18n]') || footerLang;
-        span.textContent = lang === 'en' ? 'Français' : 'English';
+        span.textContent = lang === 'ar' ? 'English' : lang === 'en' ? 'Français' : 'العربية';
       }
       renderRoles();
       renderGraph();
@@ -336,9 +473,7 @@
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
   };
 
-  collectArabic();
-
-  const toggleLang = () => applyLang(lang === 'en' ? 'fr' : 'en', true);
+  const toggleLang = () => applyLang(lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar', true);
   langBtn.addEventListener('click', toggleLang);
   if (footerLang) footerLang.addEventListener('click', toggleLang);
 

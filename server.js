@@ -853,7 +853,7 @@ app.post('/api/ai-extract', async (req, res) => {
   const text = String((req.body && req.body.text) || '').slice(0, 5200).trim();
   const fileName = clipText(req.body && req.body.name, 120);
   const langRaw = req.body && req.body.lang;
-  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'en';
+  const lang = ['ar', 'en', 'fr'].includes(langRaw) ? langRaw : 'ar';
   if (text.length < 20) return res.status(400).json({ error: 'bad_request', message: 'text is required.' });
 
   try {
@@ -892,7 +892,7 @@ app.post('/api/ai-extract-batch', async (req, res) => {
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
 
   const langRaw = req.body && req.body.lang;
-  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'en';
+  const lang = ['ar', 'en', 'fr'].includes(langRaw) ? langRaw : 'ar';
   const files = (Array.isArray(req.body && req.body.files) ? req.body.files : []).slice(0, 5)
     .map((f) => ({ name: clipText(f && f.name, 80) || 'file', text: String(f && f.text || '').slice(0, 3000) }))
     .filter((f) => f.text.length >= 20);
@@ -999,7 +999,7 @@ app.post('/api/ai-compare', async (req, res) => {
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
 
   const q = (req.body && req.body.quality) || {};
-  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'en';
+  const lang = ['ar', 'en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'ar';
 
   const sat = Array.isArray(q.sat) ? q.sat : [];
   const kpis = Array.isArray(q.kpis) ? q.kpis : [];
@@ -1109,7 +1109,7 @@ app.post('/api/ai-insight', async (req, res) => {
   if (!AI_KEY) return res.status(503).json({ error: 'ai_not_configured' });
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
   const q = (req.body && req.body.quality) || {};
-  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'en';
+  const lang = ['ar', 'en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'ar';
   const facts = qualityFacts(q);
   const hasData = ['sat', 'kpis', 'actions', 'risks', 'reqs'].some((k) => Array.isArray(q[k]) && q[k].length);
   if (!hasData) return res.status(400).json({ error: 'no_data' });

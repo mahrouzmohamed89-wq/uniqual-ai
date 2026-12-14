@@ -186,9 +186,9 @@
   const readLS = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const writeLS = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
 
-  const LANG_SEQ = ['en', 'fr'];
-  let lang = LANG_SEQ.includes(readLS(LANG_KEY)) ? readLS(LANG_KEY) : 'en';
-  const t = (key) => (T[lang] && T[lang][key]) || T.en[key] || key;
+  const LANG_SEQ = ['ar', 'en', 'fr'];
+  let lang = LANG_SEQ.includes(readLS(LANG_KEY)) ? readLS(LANG_KEY) : 'ar';
+  const t = (key) => (T[lang] && T[lang][key]) || T.ar[key] || key;
 
   /* ---- theme ---- */
   const storedTheme = readLS(THEME_KEY);
@@ -205,8 +205,8 @@
   const applyI18n = () => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    langCode.textContent = lang === 'en' ? 'FR' : 'EN';
-    $('#langBtn').setAttribute('aria-label', lang === 'fr' ? 'Passer à l’anglais' : 'Switch to French');
+    langCode.textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
+    $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'التبديل إلى الإنجليزية' : lang === 'fr' ? 'Passer à l’arabe' : 'Switch to French');
 
     $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
@@ -516,7 +516,7 @@
 
   /* ---- language toggle ---- */
   $('#langBtn').addEventListener('click', () => {
-    lang = lang === 'en' ? 'fr' : 'en';
+    lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
     writeLS(LANG_KEY, lang);
     applyI18n();
     renderRoleOptions();
