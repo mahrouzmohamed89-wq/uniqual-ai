@@ -116,6 +116,35 @@
       findingsResults: 'النتائج المتوصل إليها', findingsRisks: 'المخاطر وأسبابها', findingsNotes: 'ملاحظات مهنية', findingsPlan: 'الخطة المقترحة',
       findingsEmpty: 'أرفق ملفًا ليظهر هنا ما توصلت إليه، والمخاطر وأسبابها، والملاحظات، والخطة.',
       findingsWhen: 'المدة', findingsOwner: 'المسؤول', findingsCount: 'المخاطر بأسبابها',
+      fdExplain: 'ما معنى هذا الرقم؟',
+      fdLegend: 'أخضر: جيد · أصفر: يحتاج متابعة · أحمر: خطر يحتاج تدخلًا',
+      fdCoverageShort: 'تغطية الأدلة', fdOpenActions: 'إجراءات مفتوحة',
+      fdNotesCount: 'ملاحظات مهنية', fdPlanSteps: 'خطوات الخطة',
+      fdTileCoverage: 'متطلبات لها دليل ÷ كل المتطلبات',
+      fdTileRisks: 'خطر مسجل من ملفاتك',
+      fdTileRisksHigh: '{n} منها مرتفع (15 فأكثر)',
+      fdTileActions: 'لم يُغلق أو لم يُتحقق من فعاليته',
+      fdTileNotes: 'تعليقات فريق التدقيق',
+      fdTilePlan: 'خطوات مرتبة حسب الأولوية',
+      fdKpi: 'مؤشر القياس', fdEvidence: 'الدليل',
+      fdScoreRule: 'الدرجة = الاحتمال (1–5) × الأثر (1–5)، من 25',
+      fdHelpResults: 'هذا القسم يجمع ما استخرجه المساعد من آخر ملف: الخلاصة، وعدد السجلات من كل نوع، ونسبة تغطية الأدلة لكل معيار من معايير ISO 19011. النسبة = عدد المتطلبات التي أمامها دليل ÷ كل المتطلبات.',
+      fdHelpSummary: 'الخلاصة جملة واحدة عمّا رُصد في الملف. اقرأها أولًا، ثم انزل إلى المخاطر والملاحظات لترى مصدر كل حكم.',
+      fdHelpRisks: 'لكل خطر احتمال (1–5) وأثر (1–5). الدرجة = الاحتمال × الأثر، بحد أقصى 25. من 15 وأعلى: خطر مرتفع يلزمه إجراء فوري. من 7 إلى 14: متوسط يحتاج متابعة. أقل من 7: منخفض يكفي معه المراقبة.',
+      fdHelpNotes: 'الملاحظات المهنية هي ما رآه فريق التدقيق: الوصف، والمكان، وما يترتب عليه. تُستخدم كدليل في تقرير التدقيق (ISO 19011 · 6.5).',
+      fdHelpPlan: 'الخطة ترتيب زمني للخطوات: ما نفعله، ومن المسؤول، وفي أي مدة، وكيف نقيس النجاح. الخطوات مرتبة من الأعلى أثرًا إلى الأقل.',
+      fdRiskMeaning: 'الدرجة {s} من 25 محسوبة من الاحتمال × الأثر؛ راجع «السبب» و«المعالجة» أعلاه.',
+      fdMixSat: 'تقييمات الرضا', fdMixKpi: 'مؤشرات الأداء', fdMixActions: 'الإجراءات', fdMixRisks: 'المخاطر', fdMixNotes: 'الملاحظات', fdMixReqs: 'المتطلبات',
+      fdCapMix: 'الرسم يبين عدد السجلات من كل نوع. النوع الذي لا يظهر يعني أنه غير مسجل بعد في بياناتك.',
+      fdCapCriteria: 'نسبة الأدلة المتوفرة لكل معيار. المتطلب بلا دليل يظهر منخفضًا ويلزمه مستند.',
+      fdCapLevels: 'الفئة الأطول هي أولويتك اليوم: عدد المخاطر في كل مستوى خطر.',
+      fdRingCoverage: '{d} من {t} متطلبًا لها دليل',
+      fdNoSummary: 'لا خلاصة مسجلة بعد.',
+      fdNoRisks: 'لا مخاطر مسجلة بعد.',
+      fdNoNotes: 'لا ملاحظات مسجلة بعد. ارفع تقرير تدقيق أو اكتب ملاحظة.',
+      fdNoPlan: 'لا خطة مقترحة بعد.',
+      fdProgress: 'تقدّم الخطة',
+      fdPrint: 'طباعة / PDF', fdCopy: 'نسخ الملخص', fdCopied: 'تم نسخ الملخص',
       causeLabel: 'السبب', effectLabel: 'الأثر', treatmentLabel: 'المعالجة', ownerShort: 'المسؤول', dueShort: 'الموعد',
       aiAttach: 'أرفق ملفًا للتحليل', aiAnalysing: 'يقرأ الملف ويحدّث اللوحة…',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'لوحة تحليل الجودة', qaCompare: 'قارن بالمعايير',
@@ -215,6 +244,35 @@
       findingsResults: 'Results reached', findingsRisks: 'Risks and their causes', findingsNotes: 'Professional notes', findingsPlan: 'Suggested plan',
       findingsEmpty: 'Attach a file and its results, risk causes, notes and plan appear here.',
       findingsWhen: 'Timing', findingsOwner: 'Owner', findingsCount: 'Risks with a cause',
+      fdExplain: 'What does this number mean?',
+      fdLegend: 'Green: good · Amber: watch · Red: act now',
+      fdCoverageShort: 'Evidence coverage', fdOpenActions: 'Open actions',
+      fdNotesCount: 'Professional notes', fdPlanSteps: 'Plan steps',
+      fdTileCoverage: 'Requirements with evidence ÷ all requirements',
+      fdTileRisks: 'Risks recorded from your files',
+      fdTileRisksHigh: '{n} of them are high (15+)',
+      fdTileActions: 'Not closed, or effectiveness not verified',
+      fdTileNotes: 'Audit team remarks',
+      fdTilePlan: 'Steps ordered by priority',
+      fdKpi: 'Measure', fdEvidence: 'Evidence',
+      fdScoreRule: 'Score = likelihood (1–5) × impact (1–5), out of 25',
+      fdHelpResults: 'This block gathers what the assistant found in your latest file: the summary, the number of records of each kind, and the evidence coverage for each ISO 19011 criterion. Coverage = requirements with evidence ÷ all requirements.',
+      fdHelpSummary: 'The summary is one sentence on what the file showed. Read it first, then go down to risks and notes to see where each judgement comes from.',
+      fdHelpRisks: 'Each risk has a likelihood (1–5) and an impact (1–5). The score is likelihood × impact, up to 25. 15 and above: high, act now. 7 to 14: medium, keep tracking. Below 7: low, monitor.',
+      fdHelpNotes: 'Professional notes are what the audit team saw: the description, the place, and the consequence. They serve as evidence in the audit report (ISO 19011 · 6.5).',
+      fdHelpPlan: 'The plan is a time order of steps: what we do, who owns it, over which period, and how success is measured. Steps are ordered from the highest impact down.',
+      fdRiskMeaning: 'The score {s} of 25 comes from likelihood × impact; read the cause and the treatment above.',
+      fdMixSat: 'Satisfaction ratings', fdMixKpi: 'KPIs', fdMixActions: 'Actions', fdMixRisks: 'Risks', fdMixNotes: 'Notes', fdMixReqs: 'Requirements',
+      fdCapMix: 'The chart shows how many records of each kind you have. A kind that is missing is not recorded yet.',
+      fdCapCriteria: 'Share of evidence present for each criterion. A requirement with no evidence shows low and needs a document.',
+      fdCapLevels: 'The longest bar is your priority today: the number of risks at each level.',
+      fdRingCoverage: '{d} of {t} requirements have evidence',
+      fdNoSummary: 'No summary recorded yet.',
+      fdNoRisks: 'No risks recorded yet.',
+      fdNoNotes: 'No notes recorded yet. Upload an audit report or write a note.',
+      fdNoPlan: 'No plan yet.',
+      fdProgress: 'Plan progress',
+      fdPrint: 'Print / PDF', fdCopy: 'Copy summary', fdCopied: 'Summary copied',
       causeLabel: 'Cause', effectLabel: 'Effect', treatmentLabel: 'Treatment', ownerShort: 'Owner', dueShort: 'Due',
       aiAttach: 'Attach a file to analyse', aiAnalysing: 'Reading the file and updating the board…',
       qaKicker: 'QUALITY ANALYTICS', qaTitle: 'Quality analytics board', qaCompare: 'Compare with the criteria',
@@ -314,6 +372,35 @@
       findingsResults: 'Résultats atteints', findingsRisks: 'Risques et causes', findingsNotes: 'Notes professionnelles', findingsPlan: 'Plan proposé',
       findingsEmpty: 'Joignez un fichier : ses résultats, causes de risque, notes et plan s’affichent ici.',
       findingsWhen: 'Délai', findingsOwner: 'Responsable', findingsCount: 'Risques avec cause',
+      fdExplain: 'Que veut dire ce chiffre ?',
+      fdLegend: 'Vert : bon · Orange : à suivre · Rouge : à traiter',
+      fdCoverageShort: 'Couverture des preuves', fdOpenActions: 'Actions ouvertes',
+      fdNotesCount: 'Notes professionnelles', fdPlanSteps: 'Étapes du plan',
+      fdTileCoverage: 'Exigences avec preuve ÷ toutes les exigences',
+      fdTileRisks: 'Risques relevés dans vos fichiers',
+      fdTileRisksHigh: '{n} sont élevés (15+)',
+      fdTileActions: 'Non clôturées ou efficacité non vérifiée',
+      fdTileNotes: 'Remarques de l’équipe d’audit',
+      fdTilePlan: 'Étapes classées par priorité',
+      fdKpi: 'Mesure', fdEvidence: 'Preuve',
+      fdScoreRule: 'Score = probabilité (1–5) × impact (1–5), sur 25',
+      fdHelpResults: 'Ce bloc réunit ce que l’assistant a trouvé dans votre dernier fichier : le résumé, le nombre d’enregistrements de chaque type et la couverture des preuves pour chaque critère ISO 19011. Couverture = exigences avec preuve ÷ toutes les exigences.',
+      fdHelpSummary: 'Le résumé est une phrase sur ce que montre le fichier. Lisez-le d’abord, puis descendez aux risques et aux notes pour voir l’origine de chaque jugement.',
+      fdHelpRisks: 'Chaque risque a une probabilité (1–5) et un impact (1–5). Le score est probabilité × impact, sur 25. 15 et plus : élevé, à traiter. 7 à 14 : moyen, à suivre. Moins de 7 : faible, à surveiller.',
+      fdHelpNotes: 'Les notes professionnelles sont ce que l’équipe d’audit a vu : la description, le lieu et la conséquence. Elles servent de preuve dans le rapport d’audit (ISO 19011 · 6.5).',
+      fdHelpPlan: 'Le plan ordonne les étapes dans le temps : quoi faire, qui en est responsable, sur quelle période, et comment mesurer la réussite. Les étapes vont du plus fort impact au plus faible.',
+      fdRiskMeaning: 'Le score {s} sur 25 vient de probabilité × impact ; lisez la cause et le traitement ci-dessus.',
+      fdMixSat: 'Notes de satisfaction', fdMixKpi: 'Indicateurs', fdMixActions: 'Actions', fdMixRisks: 'Risques', fdMixNotes: 'Notes', fdMixReqs: 'Exigences',
+      fdCapMix: 'Le graphique montre le nombre d’enregistrements par type. Un type absent n’est pas encore saisi.',
+      fdCapCriteria: 'Part des preuves présentes pour chaque critère. Une exigence sans preuve apparaît basse et demande un document.',
+      fdCapLevels: 'La barre la plus longue est votre priorité du jour : le nombre de risques par niveau.',
+      fdRingCoverage: '{d} exigences sur {t} ont une preuve',
+      fdNoSummary: 'Aucun résumé enregistré.',
+      fdNoRisks: 'Aucun risque enregistré.',
+      fdNoNotes: 'Aucune note enregistrée. Joignez un rapport d’audit ou écrivez une note.',
+      fdNoPlan: 'Aucun plan proposé.',
+      fdProgress: 'Avancement du plan',
+      fdPrint: 'Imprimer / PDF', fdCopy: 'Copier le résumé', fdCopied: 'Résumé copié',
       causeLabel: 'Cause', effectLabel: 'Effet', treatmentLabel: 'Traitement', ownerShort: 'Responsable', dueShort: 'Échéance',
       aiAttach: 'Joindre un fichier à analyser', aiAnalysing: 'Lecture du fichier et mise à jour…',
       isoCriteria: 'Évaluation des critères d’audit', isoRecs: 'Recommandations d’amélioration',
@@ -823,70 +910,283 @@
     renderFindings();
   };
 
-  /* Results, risks with their causes, notes and the plan: one readable block. */
+  /* ---------- results, risks, notes and plan: numbers, charts, and a full
+     explanation under every block ---------- */
+  const fdNum = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fdScore = (r) => Math.max(0, Math.min(25, Math.round(fdNum(r.prob) * fdNum(r.impact))));
+  const fdLevel = (score) => (score >= 15 ? 'high' : score >= 7 ? 'mid' : 'low');
+  const fdTone = (score) => (score >= 15 ? '#f26d6d' : score >= 7 ? '#f0b429' : '#2ee6c5');
+
+  const fdCoverage = () => {
+    const groups = groupStats();
+    const total = groups.reduce((n, g) => n + g.total, 0);
+    const done = groups.reduce((n, g) => n + g.done, 0);
+    return { pct: total ? Math.round((done / total) * 100) : 0, done, total, groups };
+  };
+
+  const fdTile = (value, label, sub, tone) => {
+    const el = mkEl('div', 'fd-tile' + (tone ? ' is-' + tone : ''));
+    el.append(
+      mkEl('strong', 'fd-tile-val', String(value)),
+      mkEl('span', 'fd-tile-label', label),
+      mkEl('span', 'fd-tile-sub', sub)
+    );
+    return el;
+  };
+
+  /* Every block says what the number means, how it is computed and what to do. */
+  const fdExplain = (text) => {
+    const d = mkEl('details', 'fd-explain');
+    d.appendChild(mkEl('summary', '', t('fdExplain')));
+    d.appendChild(mkEl('p', '', text));
+    return d;
+  };
+
+  const fdBlock = (title, count, help) => {
+    const sec = mkEl('section', 'fd-sec');
+    const head = mkEl('div', 'fd-sec-head');
+    head.append(mkEl('span', 'mono qc-sub', title));
+    if (count !== '' && count !== undefined) head.appendChild(mkEl('span', 'fd-count', String(count)));
+    sec.appendChild(head);
+    if (help) sec.appendChild(fdExplain(help));
+    const body = mkEl('div', 'fd-sec-body');
+    sec.appendChild(body);
+    return { sec, body };
+  };
+
+  const fdRing = (pct, label, sub) => {
+    const wrap = mkEl('div', 'fd-ring-wrap');
+    const ring = mkEl('div', 'qo-donut');
+    ring.style.setProperty('--p', String(Math.max(0, Math.min(100, Math.round(pct)))));
+    const inner = mkEl('div', '');
+    inner.append(mkEl('span', '', Math.round(pct) + '%'), mkEl('small', '', label));
+    ring.appendChild(inner);
+    wrap.append(ring, mkEl('span', 'fd-ring-sub', sub));
+    return wrap;
+  };
+
+  const fdBars = (rows, cls) => {
+    const box = mkEl('div', 'fd-bars' + (cls ? ' ' + cls : ''));
+    rows.forEach((r) => {
+      const max = Math.max(1, fdNum(r.max) || 100);
+      const pct = Math.max(0, Math.min(100, Math.round((fdNum(r.value) / max) * 100)));
+      const row = mkEl('div', 'fd-bar-row');
+      const head = mkEl('div', 'fd-bar-head');
+      head.append(mkEl('span', 'fd-bar-name', r.label), mkEl('span', 'fd-bar-val', r.text));
+      const track = mkEl('div', 'fd-bar-track');
+      const fill = mkEl('i', '');
+      fill.style.width = Math.max(pct, 1.5) + '%';
+      fill.style.background = r.color || scoreColor(pct);
+      track.appendChild(fill);
+      row.append(head, track);
+      box.appendChild(row);
+    });
+    return box;
+  };
+
+  const fdLegend = () => mkEl('p', 'fd-legend', t('fdLegend'));
+
+  const fdPlanMeta = (item) =>
+    [
+      item.when && `${t('findingsWhen')} ${item.when}`,
+      item.owner && `${t('findingsOwner')} ${item.owner}`,
+      item.kpi && `${t('fdKpi')} ${item.kpi}`,
+      item.evidence && `${t('fdEvidence')} ${item.evidence}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+  const fdTimeline = (plan) => {
+    const ol = mkEl('ol', 'fd-timeline');
+    plan.forEach((item, i) => {
+      const li = mkEl('li', 'fd-tl-item');
+      li.appendChild(mkEl('span', 'fd-tl-dot', String(i + 1)));
+      const main = mkEl('div', 'fd-tl-main');
+      main.appendChild(mkEl('strong', 'fd-tl-step', item.step));
+      const meta = fdPlanMeta(item);
+      if (meta) main.appendChild(mkEl('span', 'fd-tl-meta', meta));
+      li.appendChild(main);
+      ol.appendChild(li);
+    });
+    return ol;
+  };
+
+  const fdSummaryText = () => {
+    const lines = [];
+    if (Q.summary) lines.push(t('findingsResults') + ': ' + Q.summary);
+    (Q.risks || []).filter((r) => r && r.title).forEach((r) => {
+      const s = fdScore(r);
+      lines.push(`• ${r.title} — ${s}/25 (${t(fdLevel(s))})` + (r.cause ? ` · ${t('causeLabel')}: ${r.cause}` : '') + (r.treatment ? ` · ${t('treatmentLabel')}: ${r.treatment}` : ''));
+    });
+    (Array.isArray(Q.notes) ? Q.notes : []).forEach((n) => { if (n && n.text) lines.push('— ' + n.text); });
+    (Array.isArray(Q.plan) ? Q.plan : []).forEach((p, i) => {
+      if (!p || !p.step) return;
+      const meta = fdPlanMeta(p);
+      lines.push(`${i + 1}. ${p.step}` + (meta ? ` — ${meta}` : ''));
+    });
+    return lines.join('\n');
+  };
+
   const renderFindings = () => {
     const box = $('#findingsBody');
     if (!box) return;
     box.textContent = '';
-    const risks = (Q.risks || []).filter((r) => r && (r.cause || r.treatment)).slice()
-      .sort((a, b) => (Number(b.prob) * Number(b.impact)) - (Number(a.prob) * Number(a.impact)));
-    const notes = Array.isArray(Q.notes) ? Q.notes : [];
-    const plan = Array.isArray(Q.plan) ? Q.plan : [];
+    const risks = (Q.risks || []).filter((r) => r && (r.title || r.cause || r.treatment));
+    const notes = (Array.isArray(Q.notes) ? Q.notes : []).filter((n) => n && n.text);
+    const plan = (Array.isArray(Q.plan) ? Q.plan : []).filter((p) => p && p.step);
     if (!Q.summary && !risks.length && !notes.length && !plan.length) {
       box.appendChild(mkEl('p', 'qc-empty', t('findingsEmpty')));
       return;
     }
 
-    if (Q.summary) {
-      const block = mkEl('div', 'fd-block');
-      block.append(mkEl('span', 'mono qc-sub', t('findingsResults')), mkEl('p', 'fd-summary', Q.summary));
-      box.appendChild(block);
-    }
+    const cov = fdCoverage();
+    const sorted = risks.slice().sort((a, b) => fdScore(b) - fdScore(a));
+    const high = sorted.filter((r) => fdScore(r) >= 15).length;
+    const mid = sorted.filter((r) => fdScore(r) >= 7 && fdScore(r) < 15).length;
+    const low = sorted.length - high - mid;
+    const actions = Q.actions || [];
+    const closed = actions.filter((a) => a && a.status === 'closed').length;
+    const open = actions.length - closed;
 
-    if (risks.length) {
-      const block = mkEl('div', 'fd-block');
-      block.append(mkEl('span', 'mono qc-sub', `${t('findingsRisks')} · ${risks.length}`));
+    /* 1 — the five numbers that matter, each with a one-line meaning */
+    const tiles = mkEl('div', 'fd-tiles');
+    tiles.append(
+      fdTile(cov.total ? cov.pct + '%' : '—', t('fdCoverageShort'), t('fdTileCoverage'), cov.pct >= 70 ? 'ok' : cov.pct >= 40 ? 'warn' : 'bad'),
+      fdTile(sorted.length, t('findingsRisks'), high ? t('fdTileRisksHigh').replace('{n}', String(high)) : t('fdTileRisks'), high ? 'bad' : ''),
+      fdTile(open, t('fdOpenActions'), t('fdTileActions'), open ? 'warn' : 'ok'),
+      fdTile(notes.length, t('fdNotesCount'), t('fdTileNotes'), ''),
+      fdTile(plan.length, t('fdPlanSteps'), t('fdTilePlan'), '')
+    );
+    box.appendChild(tiles);
+    box.appendChild(fdLegend());
+
+    /* 2 — results */
+    const res = fdBlock(t('findingsResults'), '', t('fdHelpResults'));
+    if (Q.summary) {
+      res.body.appendChild(mkEl('p', 'fd-summary', Q.summary));
+      res.body.appendChild(fdExplain(t('fdHelpSummary')));
+    } else {
+      res.body.appendChild(mkEl('p', 'qc-empty', t('fdNoSummary')));
+    }
+    const charts = mkEl('div', 'fd-charts');
+    charts.appendChild(fdRing(cov.pct, t('fdCoverageShort'), t('fdRingCoverage').replace('{d}', String(cov.done)).replace('{t}', String(cov.total))));
+    const mixCounts = [
+      { label: t('fdMixSat'), value: (Q.sat || []).length },
+      { label: t('fdMixKpi'), value: (Q.kpis || []).length },
+      { label: t('fdMixActions'), value: actions.length },
+      { label: t('fdMixRisks'), value: sorted.length },
+      { label: t('fdMixNotes'), value: notes.length },
+      { label: t('fdMixReqs'), value: (Q.reqs || []).length },
+    ];
+    const mixMax = Math.max(1, ...mixCounts.map((m) => m.value));
+    charts.appendChild(fdBars(mixCounts.map((m) => ({ label: m.label, value: m.value, max: mixMax, text: String(m.value) }))));
+    res.body.appendChild(charts);
+    res.body.appendChild(mkEl('p', 'fd-caption', t('fdCapMix')));
+    res.body.appendChild(fdBars(cov.groups.map((g) => ({ label: t(g.key), value: g.pct, max: 100, text: g.pct + '%' }))));
+    res.body.appendChild(mkEl('p', 'fd-caption', t('fdCapCriteria')));
+    box.appendChild(res.sec);
+
+    /* 3 — risks */
+    const riskSec = fdBlock(t('findingsRisks'), sorted.length, t('fdHelpRisks'));
+    riskSec.body.appendChild(mkEl('span', 'fd-rule', t('fdScoreRule')));
+    if (sorted.length) {
+      const levelMax = Math.max(1, high, mid, low);
+      const levelChart = fdBars(
+        [
+          { label: `${t('high')} · 15–25`, value: high, max: levelMax, text: String(high), color: '#f26d6d' },
+          { label: `${t('mid')} · 7–14`, value: mid, max: levelMax, text: String(mid), color: '#f0b429' },
+          { label: `${t('low')} · 1–6`, value: low, max: levelMax, text: String(low), color: '#2ee6c5' },
+        ],
+        'is-levels'
+      );
+      riskSec.body.appendChild(levelChart);
+      riskSec.body.appendChild(mkEl('p', 'fd-caption', t('fdCapLevels')));
       const ul = mkEl('ul', 'fd-list');
-      risks.slice(0, 4).forEach((r) => {
-        const score = Number(r.prob) * Number(r.impact);
-        const level = score >= 15 ? 'high' : score >= 7 ? 'mid' : 'low';
+      sorted.forEach((r) => {
+        const score = fdScore(r);
         const li = mkEl('li', 'fd-item');
         const head = mkEl('div', 'fd-head');
-        head.append(mkEl('span', 'qc-title', r.title), mkEl('span', 'qc-risk r-' + level, `${score}/25`));
+        head.append(
+          mkEl('span', 'qc-title', r.title || t('findingsRisks')),
+          mkEl('span', 'qc-risk r-' + fdLevel(score), `${score}/25 · ${t(fdLevel(score))}`)
+        );
         li.appendChild(head);
         if (r.cause) li.appendChild(mkEl('span', 'fd-line', `${t('causeLabel')}: ${r.cause}`));
         if (r.effect) li.appendChild(mkEl('span', 'fd-line', `${t('effectLabel')}: ${r.effect}`));
         if (r.treatment) li.appendChild(mkEl('span', 'fd-line fd-treat', `${t('treatmentLabel')}: ${r.treatment}`));
+        li.appendChild(mkEl('span', 'fd-meaning', t('fdRiskMeaning').replace('{s}', String(score))));
         ul.appendChild(li);
       });
-      block.appendChild(ul);
-      box.appendChild(block);
+      riskSec.body.appendChild(ul);
+    } else {
+      riskSec.body.appendChild(mkEl('p', 'qc-empty', t('fdNoRisks')));
     }
+    box.appendChild(riskSec.sec);
 
+    /* 4 — professional notes */
+    const noteSec = fdBlock(t('findingsNotes'), notes.length, t('fdHelpNotes'));
     if (notes.length) {
-      const block = mkEl('div', 'fd-block');
-      block.appendChild(mkEl('span', 'mono qc-sub', t('findingsNotes')));
-      const ul = mkEl('ul', 'fd-notes');
-      notes.slice(0, 6).forEach((item) => ul.appendChild(mkEl('li', 'fd-line', item.text)));
-      block.appendChild(ul);
-      box.appendChild(block);
-    }
-
-    if (plan.length) {
-      const block = mkEl('div', 'fd-block');
-      block.appendChild(mkEl('span', 'mono qc-sub', t('findingsPlan')));
-      const ol = mkEl('ol', 'fd-plan');
-      plan.slice(0, 5).forEach((item) => {
-        const li = mkEl('li', 'fd-item');
-        li.appendChild(mkEl('strong', 'fd-step', item.step));
-        const meta = [item.when && `${t('findingsWhen')}: ${item.when}`, item.owner && `${t('findingsOwner')}: ${item.owner}`].filter(Boolean).join(' · ');
-        if (meta) li.appendChild(mkEl('span', 'fd-meta', meta));
-        ol.appendChild(li);
+      const ul = mkEl('ul', 'fd-notes-list');
+      notes.forEach((n, i) => {
+        const li = mkEl('li', 'fd-note-item');
+        li.appendChild(mkEl('span', 'fd-note-idx', String(i + 1)));
+        const main = mkEl('div', 'fd-note-main');
+        main.appendChild(mkEl('p', 'fd-note-text', n.text));
+        const meta = [n.source, n.area, n.when, n.clause].filter(Boolean).join(' · ');
+        if (meta) main.appendChild(mkEl('span', 'fd-line', meta));
+        li.appendChild(main);
+        ul.appendChild(li);
       });
-      block.appendChild(ol);
-      box.appendChild(block);
+      noteSec.body.appendChild(ul);
+    } else {
+      noteSec.body.appendChild(mkEl('p', 'qc-empty', t('fdNoNotes')));
     }
+    box.appendChild(noteSec.sec);
+
+    /* 5 — the plan */
+    const planSec = fdBlock(t('findingsPlan'), plan.length, t('fdHelpPlan'));
+    if (plan.length) {
+      planSec.body.appendChild(fdTimeline(plan));
+      const donePct = Math.min(100, Math.round((plan.filter((p) => p.done).length / plan.length) * 100));
+      const prog = mkEl('div', 'fd-progress');
+      const bar = mkEl('div', 'pp-bar');
+      const fill = mkEl('i', '');
+      fill.style.width = Math.max(donePct, 2) + '%';
+      bar.appendChild(fill);
+      prog.append(mkEl('span', 'fd-progress-label', `${t('fdProgress')} · ${donePct}%`), bar);
+      planSec.body.appendChild(prog);
+    } else {
+      planSec.body.appendChild(mkEl('p', 'qc-empty', t('fdNoPlan')));
+    }
+    box.appendChild(planSec.sec);
   };
+
+  /* Print and copy: two small professional tools for the findings board. */
+  const fdPrintBtn = $('#fdPrint');
+  if (fdPrintBtn) fdPrintBtn.addEventListener('click', () => window.print());
+  const fdCopyBtn = $('#fdCopy');
+  if (fdCopyBtn) {
+    fdCopyBtn.addEventListener('click', () => {
+      const text = fdSummaryText();
+      const done = () => {
+        fdCopyBtn.textContent = t('fdCopied');
+        setTimeout(() => { fdCopyBtn.textContent = t('fdCopy'); }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+        ta.remove();
+      }
+    });
+  }
 
   const autoEval = () => (window.UQISO ? window.UQISO.evaluate(Q) : { application: 0, criteria: [] });
   const lvlKey = (level) => (level === 'strong' ? 'lvlStrong' : level === 'partial' ? 'lvlPartial' : 'lvlMissing');

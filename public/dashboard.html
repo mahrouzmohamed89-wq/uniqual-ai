@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=29" />
-<link rel="stylesheet" href="dashboard.css?v=42" />
+<link rel="stylesheet" href="dashboard.css?v=43" />
 </head>
 <body class="dash-page">
 
@@ -217,6 +217,10 @@
               <span class="mono dc-kicker" data-i18n="findingsKicker">RESULTS · RISKS · PLAN</span>
               <h4 data-i18n="findingsTitle">النتائج والملاحظات والخطة</h4>
               <p class="fc-sub" data-i18n="findingsSub">من أحدث ملف: ما توصلت إليه، أسباب المخاطر، الإجراءات والملاحظات، ثم الخطة المقترحة.</p>
+            </div>
+            <div class="fd-tools">
+              <button class="btn btn-ghost btn-sm" id="fdCopy" type="button" data-i18n="fdCopy">نسخ الملخص</button>
+              <button class="btn btn-ghost btn-sm" id="fdPrint" type="button" data-i18n="fdPrint">طباعة / PDF</button>
             </div>
           </div>
           <div class="fc-body" id="findingsBody"></div>
@@ -469,6 +473,6 @@
 
 <script src="auth-store.js?v=26"></script>
   <script src="iso-auto.js?v=4"></script>
-  <script src="dashboard.js?v=58"></script>
+  <script src="dashboard.js?v=59"></script>
 </body>
 </html>
