@@ -85,6 +85,33 @@
   color-scheme: dark;
 }
 
+/* ---------- Arabic typography (site-wide) ----------
+   Arabic needs a looser line, no negative tracking, and its own family.
+   Latin technical labels keep their mono face and their own direction. */
+html[lang='ar'] { --font-display: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+html[lang='ar'] body { font-family: var(--font-ar); letter-spacing: 0; }
+html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3,
+html[lang='ar'] h4, html[lang='ar'] h5, html[lang='ar'] h6 {
+  font-family: var(--font-ar);
+  letter-spacing: 0;
+  font-weight: 700;
+  line-height: 1.5;
+}
+html[lang='ar'] p, html[lang='ar'] li, html[lang='ar'] label,
+html[lang='ar'] blockquote, html[lang='ar'] .lede {
+  letter-spacing: 0;
+  line-height: 1.95;
+}
+html[lang='ar'] .hero-title { letter-spacing: 0; line-height: 1.4; }
+html[lang='ar'] .hero-sub { font-size: 1.02rem; line-height: 2.1; }
+html[lang='ar'] .btn, html[lang='ar'] button, html[lang='ar'] input,
+html[lang='ar'] select, html[lang='ar'] textarea {
+  font-family: var(--font-ar);
+  letter-spacing: 0;
+}
+html[lang='ar'] .mono, html[lang='ar'] .kicker, html[lang='ar'] .eyebrow,
+html[lang='ar'] .stat-num { unicode-bidi: plaintext; }
+
 /* light theme */
 [data-theme='light'] {
   --bg: oklch(0.985 0.003 270);

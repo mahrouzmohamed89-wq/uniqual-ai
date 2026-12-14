@@ -200,3 +200,12 @@ html[lang='ar'] .auth-aside h2 { font-size: 1.6rem; }
 @media (prefers-color-scheme: light) {
   html:not([data-theme='dark']) { color-scheme: light; }
 }
+
+/* ---------- Arabic: a looser line in the form ---------- */
+html[lang='ar'] .auth-card, html[lang='ar'] .auth-sub,
+html[lang='ar'] .afield-hint, html[lang='ar'] .auth-note { font-family: var(--font-ar); line-height: 2; }
+html[lang='ar'] .auth-sub { font-size: 0.82rem; }
+/* An email address stays left to right, even on the Arabic page. */
+html[lang='ar'] input[type='email'],
+html[lang='ar'] input[autocomplete='email'] { direction: ltr; text-align: left; }
+html[lang='ar'] .afield-hint { font-size: 0.68rem; }

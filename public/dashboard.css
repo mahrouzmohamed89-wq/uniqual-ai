@@ -1179,11 +1179,31 @@ section[id="overview"], section[id="account"], section[id="quality"], section[id
 .viz-legend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viz-legend b { margin-inline-start: auto; font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-soft); font-weight: 500; white-space: nowrap; }
 .viz-key { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; }
-.viz-key li { display: flex; gap: 5px; align-items: baseline; font-size: 0.56rem; color: var(--muted-2); min-width: 0; }
+.viz-key li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px; align-items: baseline; font-size: 0.56rem; color: var(--muted-2); min-width: 0; }
+.viz-key-wide { grid-template-columns: minmax(0, 1fr); }
 .viz-key b { font-family: var(--font-mono); font-size: 0.54rem; color: var(--teal); flex: 0 0 auto; }
 .viz-key span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viz-key em { font-style: normal; font-family: var(--font-mono); font-size: 0.54rem; color: var(--muted-2); white-space: nowrap; }
 .ai-insight-summary { margin: 0; font-size: 0.78rem; line-height: 1.9; color: var(--text-soft); }
 
 @media (max-width: 1100px) { .viz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .viz-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Arabic: readable sizes and a looser line ---------- */
+html[lang='ar'] .dc-kicker, html[lang='ar'] .qa-label, html[lang='ar'] .qc-sub { unicode-bidi: plaintext; }
+html[lang='ar'] .viz-title { font-size: 0.84rem; line-height: 1.6; }
+html[lang='ar'] .viz-note, html[lang='ar'] .viz-empty { font-size: 0.72rem; line-height: 2; color: var(--muted); }
+html[lang='ar'] .viz-legend li { font-size: 0.7rem; }
+html[lang='ar'] .viz-key li { font-size: 0.64rem; line-height: 1.8; }
+html[lang='ar'] .ai-insight-point strong { font-size: 0.8rem; }
+html[lang='ar'] .ai-insight-point span { font-size: 0.76rem; line-height: 2; }
+html[lang='ar'] .ai-insight-tag { font-size: 0.74rem; line-height: 1.95; }
+html[lang='ar'] .ai-insight-summary { font-size: 0.84rem; line-height: 2.1; }
+html[lang='ar'] .ai-insight-at { font-size: 0.64rem; }
+html[lang='ar'] .fd-caption, html[lang='ar'] .fd-line,
+html[lang='ar'] .fd-meaning, html[lang='ar'] .qc-note,
+html[lang='ar'] .qc-meta, html[lang='ar'] .score-sub,
+html[lang='ar'] .qo-alert { font-size: 0.7rem; line-height: 1.95; }
+html[lang='ar'] .kpi-label, html[lang='ar'] .bar-label { font-size: 0.68rem; }
+html[lang='ar'] .plan-feat, html[lang='ar'] .plan-sub, html[lang='ar'] .acc-row span { line-height: 1.9; }
 

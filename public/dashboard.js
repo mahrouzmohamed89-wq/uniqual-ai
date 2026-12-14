@@ -1885,17 +1885,32 @@
     }
 
     /* 3 — KPI achievement curve: value ÷ target as a percentage */
-    const kpiRows = (Q.kpis || []).filter((k) => k && vizNum(k.target) > 0).slice(0, 8).map((k) => ({
-      label: String(k.name || '').slice(0, 9),
-      value: (vizNum(k.value) / vizNum(k.target)) * 100,
-    }));
-    box.appendChild(kpiRows.length
-      ? vizCard(t('vzKpi'), vizLine(kpiRows, {
-        max: Math.max(100, Math.ceil(Math.max.apply(null, kpiRows.map((r) => r.value)) / 25) * 25),
+    const kpiSource = (Q.kpis || []).filter((k) => k && vizNum(k.target) > 0).slice(0, 8);
+    if (kpiSource.length) {
+      const kpiCurve = vizLine(kpiSource.map((k, i) => ({
+        label: String(i + 1),
+        value: (vizNum(k.value) / vizNum(k.target)) * 100,
+      })), {
+        max: Math.max(100, Math.ceil(Math.max.apply(null, kpiSource.map((k) => (vizNum(k.value) / vizNum(k.target)) * 100)) / 25) * 25),
         unit: '%', label: t('vzKpi'),
         color: (r) => scoreColor(r.value >= 100 ? 100 : r.value >= 70 ? 70 : 30),
-      }), t('vzKpiNote'))
-      : vizCard(t('vzKpi'), vizEmpty()));
+      });
+      /* The curve stays readable with numbers; the key gives value, target and share. */
+      const kpiKey = mkEl('ul', 'viz-key viz-key-wide');
+      kpiSource.forEach((k, i) => {
+        const li = mkEl('li');
+        li.append(
+          mkEl('b', '', String(i + 1)),
+          mkEl('span', '', String(k.name || '')),
+          mkEl('em', 'viz-key-val', `\u2066${k.value} / ${k.target}\u2069`)
+        );
+        kpiKey.appendChild(li);
+      });
+      kpiCurve.appendChild(kpiKey);
+      box.appendChild(vizCard(t('vzKpi'), kpiCurve, t('vzKpiNote')));
+    } else {
+      box.appendChild(vizCard(t('vzKpi'), vizEmpty()));
+    }
 
     /* 4 — action status as shares of all actions */
     const stCount = { open: 0, progress: 0, closed: 0 };
