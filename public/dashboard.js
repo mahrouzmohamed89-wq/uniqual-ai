@@ -205,6 +205,21 @@
       promptSummary: 'حلّل استخدامي في UniQual AI في 3 نقاط: رسائل: {m}، ردود: {r}، ملفات: {f}، أيام نشاط: {d}.',
       promptQuality: 'لدي {f} ملفات و{m} رسائل في منصة جودة جامعية. أعطني 4 خطوات عملية لتحسين جودة الأدلة التي أرفعها.',
       promptPlan7: 'اقترح خطة أسبوع من 5 مهام لتحسين استخدامي للمساعد وأدلتي، بناءً على: {m} رسالة و{f} ملف.',
+      vizKicker: 'VISUAL ANALYTICS', vizTitle: 'لوحة الرسوم البيانية',
+      vizSub: 'منحنيات ودوائر ونسب تقرأ حالة الجودة: أين أنت، وما الذي يتغير، وأين الخطر.',
+      vzTrend: 'منحنى الرضا عبر الأيام',
+      vzTrendNote: 'كل نقطة متوسط تقييمات ذلك اليوم من 5. الخط الصاعد تحسن، والهابط تراجع يحتاج متابعة.',
+      vzCriteria: 'منحنى تطبيق معايير ISO 19011',
+      vzCriteriaNote: 'كل نقطة نسبة تطبيق معيار من 100. النقطة تحت 40% تعني معيارًا غائبًا يحتاج أدلة وإجراءً.',
+      vzKpi: 'منحنى إنجاز المؤشرات مقابل الهدف',
+      vzKpiNote: 'النسبة = القيمة ÷ الهدف. 100% بلوغ الهدف، وما دونه فجوة تحتاج خطة.',
+      vzActions: 'حالة الإجراءات التصحيحية',
+      vzActionsNote: 'نسبة كل حالة من مجموع الإجراءات: المفتوحة حمراء، وقيد التنفيذ صفراء، والمغلقة خضراء.',
+      vzRisks: 'توزيع المخاطر على الفئات',
+      vzRisksNote: 'نسبة المخاطر المرتفعة (15–25) والمتوسطة (7–14) والمنخفضة (1–6) من كل المخاطر المسجلة.',
+      vzRatings: 'توزيع تقييمات الرضا',
+      vzRatingsNote: 'نسبة كل درجة من 5 في كل التقييمات. تراكم الدرجات الدنيا إشارة إلى خدمة تحتاج تحسينًا.',
+      vzEmpty: 'سجّل بيانات في الأقسام التالية لتظهر الرسوم.',
     },
     en: {
       signedRole: 'Current role', navOverview: 'Overview', navAccount: 'Account info', navSubscription: 'Subscription', dashTitle: 'Dashboard',
@@ -339,6 +354,21 @@
       promptSummary: 'Analyse my UniQual AI usage in 3 points: messages: {m}, replies: {r}, files: {f}, active days: {d}.',
       promptQuality: 'I have {f} files and {m} messages in a university quality platform. Give me 4 practical steps to improve the evidence I upload.',
       promptPlan7: 'Suggest a one-week plan of 5 tasks to improve my use of the assistant and my evidence, based on {m} messages and {f} files.',
+      vizKicker: 'VISUAL ANALYTICS', vizTitle: 'Charts that explain your quality state',
+      vizSub: 'Curves, rings and percentages: where you stand, what is moving, and where the risk sits.',
+      vzTrend: 'Satisfaction curve by day',
+      vzTrendNote: 'Each point is the average rating of that day out of 5. A rising line is progress; a falling line needs follow-up.',
+      vzCriteria: 'ISO 19011 criteria curve',
+      vzCriteriaNote: 'Each point is the application level of one criterion out of 100. A point under 40% is a missing criterion that needs evidence and an action.',
+      vzKpi: 'Indicator achievement curve',
+      vzKpiNote: 'The share is value ÷ target. 100% meets the target; below it is a gap that needs a plan.',
+      vzActions: 'Corrective action status',
+      vzActionsNote: 'Each status as a share of all actions: open in red, in progress in amber, closed in green.',
+      vzRisks: 'Risks by level',
+      vzRisksNote: 'The share of high risks (15–25), medium (7–14) and low (1–6) among all recorded risks.',
+      vzRatings: 'Satisfaction rating spread',
+      vzRatingsNote: 'Each rating as a share of all ratings. Many low ratings mean a service that needs work.',
+      vzEmpty: 'Record data in the sections below and the charts appear.',
     },
     fr: {
       signedRole: 'Rôle actuel', navOverview: 'Vue d’ensemble', navAccount: 'Compte', navSubscription: 'Abonnement', dashTitle: 'Tableau de bord',
@@ -464,6 +494,21 @@
       promptSummary: 'Analyse mon usage UniQual AI en 3 points : messages {m}, réponses {r}, fichiers {f}, jours actifs {d}.',
       promptQuality: 'J’ai {f} fichiers et {m} messages. Donne 4 étapes pour améliorer mes preuves.',
       promptPlan7: 'Propose un plan d’une semaine de 5 tâches, avec {m} messages et {f} fichiers.',
+      vizKicker: 'ANALYSE VISUELLE', vizTitle: 'Graphiques de votre état qualité',
+      vizSub: 'Courbes, anneaux et pourcentages : où vous êtes, ce qui bouge et où se trouve le risque.',
+      vzTrend: 'Courbe de satisfaction par jour',
+      vzTrendNote: 'Chaque point est la note moyenne du jour sur 5. Une courbe qui monte est un progrès ; une courbe qui descend demande un suivi.',
+      vzCriteria: 'Courbe des critères ISO 19011',
+      vzCriteriaNote: 'Chaque point est le niveau d’application d’un critère sur 100. Sous 40 %, le critère est absent et demande des preuves et une action.',
+      vzKpi: 'Courbe d’atteinte des indicateurs',
+      vzKpiNote: 'La part est valeur ÷ cible. 100 % atteint la cible ; en dessous, il y a un écart à traiter.',
+      vzActions: 'État des actions correctives',
+      vzActionsNote: 'Chaque état en part du total : ouvertes en rouge, en cours en orange, closes en vert.',
+      vzRisks: 'Répartition des risques par niveau',
+      vzRisksNote: 'La part des risques élevés (15–25), moyens (7–14) et faibles (1–6) parmi tous les risques enregistrés.',
+      vzRatings: 'Répartition des notes de satisfaction',
+      vzRatingsNote: 'Chaque note en part de toutes les évaluations. Beaucoup de notes basses signalent un service à améliorer.',
+      vzEmpty: 'Enregistrez des données dans les sections ci-dessous pour afficher les graphiques.',
       qaKicker: 'ANALYSE QUALITÉ', qaTitle: 'Tableau d’analyse qualité', qaCompare: 'Comparer aux critères',
       qaGauge: 'Application ISO 19011', qaRadar: 'Les sept critères', qaBars: 'Indicateurs vs cible',
       qaMatrix: 'Matrice des risques', qaNoData: 'Joignez un fichier pour lancer l’analyse.', qaEmpty: 'Aucune donnée',
@@ -1485,6 +1530,7 @@
       return;
     }
     if (ins.headline) box.appendChild(mkEl('p', 'ai-insight-head-line', ins.headline));
+    if (ins.summary) box.appendChild(mkEl('p', 'ai-insight-summary', ins.summary));
     const ul = mkEl('ul', 'ai-insight-points');
     ins.points.forEach((p) => {
       const li = mkEl('li', 'ai-insight-point');
@@ -1685,12 +1731,212 @@
     box.append(grid, axes);
   };
 
+  /* ---------------- visual analytics: curves, rings and percentages ---------------- */
+  const vizNum = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const vizCard = (title, chart, note) => {
+    const card = mkEl('article', 'viz-card');
+    card.appendChild(mkEl('h5', 'viz-title', title));
+    card.appendChild(chart);
+    if (note) card.appendChild(mkEl('p', 'viz-note', note));
+    return card;
+  };
+
+  const vizEmpty = () => mkEl('p', 'viz-empty', t('vzEmpty'));
+
+  /* One curve: grid, area, line, points and labels. */
+  const vizLine = (rows, opts) => {
+    const o = opts || {};
+    const max = Math.max(1, vizNum(o.max) || 100);
+    const box = mkEl('div', 'viz-line');
+    const W = 340;
+    const H = 148;
+    const L = 30;
+    const R = 10;
+    const T = 16;
+    const B = 26;
+    const n = rows.length;
+    const step = n > 1 ? (W - L - R) / (n - 1) : 0;
+    const x = (i) => L + step * i;
+    const y = (v) => H - B - (Math.max(0, Math.min(max, vizNum(v))) / max) * (H - T - B);
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.label || '' });
+    [0, 0.5, 1].forEach((ratio) => {
+      const gy = H - B - ratio * (H - T - B);
+      svg.appendChild(svgEl('line', {
+        x1: L, y1: gy, x2: W - R, y2: gy,
+        stroke: 'rgba(148,163,184,0.18)', 'stroke-width': 1,
+        'stroke-dasharray': ratio === 0 ? '' : '3 4',
+      }));
+      const tick = svgEl('text', { x: L - 6, y: gy + 3, 'font-size': 7, 'text-anchor': 'end', fill: 'currentColor', opacity: 0.55 });
+      tick.textContent = Math.round(max * ratio) + (o.unit || '');
+      svg.appendChild(tick);
+    });
+    const pts = rows.map((r, i) => [x(i), y(r.value)]);
+    const base = H - B;
+    const area = `M${L} ${base} ` + pts.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ') + ` L${pts[pts.length - 1][0].toFixed(1)} ${base} Z`;
+    svg.appendChild(svgEl('path', { d: area, fill: 'rgba(46,230,197,0.13)', stroke: 'none' }));
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    svg.appendChild(svgEl('path', { d: line, fill: 'none', stroke: '#2ee6c5', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    rows.forEach((r, i) => {
+      const [px, py] = pts[i];
+      svg.appendChild(svgEl('circle', {
+        cx: px, cy: py, r: 3.2,
+        fill: o.color ? o.color(r) : '#2ee6c5',
+        stroke: '#0b0f14', 'stroke-width': 1.2,
+      }));
+      if (n <= 8 || i === 0 || i === n - 1) {
+        const val = svgEl('text', { x: px, y: py - 7, 'font-size': 7.5, 'font-weight': 600, 'text-anchor': 'middle', fill: 'currentColor', opacity: 0.85 });
+        val.textContent = o.fmt ? o.fmt(r.value) : Math.round(vizNum(r.value)) + (o.unit || '');
+        svg.appendChild(val);
+      }
+      const lab = svgEl('text', { x: px, y: H - 8, 'font-size': 7, 'text-anchor': 'middle', fill: 'currentColor', opacity: 0.6 });
+      lab.textContent = String(r.label || '');
+      svg.appendChild(lab);
+    });
+    box.appendChild(svg);
+    return box;
+  };
+
+  /* One ring with a legend that gives the count and the share. */
+  const vizDonut = (rows) => {
+    const clean = rows.filter((r) => vizNum(r.value) > 0);
+    const total = clean.reduce((n, r) => n + vizNum(r.value), 0);
+    const wrap = mkEl('div', 'viz-donut-wrap');
+    const ring = mkEl('div', 'viz-donut');
+    let acc = 0;
+    const segs = clean.map((r) => {
+      const from = (acc / total) * 100;
+      acc += vizNum(r.value);
+      const to = (acc / total) * 100;
+      return `${r.color} ${from.toFixed(2)}% ${to.toFixed(2)}%`;
+    });
+    ring.style.background = segs.length
+      ? `conic-gradient(${segs.join(', ')})`
+      : 'conic-gradient(rgba(148,163,184,0.22) 0 100%)';
+    const top = clean.slice().sort((a, b) => vizNum(b.value) - vizNum(a.value))[0];
+    const inner = mkEl('div', 'viz-donut-in');
+    inner.append(
+      mkEl('strong', '', total ? Math.round((vizNum(top.value) / total) * 100) + '%' : '0%'),
+      mkEl('small', '', top ? top.label : '')
+    );
+    ring.appendChild(inner);
+    const ul = mkEl('ul', 'viz-legend');
+    rows.forEach((r) => {
+      const li = mkEl('li');
+      const dot = mkEl('i');
+      dot.style.background = r.color;
+      const pct = total ? Math.round((vizNum(r.value) / total) * 100) : 0;
+      li.append(dot, mkEl('span', '', r.label), mkEl('b', '', `\u2066${Math.round(vizNum(r.value))} · ${pct}%\u2069`));
+      ul.appendChild(li);
+    });
+    wrap.append(ring, ul);
+    return wrap;
+  };
+
+  const drawVisuals = () => {
+    const box = $('#qaVisuals');
+    if (!box) return;
+    box.textContent = '';
+    const sat = (Q.sat || []).filter((s) => s && vizNum(s.rating) > 0);
+    const actions = (Q.actions || []).filter((a) => a);
+    const risks = (Q.risks || []).filter((r) => r).map((r) => Object.assign({}, r, { score: fdScore(r) }));
+
+    /* 1 — satisfaction curve: the average of each day, last eight days with data */
+    const byDay = {};
+    sat.forEach((s) => {
+      const ts = Number(s.ts) || Date.now();
+      const key = new Date(ts).toISOString().slice(0, 10);
+      byDay[key] = byDay[key] || { sum: 0, n: 0 };
+      byDay[key].sum += vizNum(s.rating);
+      byDay[key].n += 1;
+    });
+    const trend = Object.keys(byDay).sort().slice(-8).map((d) => ({
+      label: d.slice(5).replace('-', '/'),
+      value: byDay[d].sum / byDay[d].n,
+    }));
+    box.appendChild(trend.length
+      ? vizCard(t('vzTrend'), vizLine(trend, {
+        max: 5, unit: '/5', label: t('vzTrend'),
+        fmt: (v) => (Math.round(v * 10) / 10) + '/5',
+        color: (r) => scoreColor((r.value / 5) * 100),
+      }), t('vzTrendNote'))
+      : vizCard(t('vzTrend'), vizEmpty()));
+
+    /* 2 — ISO 19011 criteria curve, the same scores as the gauge and radar */
+    const crit = criteriaScores();
+    if (crit.length >= 2) {
+      const curve = vizLine(crit.map((c, i) => ({
+        label: String(i + 1), value: c.score,
+      })), { max: 100, unit: '%', label: t('vzCriteria'), color: (r) => scoreColor(r.value) });
+      /* The curve stays readable with numbers; the key names each criterion. */
+      const key = mkEl('ul', 'viz-key');
+      crit.forEach((c, i) => {
+        const li = mkEl('li');
+        li.append(mkEl('b', '', String(i + 1)), mkEl('span', '', String(c.name)));
+        key.appendChild(li);
+      });
+      curve.appendChild(key);
+      box.appendChild(vizCard(t('vzCriteria'), curve, t('vzCriteriaNote')));
+    } else {
+      box.appendChild(vizCard(t('vzCriteria'), vizEmpty()));
+    }
+
+    /* 3 — KPI achievement curve: value ÷ target as a percentage */
+    const kpiRows = (Q.kpis || []).filter((k) => k && vizNum(k.target) > 0).slice(0, 8).map((k) => ({
+      label: String(k.name || '').slice(0, 9),
+      value: (vizNum(k.value) / vizNum(k.target)) * 100,
+    }));
+    box.appendChild(kpiRows.length
+      ? vizCard(t('vzKpi'), vizLine(kpiRows, {
+        max: Math.max(100, Math.ceil(Math.max.apply(null, kpiRows.map((r) => r.value)) / 25) * 25),
+        unit: '%', label: t('vzKpi'),
+        color: (r) => scoreColor(r.value >= 100 ? 100 : r.value >= 70 ? 70 : 30),
+      }), t('vzKpiNote'))
+      : vizCard(t('vzKpi'), vizEmpty()));
+
+    /* 4 — action status as shares of all actions */
+    const stCount = { open: 0, progress: 0, closed: 0 };
+    actions.forEach((a) => { const s = a.status === 'closed' ? 'closed' : a.status === 'progress' ? 'progress' : 'open'; stCount[s] += 1; });
+    box.appendChild(actions.length
+      ? vizCard(t('vzActions'), vizDonut([
+        { label: t('stOpen'), value: stCount.open, color: '#f26d6d' },
+        { label: t('stProgress'), value: stCount.progress, color: '#f0b429' },
+        { label: t('stClosed'), value: stCount.closed, color: '#2ee6c5' },
+      ]), t('vzActionsNote'))
+      : vizCard(t('vzActions'), vizEmpty()));
+
+    /* 5 — risk levels as shares of all risks */
+    const bands = { high: 0, mid: 0, low: 0 };
+    risks.forEach((r) => { bands[fdLevel(r.score)] += 1; });
+    box.appendChild(risks.length
+      ? vizCard(t('vzRisks'), vizDonut([
+        { label: t('high') + ' · 15–25', value: bands.high, color: '#f26d6d' },
+        { label: t('mid') + ' · 7–14', value: bands.mid, color: '#f0b429' },
+        { label: t('low') + ' · 1–6', value: bands.low, color: '#2ee6c5' },
+      ]), t('vzRisksNote'))
+      : vizCard(t('vzRisks'), vizEmpty()));
+
+    /* 6 — spread of the satisfaction ratings, 5 down to 1 */
+    const ratingRows = [5, 4, 3, 2, 1].map((v) => ({
+      label: v + ' ★',
+      value: sat.filter((s) => Math.round(vizNum(s.rating)) === v).length,
+      color: v >= 4 ? '#2ee6c5' : v === 3 ? '#f0b429' : '#f26d6d',
+    }));
+    box.appendChild(sat.length
+      ? vizCard(t('vzRatings'), vizDonut(ratingRows), t('vzRatingsNote'))
+      : vizCard(t('vzRatings'), vizEmpty()));
+  };
+
   const renderAnalytics = () => {
     renderScores();
     drawGauge();
     drawRadar();
     drawKpiBars();
     drawRiskMatrix();
+    drawVisuals();
   };
 
   /* ---------------- AI comparison: results vs required criteria ---------------- */

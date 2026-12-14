@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=29" />
-<link rel="stylesheet" href="dashboard.css?v=44" />
+<link rel="stylesheet" href="dashboard.css?v=45" />
 </head>
 <body class="dash-page">
 
@@ -272,6 +272,17 @@
           </div>
         </div>
 
+        <div class="qa-board qa-visuals">
+          <div class="qa-head">
+            <div>
+              <span class="mono dc-kicker" data-i18n="vizKicker">VISUAL ANALYTICS</span>
+              <h4 data-i18n="vizTitle">Charts that explain your quality state</h4>
+              <p class="qa-sub" data-i18n="vizSub">Curves, rings and percentages: where you stand, what is moving, and where the risk sits.</p>
+            </div>
+          </div>
+          <div class="viz-grid" id="qaVisuals"></div>
+        </div>
+
         <div class="qual-grid">
           <article class="qual-card">
             <div class="qc-head">
@@ -475,6 +486,6 @@
 
 <script src="auth-store.js?v=28"></script>
   <script src="iso-auto.js?v=4"></script>
-  <script src="dashboard.js?v=62"></script>
+  <script src="dashboard.js?v=63"></script>
 </body>
 </html>
