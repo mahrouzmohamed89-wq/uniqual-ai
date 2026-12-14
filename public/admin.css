@@ -398,3 +398,15 @@ body.admin-page [hidden] { display: none !important; }
 }
 .adm-modal-card h3 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 6px; }
 .adm-modal-card p { font-size: 0.75rem; color: var(--muted); line-height: 1.9; }
+
+/* trial state under the plan select */
+.adm-trial { display: block; font-size: 0.62rem; margin-top: 4px; }
+.adm-trial.is-active { color: #f0b429; }
+.adm-trial.is-over { color: #f26d6d; }
+.adm-trial-act {
+  display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 7px; cursor: pointer;
+  font-family: inherit; font-size: 0.62rem; font-weight: 600;
+  border: 1px solid color-mix(in oklch, var(--teal) 45%, transparent);
+  background: color-mix(in oklch, var(--teal) 12%, transparent); color: var(--teal);
+}
+.adm-trial-act:hover { background: color-mix(in oklch, var(--teal) 22%, transparent); }

@@ -758,6 +758,7 @@
           messages: chatHistory.slice(-8),
           lang,
           role: (typeof session !== 'undefined' && session && session.role) || '',
+          email: (typeof session !== 'undefined' && session && session.email) || '',
           stream: canStream,
         }),
         signal: controller.signal,
@@ -1114,7 +1115,7 @@
       const res = await fetch('/api/ai-extract', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: file.text.slice(0, 8000), name: file.name, lang }),
+        body: JSON.stringify({ text: file.text.slice(0, 8000), name: file.name, lang, email: (typeof session !== 'undefined' && session && session.email) || '' }),
         signal: controller.signal,
       });
       clearTimeout(timer);
@@ -1153,6 +1154,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             lang,
+            email: (typeof session !== 'undefined' && session && session.email) || '',
             files: list.map((f) => ({ name: f.name, text: f.text.slice(0, perFile) })),
           }),
         });

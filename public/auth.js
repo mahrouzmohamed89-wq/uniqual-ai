@@ -51,6 +51,7 @@
       errBlocked: 'هذا الحساب محجوب من الإدارة. تواصل مع ضمان الجودة.',
       errPending: 'حسابك بانتظار موافقة الإدارة. حاول بعد أن تُقبل الطلب.',
       errRejected: 'رُفض طلب إنشاء حسابك. تواصل مع ضمان الجودة.',
+      errTrial: 'انتهت التجربة المجانية (3 أيام). ادفع الاشتراك ثم تواصل مع الإدارة لتفعيل حسابك.',
       errDbOff: 'تعذّر الوصول إلى قاعدة البيانات. لم يُنشأ الحساب — أعد المحاولة.',
       okPending: 'أُنشئ حسابك وأُرسل طلبك إلى الإدارة. الحساب مغلق حتى توافق الإدارة عليه.',
       errGeneric: 'تعذّر حفظ الحساب في هذا المتصفح (التخزين المحلي معطّل؟).',
@@ -106,6 +107,7 @@
       errBlocked: 'This account has been blocked by the administration.',
       errPending: 'Your account is waiting for administration approval. Try again once it is approved.',
       errRejected: 'Your sign-up request was rejected. Contact the quality office.',
+      errTrial: 'The 3-day free trial has ended. Pay the subscription, then contact the administration to activate your account.',
       errDbOff: 'Could not reach the database. The account was not created — try again.',
       okPending: 'Your account was created and your request was sent to the administration. It stays closed until they approve it.',
       errGeneric: 'Could not save the account (local storage unavailable).',
@@ -161,6 +163,7 @@
       errBlocked: 'Ce compte est bloqué par l’administration.',
       errPending: 'Votre compte attend l’approbation de l’administration. Réessayez après validation.',
       errRejected: 'Votre demande de compte a été refusée. Contactez le service qualité.',
+      errTrial: 'L’essai gratuit de 3 jours est terminé. Payez l’abonnement, puis contactez l’administration pour activer votre compte.',
       errDbOff: 'Base de données injoignable. Le compte n’a pas été créé — réessayez.',
       okPending: 'Votre compte a été créé et votre demande a été envoyée à l’administration. Il reste fermé jusqu’à son approbation.',
       errGeneric: 'Impossible d’enregistrer le compte (stockage local indisponible).',
@@ -467,12 +470,14 @@
       if (remote.blocked) { submitBtn.disabled = false; return setError('errBlocked'); }
       if (remote.status === 'pending') { submitBtn.disabled = false; return setError('errPending'); }
       if (remote.status === 'rejected') { submitBtn.disabled = false; return setError('errRejected'); }
+      if (remote.trial && !remote.trial.active) { submitBtn.disabled = false; return setError('errTrial'); }
       const hash = await UQ.hashPassword(password, remote.salt);
       const login = await UQ.dbLogin(email, hash);
       submitBtn.disabled = false;
       if (login && login.error === 'blocked') return setError('errBlocked');
       if (login && login.error === 'pending') return setError('errPending');
       if (login && login.error === 'rejected') return setError('errRejected');
+      if (login && login.error === 'trial_expired') return setError('errTrial');
       if (!login || !login.ok || !login.user) return setError('errCreds');
 
       const cache = users.filter((u) => u.email !== email);

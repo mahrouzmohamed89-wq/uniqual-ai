@@ -77,6 +77,7 @@
       logins: 'دخول الإدارة', loginFails: 'محاولات فاشلة', node: 'Node', memory: 'الذاكرة', sessions: 'جلسات إدارة نشطة',
       on: 'مفعّل', off: 'معطّل', noData: '—', never: 'لا نشاط',
       planFree: 'مجاني', planPro: 'احترافي', planEnterprise: 'مؤسسي',
+      trialLeft: 'التجربة: {n}/3 أيام', trialEnded: 'انتهت التجربة', trialActivate: 'تفعيل بعد الدفع', trialPaidShort: 'مدفوع',
       block: 'حجب', unblock: 'رفع الحجب', reset: 'تصفير', del: 'حذف',
       cfmBlockT: 'حجب الحساب؟', cfmBlockB: 'لن يستطيع {name} تسجيل الدخول حتى ترفع الحجب.',
       cfmUnblockT: 'رفع الحجب؟', cfmUnblockB: 'سيستطيع {name} تسجيل الدخول مجددًا.',
@@ -154,6 +155,7 @@
       logins: 'Admin sign-ins', loginFails: 'Failed attempts', node: 'Node', memory: 'Memory', sessions: 'Active admin sessions',
       on: 'Enabled', off: 'Disabled', noData: '—', never: 'No activity',
       planFree: 'Free', planPro: 'Professional', planEnterprise: 'Enterprise',
+      trialLeft: 'Trial: {n}/3 days', trialEnded: 'Trial ended', trialActivate: 'Activate after payment', trialPaidShort: 'Paid',
       block: 'Block', unblock: 'Unblock', reset: 'Reset', del: 'Delete',
       cfmBlockT: 'Block this account?', cfmBlockB: '{name} will not be able to sign in until you unblock it.',
       cfmUnblockT: 'Unblock this account?', cfmUnblockB: '{name} will be able to sign in again.',
@@ -231,6 +233,7 @@
       logins: 'Connexions admin', loginFails: 'Échecs', node: 'Node', memory: 'Mémoire', sessions: 'Sessions admin actives',
       on: 'Actif', off: 'Inactif', noData: '—', never: 'Aucune activité',
       planFree: 'Gratuit', planPro: 'Pro', planEnterprise: 'Institution',
+      trialLeft: 'Essai : {n}/3 jours', trialEnded: 'Essai terminé', trialActivate: 'Activer après paiement', trialPaidShort: 'Payant',
       block: 'Bloquer', unblock: 'Débloquer', reset: 'Zéro', del: 'Supprimer',
       cfmBlockT: 'Bloquer ce compte ?', cfmBlockB: '{name} ne pourra plus se connecter.',
       cfmUnblockT: 'Débloquer ?', cfmUnblockB: '{name} pourra se connecter de nouveau.',
@@ -786,6 +789,26 @@
         renderOverview();
       });
       tdPlan.appendChild(plan);
+
+      /* Trial state, and a one-click activation once payment arrives. */
+      const trialInfo = u.trial;
+      if (trialInfo && !trialInfo.paid) {
+        const note = document.createElement('span');
+        note.className = 'adm-trial ' + (trialInfo.active ? 'is-active' : 'is-over');
+        note.textContent = trialInfo.active ? t('trialLeft').replace('{n}', String(trialInfo.daysLeft)) : t('trialEnded');
+        tdPlan.appendChild(note);
+        if (!trialInfo.active) {
+          const act = document.createElement('button');
+          act.type = 'button';
+          act.className = 'adm-trial-act';
+          act.textContent = t('trialActivate');
+          act.addEventListener('click', () => {
+            plan.value = 'pro';
+            plan.dispatchEvent(new Event('change'));
+          });
+          tdPlan.appendChild(act);
+        }
+      }
 
       const tdStatus = document.createElement('td');
       const accStatus = u.status || 'approved';

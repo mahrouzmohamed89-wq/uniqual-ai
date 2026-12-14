@@ -525,6 +525,7 @@ app.get('/api/ai-status', (_req, res) => {
 
 app.post('/api/chat', async (req, res) => {
   stats.chat += 1;
+  if (await trialBlocks(req, res)) return;
   const key = AI_KEY;
   if (!key) {
     stats.chatErr += 1;
@@ -834,6 +835,7 @@ const cleanExtract = (data) => {
 app.post('/api/ai-extract', async (req, res) => {
   stats.extract += 1;
   res.set('Cache-Control', 'no-store');
+  if (await trialBlocks(req, res)) return;
   if (!AI_KEY) return res.status(503).json({ error: 'ai_not_configured' });
   if (LIMITED(req.ip || 'local')) {
     stats.rateLimited += 1;
@@ -877,6 +879,7 @@ app.post('/api/ai-extract', async (req, res) => {
    free-tier token budget per minute and answers much faster than one call each. */
 app.post('/api/ai-extract-batch', async (req, res) => {
   res.set('Cache-Control', 'no-store');
+  if (await trialBlocks(req, res)) return;
   if (!AI_KEY) return res.status(503).json({ error: 'ai_not_configured' });
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
 
@@ -1099,6 +1102,7 @@ const qualityFacts = (q) => {
 
 app.post('/api/ai-insight', async (req, res) => {
   res.set('Cache-Control', 'no-store');
+  if (await trialBlocks(req, res)) return;
   if (!AI_KEY) return res.status(503).json({ error: 'ai_not_configured' });
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
   const q = (req.body && req.body.quality) || {};
@@ -1127,6 +1131,68 @@ app.post('/api/ai-insight', async (req, res) => {
   }
 });
 
+/* ---- free trial: every account is free for TRIAL_DAYS, then a paid plan
+   is required. The administration activates the plan after payment. ---- */
+const TRIAL_DAYS = (() => {
+  const n = Number(process.env.TRIAL_DAYS);
+  return Number.isFinite(n) && n >= 0 ? n : 3;
+})();
+const DAY_MS = 24 * 60 * 60 * 1000;
+const trialEndMs = (u) => {
+  const stored = Date.parse((u && u.trialEndsAt) || '');
+  if (stored) return stored;
+  const created = Date.parse((u && u.createdAt) || '');
+  return created ? created + TRIAL_DAYS * DAY_MS : 0;
+};
+const trialState = (u) => {
+  const plan = (u && u.plan) || 'free';
+  if (plan === 'pro' || plan === 'enterprise') {
+    return { paid: true, active: true, daysLeft: null, endsAt: null, days: TRIAL_DAYS };
+  }
+  const end = trialEndMs(u);
+  const left = end ? Math.max(0, Math.ceil((end - Date.now()) / DAY_MS)) : 0;
+  return {
+    paid: false,
+    active: left > 0,
+    daysLeft: left,
+    endsAt: end ? new Date(end).toISOString() : null,
+    days: TRIAL_DAYS,
+  };
+};
+const trialEndIso = () => new Date(Date.now() + TRIAL_DAYS * DAY_MS).toISOString();
+
+/* Older accounts get a full trial from the day this feature is turned on. */
+const startTrialsForOldAccounts = async () => {
+  const col = dbCol('uq_users');
+  if (!col) return;
+  const out = await col
+    .updateMany({ trialEndsAt: { $exists: false } }, { $set: { trialEndsAt: trialEndIso() } })
+    .catch(() => null);
+  if (out && out.modifiedCount) {
+    console.log(`[trial] ${TRIAL_DAYS}-day trial started for ${out.modifiedCount} existing account(s)`);
+  }
+};
+(async () => {
+  for (let i = 0; i < 60 && !dbReady(); i += 1) await new Promise((r) => setTimeout(r, 1000));
+  if (dbReady()) await startTrialsForOldAccounts();
+})();
+
+/* AI routes refuse work for an account whose trial ended and that has no plan. */
+const trialBlocks = async (req, res) => {
+  const email = normEmail(req.body && req.body.email);
+  if (!EMAIL_RE.test(email)) return false;
+  const col = dbCol('uq_users');
+  if (!col) return false;
+  const user = await col
+    .findOne({ email }, { projection: { plan: 1, createdAt: 1, trialEndsAt: 1 } })
+    .catch(() => null);
+  if (!user) return false;
+  const trial = trialState(user);
+  if (trial.active) return false;
+  res.status(402).json({ error: 'trial_expired', trial });
+  return true;
+};
+
 /* ---- accounts in MongoDB (client keeps a local copy as cache) ---- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const userAttempts = new Map();
@@ -1140,6 +1206,7 @@ const publicUser = (u) => u && ({
   blocked: !!u.blocked,
   status: u.status || 'approved',
   createdAt: u.createdAt,
+  trial: trialState(u),
 });
 const normEmail = (v) => String(v || '').trim().toLowerCase();
 
@@ -1172,6 +1239,7 @@ app.post('/api/auth/register', async (req, res) => {
     blocked: false,
     status: 'pending',
     createdAt: new Date().toISOString(),
+    trialEndsAt: trialEndIso(),
   };
 
   try {
@@ -1190,9 +1258,30 @@ app.post('/api/auth/lookup', async (req, res) => {
   if (!col) return res.status(503).json({ error: 'db_off' });
   const email = normEmail(req.body && req.body.email);
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
-  const user = await col.findOne({ email }, { projection: { salt: 1, blocked: 1, status: 1 } }).catch(() => null);
+  const user = await col
+    .findOne({ email }, { projection: { salt: 1, blocked: 1, status: 1, plan: 1, createdAt: 1, trialEndsAt: 1 } })
+    .catch(() => null);
   if (!user) return res.status(404).json({ error: 'not_found' });
-  return res.json({ ok: true, salt: user.salt, blocked: !!user.blocked, status: user.status || 'approved' });
+  return res.json({
+    ok: true,
+    salt: user.salt,
+    blocked: !!user.blocked,
+    status: user.status || 'approved',
+    trial: trialState(user),
+  });
+});
+
+app.get('/api/auth/trial', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const col = dbCol('uq_users');
+  if (!col) return res.status(503).json({ error: 'db_off' });
+  const email = normEmail(req.query.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_request' });
+  const user = await col
+    .findOne({ email }, { projection: { plan: 1, createdAt: 1, trialEndsAt: 1 } })
+    .catch(() => null);
+  if (!user) return res.status(404).json({ error: 'not_found' });
+  return res.json({ ok: true, trial: trialState(user) });
 });
 
 app.post('/api/auth/login', async (req, res) => {
@@ -1225,6 +1314,11 @@ app.post('/api/auth/login', async (req, res) => {
   if ((user.status || 'approved') === 'pending') return res.status(403).json({ error: 'pending' });
   if (user.status === 'rejected') return res.status(403).json({ error: 'rejected' });
 
+  /* The free trial ended and no plan is active: the account waits for the
+     administration to activate it after payment. */
+  const trial = trialState(user);
+  if (!trial.active) return res.status(403).json({ error: 'trial_expired', trial });
+
   userAttempts.delete(ip);
   stats.loginOk += 1;
   await col.updateOne({ email }, { $set: { lastLoginAt: new Date().toISOString() } }).catch(() => null);
@@ -1235,7 +1329,7 @@ app.get('/api/admin/users', requireAdmin, async (_req, res) => {
   const col = dbCol('uq_users');
   if (!col) return res.status(503).json({ error: 'db_off' });
   const users = await col.find({}, { projection: { salt: 0, hash: 0 } }).sort({ createdAt: -1 }).limit(500).toArray().catch(() => []);
-  res.json({ ok: true, users });
+  res.json({ ok: true, users: users.map((u) => Object.assign({}, u, { trial: trialState(u) })) });
 });
 
 /* ---- admin: change an account (block, plan), delete it, or wipe data ---- */

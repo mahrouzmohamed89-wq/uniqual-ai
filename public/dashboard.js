@@ -175,6 +175,12 @@
       accountNote: 'كلمة المرور محفوظة كتجزئة SHA-256 مع salt، والحساب وبيانات الجودة محفوظان في قاعدة البيانات ويظهران على كل الأجهزة.',
       subKicker: 'SUBSCRIPTION', subTitle: 'الاشتراك واستخدام المساعد',
       payLockedTitle: 'الدفع غير متاح حاليًا', payLockedSub: 'الاشتراكات معروضة للمعاينة فقط، وسيُفتح الدفع في تحديث قادم.',
+      trialTitle: 'التجربة المجانية — الأيام المتبقية: {n}',
+      trialSub: 'حسابك مجاني لمدة {d} أيام من تاريخ التسجيل. بعدها يلزم اشتراك، وتفعّله الإدارة بعد الدفع.',
+      trialOverTitle: 'انتهت التجربة المجانية',
+      trialOverSub: 'الحساب مقفل حتى تُفعّله الإدارة بعد دفع الاشتراك. تواصل مع الإدارة.',
+      trialOverBtn: 'عرض الاشتراكات',
+      trialPaidTitle: 'اشتراك مفعّل', trialPaidSub: 'فعّلت الإدارة حسابك — شكرًا لاشتراكك.',
       freeUsage: 'استخدامك في الخطة المجانية',
       aiKicker: 'UNIQUAL AI · LIVE', aiTitle: 'تحليل ذكي لاستخدامك', aiSub: 'تحليل مبني على أرقامك الحقيقية: رسائلك، ملفاتك، ونشاطك.',
       aiOnline: 'متصل', aiOffline: 'غير متصل', chipSummary: 'قراءة استخدامي', chipQuality: 'كيف أحسّن جودة أدلتي؟', chipPlan: 'خطة أسبوع',
@@ -303,6 +309,12 @@
       accountNote: 'Your password is stored as a SHA-256 hash with a salt. The account and quality data live in the database and appear on every device.',
       subKicker: 'SUBSCRIPTION', subTitle: 'Subscription & assistant usage',
       payLockedTitle: 'Payments are locked for now', payLockedSub: 'Plans are shown for preview only; checkout will open in a later update.',
+      trialTitle: 'Free trial: {n} day(s) left',
+      trialSub: 'Your account is free for {d} days from sign-up. After that a plan is needed, and the administration activates it after payment.',
+      trialOverTitle: 'The free trial has ended',
+      trialOverSub: 'The account is locked until the administration activates it after payment. Contact the administration.',
+      trialOverBtn: 'See plans',
+      trialPaidTitle: 'Subscription active', trialPaidSub: 'The administration activated your account.',
       freeUsage: 'Your usage on the free plan',
       aiKicker: 'UNIQUAL AI · LIVE', aiTitle: 'AI analysis of your usage', aiSub: 'Built on your real numbers: messages, files and activity.',
       aiOnline: 'Online', aiOffline: 'Offline', chipSummary: 'Read my usage', chipQuality: 'Improve my evidence', chipPlan: 'One-week plan',
@@ -422,6 +434,12 @@
       accountNote: 'Le mot de passe est stocké en SHA-256 avec un sel. Le compte et les données qualité sont dans la base de données et apparaissent sur chaque appareil.',
       subKicker: 'ABONNEMENT', subTitle: 'Abonnement et usage',
       payLockedTitle: 'Paiement indisponible', payLockedSub: 'Les formules sont montrées à titre d’aperçu.',
+      trialTitle: 'Essai gratuit : {n} jour(s) restant(s)',
+      trialSub: 'Votre compte est gratuit pendant {d} jours après l’inscription. Ensuite une formule est requise et l’administration l’active après paiement.',
+      trialOverTitle: 'L’essai gratuit est terminé',
+      trialOverSub: 'Le compte est verrouillé jusqu’à activation par l’administration après paiement.',
+      trialOverBtn: 'Voir les formules',
+      trialPaidTitle: 'Abonnement actif', trialPaidSub: 'L’administration a activé votre compte.',
       freeUsage: 'Usage de la formule gratuite',
       aiKicker: 'UNIQUAL AI · DIRECT', aiTitle: 'Analyse IA de votre usage', aiSub: 'Basée sur vos chiffres réels.',
       aiOnline: 'En ligne', aiOffline: 'Hors ligne', chipSummary: 'Lire mon usage', chipQuality: 'Améliorer mes preuves', chipPlan: 'Plan d’une semaine',
@@ -704,6 +722,42 @@
       card.append(top, price, ul, btn);
       grid.appendChild(card);
     });
+  };
+
+  /* ---- free trial: TRIAL_DAYS free, then the administration activates ---- */
+  let trial = null;
+  const renderTrial = () => {
+    const box = $('#trialBox');
+    if (!box) return;
+    if (!trial) { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = '';
+    box.className = 'trial-box ' + (trial.paid ? 'is-paid' : trial.active ? 'is-active' : 'is-over');
+    if (trial.paid) {
+      box.append(mkEl('strong', '', t('trialPaidTitle')), mkEl('span', '', t('trialPaidSub')));
+      return;
+    }
+    if (trial.active) {
+      box.append(
+        mkEl('strong', '', t('trialTitle').replace('{n}', String(trial.daysLeft))),
+        mkEl('span', '', t('trialSub').replace('{d}', String(trial.days)))
+      );
+      return;
+    }
+    box.append(mkEl('strong', '', t('trialOverTitle')), mkEl('span', '', t('trialOverSub')));
+    const more = mkEl('button', 'btn btn-ghost btn-sm', t('trialOverBtn'));
+    more.type = 'button';
+    more.addEventListener('click', () => { const dlg = $('#payDialog'); if (dlg) dlg.showModal(); });
+    box.appendChild(more);
+    document.querySelectorAll('.ai-chip').forEach((el) => { el.disabled = true; });
+  };
+  const loadTrial = async () => {
+    try {
+      const res = await fetch('/api/auth/trial?email=' + encodeURIComponent(session.email), { cache: 'no-store' });
+      const body = await res.json().catch(() => null);
+      if (body && body.trial) trial = body.trial;
+    } catch (e) { trial = null; }
+    renderTrial();
   };
 
   /* ---------------- quality records ---------------- */
@@ -1484,7 +1538,7 @@
         const res = await fetch('/api/ai-insight', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lang, quality: qualitySnap() }),
+          body: JSON.stringify({ lang, email: session.email || '', quality: qualitySnap() }),
         });
         const body = await res.json().catch(() => null);
         if (res.ok && body && body.data) { json = body; break; }
@@ -1837,7 +1891,7 @@
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], lang, role: session.role || '', stream: true }),
+        body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], lang, role: session.role || '', email: session.email || '', stream: true }),
       });
       if (!res.ok) throw new Error('AI ' + res.status);
       const type = String(res.headers.get('content-type') || '');
@@ -2459,7 +2513,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
     const res = await withLimit(fetch('/api/ai-extract', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, name: file.name, lang }),
+      body: JSON.stringify({ text, name: file.name, lang, email: session.email || '' }),
     }), 120000, 'aiTimeout');
     const json = await res.json().catch(() => null);
     if (!res.ok || !json || !json.data) throw new Error('bad');
@@ -2707,6 +2761,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
 
   /* Read the stored copy first, then draw: the first draw must never save. */
   if (dbOnly) await pullDbQuality();
+  await loadTrial();
   renderAll();
   };
   boot();
