@@ -576,6 +576,25 @@
       alertMissing: 'أضف دليلًا لـ {n} متطلبًا ناقصًا.', alertCriteria: '{name} عند {n}% — طبّق خطوات الرفع.',
       alertActions: '{n} إجراء تصحيحي مفتوح يحتاج متابعة.', alertRisk: 'خطر مرتفع ({n}/25) يحتاج خطة معالجة.',
       alertNone: 'لا تنبيهات — بياناتك محدّثة.', gApplied: 'مطبق', gNeeded: 'ينقص دليل',
+      qualityHint: 'كل رقم هنا مأخوذ من سجلات حسابك، ويشرح السطر تحت كل سجل معناه وحسابه وما يلزم عمله.',
+      whySatGood: 'تقييم {v} من 5: رضا جيد (4–5) — احتفظ بهذا المستوى وراقب أي انخفاض.',
+      whySatMid: 'تقييم {v} من 5: رضا متوسط (3) — حدّد سببًا واحدًا للتحسين هذا الشهر.',
+      whySatLow: 'تقييم {v} من 5: رضا منخفض (1–2) — يحتاج إجراءً تصحيحيًا عاجلًا وخطة تواصل.',
+      whyKpi: 'القيمة {v} مقابل الهدف {t} = إنجاز {p}%. {state}',
+      whyKpiOn: 'بلغت الهدف أو تجاوزته، فلا يلزم إجراء.',
+      whyKpiBelow: 'الفجوة {gap} نقطة تحت الهدف؛ يلزم إجراء تصحيحي بمسؤول وموعد.',
+      whyKpiAbove: 'تجاوز الهدف بـ {gap} نقطة؛ ارفع الهدف أو ثبّت الممارسة.',
+      whyActionOpen: 'مفتوح: لم يبدأ التنفيذ — عيّن مسؤولًا وموعدًا وحدّد الدليل المطلوب.',
+      whyActionProgress: 'قيد التنفيذ: تحقق من الفعالية قبل الإغلاق وأضف الدليل.',
+      whyActionClosed: 'مغلق: احتفظ بدليل الإغلاق ليسنده التدقيق.',
+      whyRisk: 'الدرجة {s} من 25 ({band}) = الاحتمال {p} × الأثر {i}. {advice}',
+      whyRiskHigh: 'خطر مرتفع: يلزم إجراء فوري ومتابعة أسبوعية.',
+      whyRiskMid: 'خطر متوسط: راقبه شهريًا وقلّل الاحتمال أو الأثر.',
+      whyRiskLow: 'خطر منخفض: يكفي معه المراقبة الدورية.',
+      whyReqOn: 'المتطلب {name} له دليل، ويُحتسب في نسبة التغطية.',
+      whyReqOff: 'المتطلب {name} بلا دليل — ارفع المستند وحدّد المسؤول ليُحتسب.',
+      whyFile: 'استُخرج من هذا الملف {n} سجلًا: {parts}. كل سجل يظهر في قسمه، ويمكنك تعديله أو حذفه.',
+      whySrc: 'من الملف: {src}',
     },
     en: {
       searchPh: 'Search evidence and indicators…', alertsTitle: 'Alerts',
@@ -585,6 +604,25 @@
       alertMissing: 'Add evidence for {n} missing requirement(s).', alertCriteria: '{name} at {n}% — apply the steps to raise it.',
       alertActions: '{n} open corrective action(s) need follow-up.', alertRisk: 'High risk ({n}/25) needs a treatment plan.',
       alertNone: 'No alerts — your data is up to date.', gApplied: 'Applied', gNeeded: 'Evidence missing',
+      qualityHint: 'Every number here comes from your account records, and the line under each one explains what it means, how it is computed and what to do next.',
+      whySatGood: 'Rating {v} of 5: good satisfaction (4–5) — keep this level and watch for a drop.',
+      whySatMid: 'Rating {v} of 5: average (3) — pick one cause and improve it this month.',
+      whySatLow: 'Rating {v} of 5: low (1–2) — needs a corrective action and a contact plan now.',
+      whyKpi: 'Value {v} against target {t} = {p}% achieved. {state}',
+      whyKpiOn: 'The target is met, so no action is needed.',
+      whyKpiBelow: 'The gap is {gap} points below target; a corrective action with an owner and a date is needed.',
+      whyKpiAbove: 'It passes the target by {gap} points; raise the target or hold the practice.',
+      whyActionOpen: 'Open: work has not started — set an owner, a date and the evidence needed.',
+      whyActionProgress: 'In progress: verify effectiveness before closing, and add the evidence.',
+      whyActionClosed: 'Closed: keep the closure evidence so the audit can rely on it.',
+      whyRisk: 'Score {s} of 25 ({band}) = likelihood {p} × impact {i}. {advice}',
+      whyRiskHigh: 'High risk: act now and review it every week.',
+      whyRiskMid: 'Medium risk: review it monthly and lower the likelihood or the impact.',
+      whyRiskLow: 'Low risk: periodic monitoring is enough.',
+      whyReqOn: 'Requirement {name} has evidence, so it counts in the coverage.',
+      whyReqOff: 'Requirement {name} has no evidence — upload the document and set an owner so it counts.',
+      whyFile: '{n} records were taken from this file: {parts}. Each record shows in its own section and you can edit or delete it.',
+      whySrc: 'From file: {src}',
     },
     fr: {
       searchPh: 'Rechercher preuves et indicateurs…', alertsTitle: 'Alertes',
@@ -594,6 +632,25 @@
       alertMissing: 'Ajoutez une preuve pour {n} exigence(s) manquante(s).', alertCriteria: '{name} à {n} % — appliquez les étapes.',
       alertActions: '{n} action(s) corrective(s) ouverte(s) à suivre.', alertRisk: 'Risque élevé ({n}/25) : plan de traitement requis.',
       alertNone: 'Aucune alerte — vos données sont à jour.', gApplied: 'Appliqué', gNeeded: 'Preuve manquante',
+      qualityHint: 'Chaque chiffre vient des enregistrements de votre compte, et la ligne sous chaque élément explique son sens, son calcul et l’action à mener.',
+      whySatGood: 'Note {v} sur 5 : satisfaction bonne (4–5) — gardez ce niveau et surveillez toute baisse.',
+      whySatMid: 'Note {v} sur 5 : moyenne (3) — choisissez une cause et améliorez-la ce mois-ci.',
+      whySatLow: 'Note {v} sur 5 : faible (1–2) — une action corrective et un plan de contact sont nécessaires.',
+      whyKpi: 'Valeur {v} pour une cible de {t} = {p} % atteint. {state}',
+      whyKpiOn: 'La cible est atteinte, aucune action n’est requise.',
+      whyKpiBelow: 'L’écart est de {gap} points sous la cible ; une action corrective avec responsable et échéance est requise.',
+      whyKpiAbove: 'La cible est dépassée de {gap} points ; relevez la cible ou maintenez la pratique.',
+      whyActionOpen: 'Ouverte : le travail n’a pas commencé — fixez un responsable, une échéance et la preuve attendue.',
+      whyActionProgress: 'En cours : vérifiez l’efficacité avant de clôturer et ajoutez la preuve.',
+      whyActionClosed: 'Close : gardez la preuve de clôture pour l’audit.',
+      whyRisk: 'Score {s} sur 25 ({band}) = probabilité {p} × impact {i}. {advice}',
+      whyRiskHigh: 'Risque élevé : agissez maintenant et revoyez chaque semaine.',
+      whyRiskMid: 'Risque moyen : revoyez chaque mois et baissez la probabilité ou l’impact.',
+      whyRiskLow: 'Risque faible : une surveillance périodique suffit.',
+      whyReqOn: 'L’exigence {name} a une preuve, elle compte dans la couverture.',
+      whyReqOff: 'L’exigence {name} n’a pas de preuve — importez le document et désignez un responsable.',
+      whyFile: '{n} enregistrements tirés de ce fichier : {parts}. Chacun s’affiche dans sa section et reste modifiable.',
+      whySrc: 'Fichier : {src}',
     },
   };
 
@@ -840,6 +897,15 @@
     tag.title = t('aiFilled') + ' · ' + item.src;
     return tag;
   };
+  /* A full sentence under a record: what the value means, how it is computed,
+     and where it came from. It wraps below the row, never truncates. */
+  const whyLine = (text) => {
+    if (!text) return null;
+    return mkEl('span', 'qc-why', text);
+  };
+  /* A number pair such as "3.0 / 5" must keep its order inside an Arabic line. */
+  const num = (v) => '\u2066' + v + '\u2069';
+  const srcTail = (item) => (item && item.src ? ' ' + t('whySrc').replace('{src}', num(String(item.src))) : '');
 
   /* One row for every analysed file, counted from the records themselves. */
   const fileRows = () => {
@@ -884,6 +950,11 @@
       if (r.actions) parts.push(`${r.actions} ${t('filesAction')}`);
       if (r.risks) parts.push(`${r.risks} ${t('filesRisk')}`);
       main.append(mkEl('span', 'qc-meta', parts.join(' · ')));
+      const n = r.sat + r.kpis + r.actions + r.risks + r.reqs;
+      const fileWhy = whyLine(t('whyFile')
+        .replace('{n}', String(n))
+        .replace('{parts}', parts.join(' · ') || '—'));
+      if (fileWhy) main.appendChild(fileWhy);
       row.appendChild(main);
       box.appendChild(row);
     });
@@ -895,17 +966,17 @@
     const s = satStats();
     const c = coverageStats();
     [
-      { label: t('kSat'), value: s.count ? s.avg.toFixed(1) + ' / 5' : '—' },
-      { label: t('kCoverage'), value: c.pct + '%' },
-      { label: t('kOpenActions'), value: String(openActions()) },
-      { label: t('kRisk'), value: topRisk() ? topRisk() + ' / 25' : '—' },
+      { label: t('kSat'), value: s.count ? num(s.avg.toFixed(1) + ' / 5') : '—' },
+      { label: t('kCoverage'), value: num(c.pct + '%') },
+      { label: t('kOpenActions'), value: num(String(openActions())) },
+      { label: t('kRisk'), value: topRisk() ? num(topRisk() + ' / 25') : '—' },
     ].forEach((k) => {
       const box = mkEl('div', 'qual-kpi');
       box.append(mkEl('span', 'mono', k.label), mkEl('strong', '', k.value));
       kpis.appendChild(box);
     });
 
-    $('#satSummary').textContent = s.count ? `${t('satAvg')}: ${s.avg.toFixed(1)} / 5 · ${s.count} ${t('satCount')}` : '';
+    $('#satSummary').textContent = s.count ? `${t('satAvg')}: ${num(s.avg.toFixed(1) + ' / 5')} · ${num(String(s.count))} ${t('satCount')}` : '';
     const satList = $('#satList');
     satList.textContent = '';
     if (!Q.sat.length) satList.appendChild(emptyItem(t('noSat')));
@@ -916,7 +987,12 @@
       const satTag = aiTag(item);
       if (satTag) main.appendChild(satTag);
       if (item.note) main.appendChild(mkEl('span', 'qc-note', item.note));
-      li.append(main, delBtn('sat', item.id));
+      li.append(main);
+      const rating = Number(item.rating) || 0;
+      const band = rating >= 4 ? 'whySatGood' : rating >= 3 ? 'whySatMid' : 'whySatLow';
+      const satWhy = whyLine(t(band).replace('{v}', String(rating)) + srcTail(item));
+      if (satWhy) li.appendChild(satWhy);
+      li.appendChild(delBtn('sat', item.id));
       satList.appendChild(li);
     });
 
@@ -927,7 +1003,7 @@
       const pct = item.target > 0 ? Math.min(100, Math.round((item.value / item.target) * 100)) : 0;
       const li = mkEl('li', 'qc-item qc-block');
       const head = mkEl('div', 'qc-item-head');
-      head.append(mkEl('span', 'qc-title', item.name), mkEl('span', 'qc-meta', `${item.value} / ${item.target} · ${pct}%`));
+      head.append(mkEl('span', 'qc-title', item.name), mkEl('span', 'qc-meta', num(`${item.value} / ${item.target} · ${pct}%`)));
       const kpiTag = aiTag(item);
       if (kpiTag) head.appendChild(kpiTag);
       const bar = mkEl('div', 'module-bar');
@@ -936,6 +1012,17 @@
       bar.appendChild(fill);
       li.append(head, bar);
       if (item.note) li.appendChild(mkEl('span', 'qc-note', item.note));
+      const value = Number(item.value) || 0;
+      const target = Number(item.target) || 0;
+      const ach = target > 0 ? Math.round((value / target) * 100) : 0;
+      const gap = Math.round(Math.abs(value - target) * 10) / 10;
+      const state = value >= target ? t('whyKpiOn') : t('whyKpiBelow').replace('{gap}', String(gap));
+      const kpiWhy = whyLine(t('whyKpi')
+        .replace('{v}', String(value))
+        .replace('{t}', String(target))
+        .replace('{p}', String(ach))
+        .replace('{state}', state) + srcTail(item));
+      if (kpiWhy) li.appendChild(kpiWhy);
       li.appendChild(delBtn('kpis', item.id));
       li.classList.add('has-del');
       kpiList.appendChild(li);
@@ -958,6 +1045,8 @@
       if (actMeta) main.appendChild(mkEl('span', 'qc-meta', actMeta));
       li.append(main);
       if (item.note) li.appendChild(mkEl('span', 'qc-note', item.note));
+      const actWhy = whyLine(t(item.status === 'closed' ? 'whyActionClosed' : item.status === 'progress' ? 'whyActionProgress' : 'whyActionOpen') + srcTail(item));
+      if (actWhy) li.appendChild(actWhy);
       li.appendChild(delBtn('actions', item.id));
       actionList.appendChild(li);
     });
@@ -970,13 +1059,21 @@
       const level = score >= 15 ? 'high' : score >= 7 ? 'mid' : 'low';
       const li = mkEl('li', 'qc-item');
       const main = mkEl('div', 'qc-item-main');
-      main.append(mkEl('span', 'qc-title', item.title), mkEl('span', 'qc-risk r-' + level, `${score} · ${t(level)}`));
+      main.append(mkEl('span', 'qc-title', item.title), mkEl('span', 'qc-risk r-' + level, num(`${score} / 25`) + ' · ' + t(level)));
       const riskTag = aiTag(item);
       if (riskTag) main.appendChild(riskTag);
       li.append(main);
       if (item.cause) li.appendChild(mkEl('span', 'qc-note', `${t('causeLabel')}: ${item.cause}`));
       if (item.effect) li.appendChild(mkEl('span', 'qc-note', `${t('effectLabel')}: ${item.effect}`));
       if (item.treatment) li.appendChild(mkEl('span', 'qc-note fd-treat', `${t('treatmentLabel')}: ${item.treatment}`));
+      const advice = t(level === 'high' ? 'whyRiskHigh' : level === 'mid' ? 'whyRiskMid' : 'whyRiskLow');
+      const riskWhy = whyLine(t('whyRisk')
+        .replace('{s}', String(score))
+        .replace('{band}', t(level))
+        .replace('{p}', String(item.prob))
+        .replace('{i}', String(item.impact))
+        .replace('{advice}', advice) + srcTail(item));
+      if (riskWhy) li.appendChild(riskWhy);
       li.appendChild(delBtn('risks', item.id));
       riskList.appendChild(li);
     });
@@ -1002,7 +1099,11 @@
       const reqTag = aiTag(item);
       if (reqTag) main.appendChild(reqTag);
       const pill = mkEl('span', 'qc-pill ' + (item.evidence ? 'ok' : 'miss'), t(item.evidence ? 'gApplied' : 'gNeeded'));
-      li.append(main, pill, delBtn('reqs', item.id));
+      li.append(main, pill);
+      const reqName = item.key ? t(item.key) : item.name;
+      const reqWhy = whyLine(t(item.evidence ? 'whyReqOn' : 'whyReqOff').replace('{name}', String(reqName || '')) + srcTail(item));
+      if (reqWhy) li.appendChild(reqWhy);
+      li.appendChild(delBtn('reqs', item.id));
       reqList.appendChild(li);
     });
     renderFiles();
@@ -1210,7 +1311,7 @@
         const head = mkEl('div', 'fd-head');
         head.append(
           mkEl('span', 'qc-title', r.title || t('findingsRisks')),
-          mkEl('span', 'qc-risk r-' + fdLevel(score), `${score}/25 · ${t(fdLevel(score))}`)
+          mkEl('span', 'qc-risk r-' + fdLevel(score), num(`${score}/25`) + ' · ' + t(fdLevel(score)))
         );
         li.appendChild(head);
         if (r.cause) li.appendChild(mkEl('span', 'fd-line', `${t('causeLabel')}: ${r.cause}`));
@@ -1411,7 +1512,7 @@
       ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${GROUP_ICONS[g.icon] || ''}</svg>`;
       head.append(ico, mkEl('span', 'score-label', t(g.key)));
       const line = mkEl('div', 'score-line');
-      line.append(mkEl('strong', 'score-val', g.pct + '%'), mkEl('span', 'score-frac', `${g.done}/${g.total}`));
+      line.append(mkEl('strong', 'score-val', num(g.pct + '%')), mkEl('span', 'score-frac', num(`${g.done}/${g.total}`)));
       const track = mkEl('div', 'score-track');
       const fill = mkEl('i', '');
       fill.style.width = Math.max(2, g.pct) + '%';
@@ -1693,7 +1794,7 @@
       const pct = k.target > 0 ? Math.max(0, Math.min(100, Math.round((k.value / k.target) * 100))) : 0;
       const row = mkEl('div', 'qa-bar-row');
       const head = mkEl('div', 'qa-bar-head');
-      head.append(mkEl('span', 'qa-bar-name', k.name), mkEl('span', 'qa-bar-val', `${k.value} / ${k.target}`));
+      head.append(mkEl('span', 'qa-bar-name', k.name), mkEl('span', 'qa-bar-val', num(`${k.value} / ${k.target}`)));
       const track = mkEl('div', 'qa-bar-track');
       const fill = mkEl('i', '');
       fill.style.width = pct + '%';

@@ -89,6 +89,9 @@
    Arabic needs a looser line, no negative tracking, and its own family.
    Latin technical labels keep their mono face and their own direction. */
 html[lang='ar'] { --font-display: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+/* The decorative blobs sit on the opposite side in RTL; clip them so the
+   Arabic page never scrolls sideways. */
+html[lang='ar'], html[lang='ar'] body { overflow-x: hidden; }
 html[lang='ar'] body { font-family: var(--font-ar); letter-spacing: 0; }
 html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3,
 html[lang='ar'] h4, html[lang='ar'] h5, html[lang='ar'] h6 {

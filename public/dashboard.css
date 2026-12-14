@@ -1184,6 +1184,27 @@ section[id="overview"], section[id="account"], section[id="quality"], section[id
 .viz-key b { font-family: var(--font-mono); font-size: 0.54rem; color: var(--teal); flex: 0 0 auto; }
 .viz-key span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viz-key em { font-style: normal; font-family: var(--font-mono); font-size: 0.54rem; color: var(--muted-2); white-space: nowrap; }
+
+/* ---------- explanation line under every record ---------- */
+.qc-hint {
+  margin: 0 0 10px; font-size: 0.72rem; line-height: 1.85; color: var(--muted);
+  padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--line-soft); border-inline-start: 3px solid var(--teal);
+  background: color-mix(in oklch, var(--teal) 6%, transparent);
+}
+.qc-why {
+  flex: 0 0 auto; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; overflow-wrap: anywhere;
+  font-size: 0.68rem; line-height: 1.85; color: var(--muted);
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid color-mix(in oklch, var(--teal) 32%, transparent);
+}
+.qc-item { flex-wrap: wrap; min-width: 0; }
+.qual-card, .qual-grid { min-width: 0; }
+.qual-grid > * { min-width: 0; }
+.qc-item .qc-del { order: 4; }
+.qc-item .qc-why { order: 5; }
+html[lang='ar'] .qc-hint { font-size: 0.76rem; line-height: 2; }
+html[lang='ar'] .qc-why { font-size: 0.72rem; line-height: 2; color: var(--text-soft); opacity: 0.92; }
 .ai-insight-summary { margin: 0; font-size: 0.78rem; line-height: 1.9; color: var(--text-soft); }
 
 @media (max-width: 1100px) { .viz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
