@@ -1192,17 +1192,27 @@ section[id="overview"], section[id="account"], section[id="quality"], section[id
   border: 1px solid var(--line-soft); border-inline-start: 3px solid var(--teal);
   background: color-mix(in oklch, var(--teal) 6%, transparent);
 }
+/* One record = a row plus its explanation below, both in normal flow.
+   The explanation never shares the flex line, so it cannot push or
+   overflow the card at any width. */
+.qc-rec { display: flex; flex-direction: column; min-width: 0; }
+.qc-rec > .qc-item { border-end-start-radius: 0; border-end-end-radius: 0; }
+.qc-rec .qc-note { flex-basis: auto; }
 .qc-why {
-  flex: 0 0 auto; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; overflow-wrap: anywhere;
-  font-size: 0.68rem; line-height: 1.85; color: var(--muted);
-  padding-inline-start: 8px;
+  display: block; min-width: 0; margin: 0; padding: 8px 11px;
+  border: 1px solid var(--line-soft); border-top: 0;
+  border-radius: 0 0 9px 9px;
+  background: color-mix(in oklch, var(--teal) 5%, transparent);
   border-inline-start: 2px solid color-mix(in oklch, var(--teal) 32%, transparent);
+  font-size: 0.68rem; line-height: 1.85; color: var(--muted);
+  overflow-wrap: anywhere; white-space: normal;
 }
-.qc-item { flex-wrap: wrap; min-width: 0; }
+.qc-item { min-width: 0; max-width: 100%; }
+.qc-item-main { flex: 1 1 auto; }
 .qual-card, .qual-grid { min-width: 0; }
 .qual-grid > * { min-width: 0; }
-.qc-item .qc-del { order: 4; }
-.qc-item .qc-why { order: 5; }
+.qc-block .qc-title { white-space: normal; overflow-wrap: anywhere; }
+.qc-item-head { flex-wrap: wrap; }
 html[lang='ar'] .qc-hint { font-size: 0.76rem; line-height: 2; }
 html[lang='ar'] .qc-why { font-size: 0.72rem; line-height: 2; color: var(--text-soft); opacity: 0.92; }
 .ai-insight-summary { margin: 0; font-size: 0.78rem; line-height: 1.9; color: var(--text-soft); }

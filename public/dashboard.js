@@ -905,7 +905,9 @@
   };
   /* A number pair such as "3.0 / 5" must keep its order inside an Arabic line. */
   const num = (v) => '\u2066' + v + '\u2069';
-  const srcTail = (item) => (item && item.src ? ' ' + t('whySrc').replace('{src}', num(String(item.src))) : '');
+  /* A file name mixes Arabic and Latin, so let its first letter set the direction. */
+  const fname = (v) => '\u2068' + v + '\u2069';
+  const srcTail = (item) => (item && item.src ? ' ' + t('whySrc').replace('{src}', fname(String(item.src))) : '');
 
   /* One row for every analysed file, counted from the records themselves. */
   const fileRows = () => {
@@ -981,18 +983,19 @@
     satList.textContent = '';
     if (!Q.sat.length) satList.appendChild(emptyItem(t('noSat')));
     Q.sat.slice(0, 6).forEach((item) => {
-      const li = mkEl('li', 'qc-item');
+      const li = mkEl('li', 'qc-rec');
+      const row = mkEl('div', 'qc-item');
       const main = mkEl('div', 'qc-item-main');
       main.append(mkEl('span', 'qc-stars', '★'.repeat(item.rating)), mkEl('span', 'qc-meta', audienceLabel(item.audience)));
       const satTag = aiTag(item);
       if (satTag) main.appendChild(satTag);
       if (item.note) main.appendChild(mkEl('span', 'qc-note', item.note));
-      li.append(main);
+      row.append(main, delBtn('sat', item.id));
+      li.appendChild(row);
       const rating = Number(item.rating) || 0;
       const band = rating >= 4 ? 'whySatGood' : rating >= 3 ? 'whySatMid' : 'whySatLow';
       const satWhy = whyLine(t(band).replace('{v}', String(rating)) + srcTail(item));
       if (satWhy) li.appendChild(satWhy);
-      li.appendChild(delBtn('sat', item.id));
       satList.appendChild(li);
     });
 
@@ -1001,7 +1004,8 @@
     if (!Q.kpis.length) kpiList.appendChild(emptyItem(t('noKpi')));
     Q.kpis.forEach((item) => {
       const pct = item.target > 0 ? Math.min(100, Math.round((item.value / item.target) * 100)) : 0;
-      const li = mkEl('li', 'qc-item qc-block');
+      const li = mkEl('li', 'qc-rec');
+      const row = mkEl('div', 'qc-item qc-block has-del');
       const head = mkEl('div', 'qc-item-head');
       head.append(mkEl('span', 'qc-title', item.name), mkEl('span', 'qc-meta', num(`${item.value} / ${item.target} · ${pct}%`)));
       const kpiTag = aiTag(item);
@@ -1010,8 +1014,10 @@
       const fill = mkEl('i', '');
       fill.style.width = pct + '%';
       bar.appendChild(fill);
-      li.append(head, bar);
-      if (item.note) li.appendChild(mkEl('span', 'qc-note', item.note));
+      row.append(head, bar);
+      if (item.note) row.appendChild(mkEl('span', 'qc-note', item.note));
+      row.appendChild(delBtn('kpis', item.id));
+      li.appendChild(row);
       const value = Number(item.value) || 0;
       const target = Number(item.target) || 0;
       const ach = target > 0 ? Math.round((value / target) * 100) : 0;
@@ -1023,8 +1029,6 @@
         .replace('{p}', String(ach))
         .replace('{state}', state) + srcTail(item));
       if (kpiWhy) li.appendChild(kpiWhy);
-      li.appendChild(delBtn('kpis', item.id));
-      li.classList.add('has-del');
       kpiList.appendChild(li);
     });
 
@@ -1032,7 +1036,8 @@
     actionList.textContent = '';
     if (!Q.actions.length) actionList.appendChild(emptyItem(t('noAction')));
     Q.actions.forEach((item) => {
-      const li = mkEl('li', 'qc-item');
+      const li = mkEl('li', 'qc-rec');
+      const row = mkEl('div', 'qc-item');
       const main = mkEl('div', 'qc-item-main');
       const status = mkEl('button', 'qc-status st-' + item.status, t(item.status === 'open' ? 'stOpen' : item.status === 'progress' ? 'stProgress' : 'stClosed'));
       status.type = 'button';
@@ -1043,11 +1048,11 @@
       if (actTag) main.appendChild(actTag);
       const actMeta = [item.owner && `${t('ownerShort')}: ${item.owner}`, item.due && `${t('dueShort')}: ${item.due}`].filter(Boolean).join(' · ');
       if (actMeta) main.appendChild(mkEl('span', 'qc-meta', actMeta));
-      li.append(main);
-      if (item.note) li.appendChild(mkEl('span', 'qc-note', item.note));
+      if (item.note) main.appendChild(mkEl('span', 'qc-note', item.note));
+      row.append(main, delBtn('actions', item.id));
+      li.appendChild(row);
       const actWhy = whyLine(t(item.status === 'closed' ? 'whyActionClosed' : item.status === 'progress' ? 'whyActionProgress' : 'whyActionOpen') + srcTail(item));
       if (actWhy) li.appendChild(actWhy);
-      li.appendChild(delBtn('actions', item.id));
       actionList.appendChild(li);
     });
 
@@ -1057,15 +1062,17 @@
     Q.risks.forEach((item) => {
       const score = item.prob * item.impact;
       const level = score >= 15 ? 'high' : score >= 7 ? 'mid' : 'low';
-      const li = mkEl('li', 'qc-item');
+      const li = mkEl('li', 'qc-rec');
+      const row = mkEl('div', 'qc-item');
       const main = mkEl('div', 'qc-item-main');
       main.append(mkEl('span', 'qc-title', item.title), mkEl('span', 'qc-risk r-' + level, num(`${score} / 25`) + ' · ' + t(level)));
       const riskTag = aiTag(item);
       if (riskTag) main.appendChild(riskTag);
-      li.append(main);
-      if (item.cause) li.appendChild(mkEl('span', 'qc-note', `${t('causeLabel')}: ${item.cause}`));
-      if (item.effect) li.appendChild(mkEl('span', 'qc-note', `${t('effectLabel')}: ${item.effect}`));
-      if (item.treatment) li.appendChild(mkEl('span', 'qc-note fd-treat', `${t('treatmentLabel')}: ${item.treatment}`));
+      if (item.cause) main.appendChild(mkEl('span', 'qc-note', `${t('causeLabel')}: ${item.cause}`));
+      if (item.effect) main.appendChild(mkEl('span', 'qc-note', `${t('effectLabel')}: ${item.effect}`));
+      if (item.treatment) main.appendChild(mkEl('span', 'qc-note fd-treat', `${t('treatmentLabel')}: ${item.treatment}`));
+      row.append(main, delBtn('risks', item.id));
+      li.appendChild(row);
       const advice = t(level === 'high' ? 'whyRiskHigh' : level === 'mid' ? 'whyRiskMid' : 'whyRiskLow');
       const riskWhy = whyLine(t('whyRisk')
         .replace('{s}', String(score))
@@ -1074,7 +1081,6 @@
         .replace('{i}', String(item.impact))
         .replace('{advice}', advice) + srcTail(item));
       if (riskWhy) li.appendChild(riskWhy);
-      li.appendChild(delBtn('risks', item.id));
       riskList.appendChild(li);
     });
 
@@ -1086,7 +1092,8 @@
     if (typeof renderScores === 'function') renderScores();
     if (typeof renderSummary === 'function') renderSummary();
     Q.reqs.forEach((item) => {
-      const li = mkEl('li', 'qc-item');
+      const li = mkEl('li', 'qc-rec');
+      const row = mkEl('div', 'qc-item');
       const main = mkEl('div', 'qc-item-main qc-req');
       const check = mkEl('button', 'qc-check' + (item.evidence ? ' on' : ''), item.evidence ? '✓' : '');
       check.type = 'button';
@@ -1099,11 +1106,11 @@
       const reqTag = aiTag(item);
       if (reqTag) main.appendChild(reqTag);
       const pill = mkEl('span', 'qc-pill ' + (item.evidence ? 'ok' : 'miss'), t(item.evidence ? 'gApplied' : 'gNeeded'));
-      li.append(main, pill);
+      row.append(main, pill, delBtn('reqs', item.id));
+      li.appendChild(row);
       const reqName = item.key ? t(item.key) : item.name;
       const reqWhy = whyLine(t(item.evidence ? 'whyReqOn' : 'whyReqOff').replace('{name}', String(reqName || '')) + srcTail(item));
       if (reqWhy) li.appendChild(reqWhy);
-      li.appendChild(delBtn('reqs', item.id));
       reqList.appendChild(li);
     });
     renderFiles();
@@ -2003,7 +2010,7 @@
         li.append(
           mkEl('b', '', String(i + 1)),
           mkEl('span', '', String(k.name || '')),
-          mkEl('em', 'viz-key-val', `\u2066${k.value} / ${k.target}\u2069`)
+          mkEl('em', 'viz-key-val', num(`${k.value} / ${k.target}`))
         );
         kpiKey.appendChild(li);
       });
