@@ -258,11 +258,11 @@
   let lang = (() => {
     try {
       const v = localStorage.getItem(LANG_KEY);
-      return ['ar', 'en', 'fr'].includes(v) ? v : 'ar';
-    } catch (e) { return 'ar'; }
+      return ['en', 'fr'].includes(v) ? v : 'en';
+    } catch (e) { return 'en'; }
   })();
   let theme = (() => { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } })();
-  const t = (k) => (T[lang] && T[lang][k]) || T.ar[k] || k;
+  const t = (k) => (T[lang] && T[lang][k]) || T.en[k] || k;
 
   const readJSON = (key, fallback) => {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -420,7 +420,7 @@
       gateEye.textContent = revealed ? t('hidePass') : t('showPass');
       gateEye.setAttribute('aria-label', t(revealed ? 'hidePass' : 'showPass'));
     }
-    $('#langCode').textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
+    $('#langCode').textContent = lang === 'en' ? 'FR' : 'EN';
     renderAll();
   };
   const applyTheme = () => {
@@ -1281,7 +1281,7 @@
     applyTheme();
   });
   $('#langBtn').addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
+    lang = lang === 'en' ? 'fr' : 'en';
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     applyI18n();
   });

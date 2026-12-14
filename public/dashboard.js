@@ -21,12 +21,12 @@
   const writeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
   const storedLang = readLS(LANG_KEY);
-  let lang = ['ar', 'en', 'fr'].includes(storedLang) ? storedLang : 'ar';
+  let lang = ['en', 'fr'].includes(storedLang) ? storedLang : 'en';
   document.documentElement.dataset.theme = readLS(THEME_KEY) === 'light' ? 'light' : 'dark';
 
   const L = (ar, en, fr) => ({ ar, en, fr });
   const t = (k) => (CHROME[lang] && CHROME[lang][k]) || (UI[lang] && UI[lang][k]) || k;
-  const tr = (o) => (o ? o[lang] || o.en || o.ar : '');
+  const tr = (o) => (o ? o[lang] || o.en || '' : '');
   const usageAll = dbOnly ? {} : (() => { try { return JSON.parse(readLS(USAGE_KEY) || '{}'); } catch (e) { return {}; } })();
   const u = usageAll[session.email] || { messages: 0, replies: 0, files: 0, chars: 0, days: {}, events: [] };
 
@@ -1462,7 +1462,7 @@
       at: 'Généré par IA',
     },
   };
-  const ti = (k) => (INSIGHT_UI[lang] && INSIGHT_UI[lang][k]) || INSIGHT_UI.ar[k] || k;
+  const ti = (k) => (INSIGHT_UI[lang] && INSIGHT_UI[lang][k]) || INSIGHT_UI.en[k] || k;
   const insightBusy = { v: false };
   const qualitySnap = () => ({
     sat: Q.sat, kpis: Q.kpis, actions: Q.actions, risks: Q.risks, reqs: Q.reqs,
@@ -1813,9 +1813,9 @@
     $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    $('#langCode').textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
-    $('#langBtn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : lang === 'en' ? 'Passer au français' : 'التبديل إلى العربية');
-    document.title = lang === 'ar' ? 'لوحة التحكم — UniQual AI' : lang === 'fr' ? 'Tableau de bord — UniQual AI' : 'Dashboard — UniQual AI';
+    $('#langCode').textContent = lang === 'en' ? 'FR' : 'EN';
+    $('#langBtn').setAttribute('aria-label', lang === 'fr' ? 'Passer à l’anglais' : 'Switch to French');
+    document.title = lang === 'fr' ? 'Tableau de bord — UniQual AI' : 'Dashboard — UniQual AI';
     const status = $('#aiStatus');
     status.querySelector('span').textContent = t(status.classList.contains('off') ? 'aiOffline' : 'aiOnline');
   };
@@ -2108,7 +2108,7 @@
       print: 'Imprimer / PDF', close: 'Fermer', hint: 'Choisissez « Enregistrer au format PDF » dans la boîte d’impression.',
     },
   };
-  const reportT = (k) => (REPORT_UI[lang] && REPORT_UI[lang][k]) || REPORT_UI.ar[k] || k;
+  const reportT = (k) => (REPORT_UI[lang] && REPORT_UI[lang][k]) || REPORT_UI.en[k] || k;
 
   const buildReportHTML = () => {
     const esc = (v) => String(v == null ? '' : v)
@@ -2688,7 +2688,7 @@ window.addEventListener('load', function () { setTimeout(function () { window.pr
   });
 
   $('#langBtn').addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar';
+    lang = lang === 'en' ? 'fr' : 'en';
     writeLS(LANG_KEY, lang);
     /* The AI brief follows the interface language: generate it again. */
     if (Q.insight) { Q.insight = null; persistQuality().then(() => {}); }

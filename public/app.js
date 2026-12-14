@@ -22,7 +22,11 @@
     const set = () => {
       root.dataset.theme = theme;
       themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-      themeBtn.setAttribute('aria-label', theme === 'light' ? 'التبديل إلى الوضع الداكن' : 'التبديل إلى الوضع الفاتح');
+      let tl = 'en';
+      try { tl = localStorage.getItem('uq-lang') === 'fr' ? 'fr' : 'en'; } catch (e) {}
+      themeBtn.setAttribute('aria-label', tl === 'fr'
+        ? (theme === 'light' ? 'Passer au thème sombre' : 'Passer au thème clair')
+        : (theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'));
     };
     if (animate && document.startViewTransition && !reduceMotion && document.visibilityState === 'visible') {
       document.startViewTransition(set);
@@ -136,7 +140,7 @@
     'footer.desc': 'An explainable AI platform for quality management in higher education.',
     'footer.status': 'All systems operational', 'footer.platform': 'Platform',
     'footer.project': 'Project', 'footer.contact': 'Contact', 'footer.request': 'Request a demo',
-    'footer.copy': 'a university startup concept.', 'footer.theme': 'Theme', 'footer.lang': 'العربية',
+    'footer.copy': 'a university startup concept.', 'footer.theme': 'Theme', 'footer.lang': 'Français',
 
     'auth.login': 'Sign in', 'auth.signup': 'Create account', 'auth.kicker': 'LOCAL ACCOUNT',
     'auth.artTitle': 'Quality you can prove.', 'auth.artSub': 'One space linking requirement, evidence and decision.',
@@ -247,7 +251,7 @@
     'footer.desc': 'Une plateforme d’IA explicable pour la qualité dans l’enseignement supérieur.',
     'footer.status': 'Tous les systèmes fonctionnent', 'footer.platform': 'Plateforme',
     'footer.project': 'Projet', 'footer.contact': 'Contact', 'footer.request': 'Demander une démo',
-    'footer.copy': 'un concept de startup universitaire.', 'footer.theme': 'Thème', 'footer.lang': 'العربية',
+    'footer.copy': 'un concept de startup universitaire.', 'footer.theme': 'Thème', 'footer.lang': 'English',
 
     'auth.login': 'Connexion', 'auth.signup': 'Créer un compte', 'auth.kicker': 'COMPTE',
     'auth.artTitle': 'Une qualité prouvable.', 'auth.artSub': 'Un espace qui relie exigence, preuve et décision.',
@@ -267,6 +271,7 @@
 
   const LANG_KEY = 'uq-lang';
   const langBtn = $('#langBtn');
+  const langBtnLabel = () => langBtn.setAttribute('aria-label', lang === 'fr' ? 'Passer à l’anglais' : 'Switch to French');
   const footerLang = $('#footerLang');
   const langCode = $('#langCode');
   const AR_TEXT = new Map();
@@ -283,12 +288,12 @@
     });
   };
 
-  const LANG_SEQ = ['ar', 'en', 'fr'];
+  const LANG_SEQ = ['en', 'fr'];
   let lang = (() => {
     try {
       const v = localStorage.getItem(LANG_KEY);
-      return LANG_SEQ.includes(v) ? v : 'ar';
-    } catch (e) { return 'ar'; }
+      return LANG_SEQ.includes(v) ? v : 'en';
+    } catch (e) { return 'en'; }
   })();
 
   const dict = () => (lang === 'fr' ? FR : EN);
@@ -297,7 +302,7 @@
     : (dict()[key] ?? AR_TEXT.get(key) ?? key));
 
   const applyLang = (next, animate) => {
-    lang = LANG_SEQ.includes(next) ? next : 'ar';
+    lang = LANG_SEQ.includes(next) ? next : 'en';
     const set = () => {
       root.lang = lang;
       root.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -309,11 +314,15 @@
         const k = el.dataset.i18nPh;
         el.setAttribute('placeholder', lang === 'ar' ? (AR_ATTR.get(k) ?? '') : (dict()[k] ?? AR_ATTR.get(k) ?? ''));
       });
-      if (langCode) langCode.textContent = lang === 'ar' ? 'EN' : lang === 'en' ? 'FR' : 'ع';
-      if (themeBtn) themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تبديل الوضع الليلي والنهاري' : lang === 'fr' ? 'Changer de thème' : 'Toggle theme');
+      document.title = lang === 'fr'
+        ? 'UniQual AI — une plateforme d’IA pour la qualité universitaire'
+        : 'UniQual AI — an AI platform for university quality assurance';
+      langBtnLabel();
+      if (langCode) langCode.textContent = lang === 'en' ? 'FR' : 'EN';
+      if (themeBtn) themeBtn.setAttribute('aria-label', lang === 'fr' ? 'Changer de thème' : 'Toggle theme');
       if (footerLang) {
         const span = footerLang.querySelector('[data-i18n]') || footerLang;
-        span.textContent = lang === 'ar' ? 'English' : lang === 'en' ? 'Français' : 'العربية';
+        span.textContent = lang === 'en' ? 'Français' : 'English';
       }
       renderRoles();
       renderGraph();
@@ -329,7 +338,7 @@
 
   collectArabic();
 
-  const toggleLang = () => applyLang(lang === 'ar' ? 'en' : lang === 'en' ? 'fr' : 'ar', true);
+  const toggleLang = () => applyLang(lang === 'en' ? 'fr' : 'en', true);
   langBtn.addEventListener('click', toggleLang);
   if (footerLang) footerLang.addEventListener('click', toggleLang);
 

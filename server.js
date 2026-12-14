@@ -625,6 +625,14 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+/* ---- the seven ISO 19011 criteria, named in the interface language ---- */
+const ISO_CRITERIA = {
+  ar: ['برنامج التدقيق', 'تنفيذ التدقيق', 'كفاءة المدققين', 'الأدلة الموضوعية', 'النتائج والاستنتاجات', 'تقرير التدقيق', 'متابعة الإجراءات'],
+  en: ['Audit programme', 'Audit execution', 'Auditors’ competence', 'Objective evidence', 'Findings and conclusions', 'Audit report', 'Follow-up of actions'],
+  fr: ['Programme d’audit', 'Réalisation de l’audit', 'Compétence des auditeurs', 'Preuves objectives', 'Constats et conclusions', 'Rapport d’audit', 'Suivi des actions'],
+};
+const criterionNames = (lang) => ISO_CRITERIA[lang] || ISO_CRITERIA.en;
+
 /* ---- file intelligence: turn an uploaded file into dashboard records ---- */
 const EXTRACT_PROMPT = (lang) => `أنت محرك استخراج بيانات جودة جامعية (ISO 21001:2025) ومستشار تدقيق حسب ISO 19011.
 اقرأ نص الملف وأعد JSON صالحًا فقط، بلا شرح وبلا أسوار أكواد.
@@ -665,7 +673,7 @@ ${lang === 'fr' ? '- اكتب كل النصوص الحرة في advice (note, wh
 
 advice (تحسين النتائج حسب معايير ISO 19011):
 - application: رقم من 0 إلى 100 يقيس مدى تطبيق المؤسسة لمعايير التدقيق في الملف (صفر إذا لم يظهر أي تطبيق).
-- criteria: قيّم هذه المعايير السبعة دائمًا بهذا الاسم نفسه: "برنامج التدقيق"، "تنفيذ التدقيق"، "كفاءة المدققين"، "الأدلة الموضوعية"، "النتائج والاستنتاجات"، "تقرير التدقيق"، "متابعة الإجراءات".
+- criteria: قيّم هذه المعايير السبعة دائمًا بهذا الاسم نفسه: ${criterionNames(lang).map((c) => `"${c}"`).join(', ')}.
   level = strong إذا كان المعيار مطبقًا وموثقًا، partial إذا كان جزئيًا أو مذكورًا بلا دليل، missing إذا غاب تمامًا.
   إذا لم يذكر الملف المعيار بالاسم فابحث عن أي أثر له (جملة، جدول، ملاحظة، شكوى) وقيّمه partial عند وجود أثر.
   note: سبب قصير (حتى 120 حرفًا) يستند إلى ما في الملف فقط.
@@ -845,7 +853,7 @@ app.post('/api/ai-extract', async (req, res) => {
   const text = String((req.body && req.body.text) || '').slice(0, 5200).trim();
   const fileName = clipText(req.body && req.body.name, 120);
   const langRaw = req.body && req.body.lang;
-  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'ar';
+  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'en';
   if (text.length < 20) return res.status(400).json({ error: 'bad_request', message: 'text is required.' });
 
   try {
@@ -884,7 +892,7 @@ app.post('/api/ai-extract-batch', async (req, res) => {
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
 
   const langRaw = req.body && req.body.lang;
-  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'ar';
+  const lang = ['en', 'fr'].includes(langRaw) ? langRaw : 'en';
   const files = (Array.isArray(req.body && req.body.files) ? req.body.files : []).slice(0, 5)
     .map((f) => ({ name: clipText(f && f.name, 80) || 'file', text: String(f && f.text || '').slice(0, 3000) }))
     .filter((f) => f.text.length >= 20);
@@ -920,11 +928,6 @@ app.post('/api/ai-extract-batch', async (req, res) => {
 });
 
 /* ---- AI comparison: current results vs the required audit criteria ---- */
-const ISO_CRITERIA = [
-  'برنامج التدقيق', 'تنفيذ التدقيق', 'كفاءة المدققين', 'الأدلة الموضوعية',
-  'النتائج والاستنتاجات', 'تقرير التدقيق', 'متابعة الإجراءات',
-];
-
 const COMPARE_PROMPT = (lang) => `أنت مدقق جودة جامعي خبير في ISO 19011:2026 وISO 21001:2025.
 تستلم نتائج مؤسسة (رضا المستفيدين، المؤشرات، الإجراءات، المخاطر، المتطلبات والأدلة) وتقارنها بما يطلبه كل معيار تدقيق.
 أعد JSON صالحًا فقط، بلا شرح وبلا أسوار أكواد.
@@ -943,7 +946,7 @@ ${lang === 'fr' ? '- اكتب كل النصوص الحرة بالفرنسية.' 
 }
 
 القواعد:
-- استخدم هذه المعايير السبعة دائمًا وبهذا الاسم نفسه: ${ISO_CRITERIA.map((c) => `"${c}"`).join('، ')}.
+- استخدم هذه المعايير السبعة دائمًا وبهذا الاسم نفسه: ${criterionNames(lang).map((c) => `"${c}"`).join(', ')}.
 - قارن بالأرقام المقدمة: إذا كانت التغطية 50٪ فهي فجوة 50 نقطة؛ وإذا كانت الإجراءات المفتوحة 3 فهي فجوة متابعة.
 - application: من 0 إلى 100 = مدى تطبيق معايير ISO 19011 على النتائج الحالية.
 - score لكل معيار من 0 إلى 100، و level يطابق score (80+ = strong، 40-79 = partial، أقل = missing).
@@ -996,7 +999,7 @@ app.post('/api/ai-compare', async (req, res) => {
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
 
   const q = (req.body && req.body.quality) || {};
-  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'ar';
+  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'en';
 
   const sat = Array.isArray(q.sat) ? q.sat : [];
   const kpis = Array.isArray(q.kpis) ? q.kpis : [];
@@ -1106,7 +1109,7 @@ app.post('/api/ai-insight', async (req, res) => {
   if (!AI_KEY) return res.status(503).json({ error: 'ai_not_configured' });
   if (LIMITED(req.ip || 'local')) return res.status(429).json({ error: 'rate_limited' });
   const q = (req.body && req.body.quality) || {};
-  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'ar';
+  const lang = ['en', 'fr'].includes(req.body && req.body.lang) ? req.body.lang : 'en';
   const facts = qualityFacts(q);
   const hasData = ['sat', 'kpis', 'actions', 'risks', 'reqs'].some((k) => Array.isArray(q[k]) && q[k].length);
   if (!hasData) return res.status(400).json({ error: 'no_data' });
