@@ -1470,3 +1470,27 @@ connectDb();
 app.listen(PORT, HOST, () => {
   console.log(`UniQual AI → http://${HOST}:${PORT} (AI: ${AI_KEY ? AI_PROVIDER + ' · ' + AI_MODEL : 'off'}, DB: ${dbState})`);
 });
+
+/* ---- keep alive on a free host (Render sleeps after 15 minutes of no
+   traffic). The app pings its own /health page, so it stays awake.
+   Render sets RENDER_EXTERNAL_URL. Set KEEPALIVE=off to stop the pings,
+   or PING_URL to ping another address. ---- */
+const keepaliveOff = /^(off|0|false|no)$/i.test(String(process.env.KEEPALIVE || ''));
+const pingUrl =
+  process.env.PING_URL ||
+  (process.env.RENDER_EXTERNAL_URL
+    ? process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '') + '/health'
+    : '');
+if (!keepaliveOff && pingUrl && typeof fetch === 'function') {
+  const firstMs = Number(process.env.KEEPALIVE_FIRST_MS) || 60 * 1000;
+  const everyMs = Number(process.env.KEEPALIVE_MS) || 10 * 60 * 1000;
+  const ping = () =>
+    fetch(pingUrl, { cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) console.warn('[keepalive] ping answered', r.status);
+      })
+      .catch((err) => console.warn('[keepalive] ping failed:', err && err.message));
+  setTimeout(ping, firstMs).unref();
+  setInterval(ping, everyMs).unref();
+  console.log(`[keepalive] on → ${pingUrl} every ${Math.round(everyMs / 1000)}s`);
+}

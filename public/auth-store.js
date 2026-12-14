@@ -12,22 +12,49 @@ window.UQAuth = (function () {
      deployed site fall back to localStorage, so the check retries and then
      treats "no answer" as "database only" on any non-local host. */
   const isLocalHost = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(location.hostname || ''));
-  const readConfig = (attempt) => fetch('/api/config', { cache: 'no-store' })
-    .then((r) => r.json())
-    .then((d) => {
-      if (!d || typeof d.dbOnly !== 'boolean') throw new Error('bad_config');
-      dbOnly = !!d.dbOnly;
-      if (dbOnly) clearDbData();
-      return dbOnly;
-    })
-    .catch(() => {
-      if (attempt < 3) {
-        return new Promise((ok) => setTimeout(ok, 600 * (attempt + 1))).then(() => readConfig(attempt + 1));
-      }
-      dbOnly = !isLocalHost();
-      if (dbOnly) clearDbData();
-      return dbOnly;
-    });
+  /* A sleeping free server needs up to a minute to start. Tell the user
+     instead of showing a page that looks broken. */
+  const showWaking = () => {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById('uq-waking')) return;
+    const d = document.createElement('div');
+    d.id = 'uq-waking';
+    d.dir = 'rtl';
+    d.textContent = 'جارٍ تشغيل الخادم… قد يستغرق حتى دقيقة.';
+    d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;' +
+      'background:#0f172a;color:#fff;font:600 14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;' +
+      'padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center';
+    document.body.appendChild(d);
+  };
+  const hideWaking = () => {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('uq-waking');
+    if (el) el.remove();
+  };
+  const readConfig = (attempt) => {
+    let wakeTimer = null;
+    if (attempt === 0 && typeof setTimeout === 'function') wakeTimer = setTimeout(showWaking, 4000);
+    return fetch('/api/config', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (wakeTimer) clearTimeout(wakeTimer);
+        hideWaking();
+        if (!d || typeof d.dbOnly !== 'boolean') throw new Error('bad_config');
+        dbOnly = !!d.dbOnly;
+        if (dbOnly) clearDbData();
+        return dbOnly;
+      })
+      .catch(() => {
+        if (wakeTimer) clearTimeout(wakeTimer);
+        if (attempt < 4) {
+          return new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1))).then(() => readConfig(attempt + 1));
+        }
+        hideWaking();
+        dbOnly = !isLocalHost();
+        if (dbOnly) clearDbData();
+        return dbOnly;
+      });
+  };
   const loadDbOnly = (refresh) => {
     if (!dbOnlyPromise || refresh) dbOnlyPromise = readConfig(0);
     return dbOnlyPromise;
